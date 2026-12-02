@@ -22,6 +22,10 @@
 - [x] Remove the homepage filter block, rename the section to "Explorez nos demeures", and rewrite the featured-properties subtitle around furnished living; verify in the browser.
 - [ ] Replace low-resolution inspiration photos with genuine high-resolution neighborhood images (waiting for user images).
 ## Calendrier / Paiements / Reçus / Notifications
+- [x] Après paiement simulé, ouvrir le reçu seul et proposer PDF/impression ; tests avec reçu synthétique pour préserver les reçus immuables.
+- [ ] Envoyer le reçu par email et annoncer cet envoi (bloqué : domaine d’envoi non configuré).
+- [x] Synchroniser dates disponibles/fermées et résultats sur tous les appareils, sécuriser la priorité face aux blocages concurrents.
+- [x] Après conflit, actualiser les disponibilités et proposer d’autres dates ou logements à la seconde personne, sans attente ni paiement.
 - [x] Harmoniser les entrées de réservation ordinateur/tablette avec le téléphone : connexion, prix, fenêtre unique et mêmes étapes ; vérifier les trois écrans.
 - [x] Phase 1 — Audit
 - [x] Phase 2 — Calendrier (vérif serveur, protection 10 min, règles, tarifs, blocages, vue propriétaire)

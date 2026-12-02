@@ -79,9 +79,9 @@ export const OCCUPANCY_LEGEND: Array<{ state: OccupancyState | 'available'; labe
   { state: 'cleaning', label: 'Nettoyage / transition', className: 'bg-accent border border-border' },
 ];
 
-export async function getCalendarOccupancy(propertyId: string): Promise<OccupancyRange[]> {
+export async function getCalendarOccupancy(propertyId: string, strict = false): Promise<OccupancyRange[]> {
   const { data, error } = await (supabase as any).rpc('get_calendar_occupancy', { _property_id: propertyId });
-  if (error) { console.warn('[getCalendarOccupancy]', error); return []; }
+  if (error) { console.warn('[getCalendarOccupancy]', error); if (strict) throw error; return []; }
   return (data as OccupancyRange[]) || [];
 }
 

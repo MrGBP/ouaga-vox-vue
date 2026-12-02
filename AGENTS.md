@@ -13,7 +13,9 @@
 - Service worker serves pages network-first (never precached HTML) with skipWaiting/clientsClaim and auto-reload on controller change, so every device gets the latest publish.
 - Reservations are created only through server functions (create_reservation_hold, check_availability, quote_stay) so availability, price snapshot and date holds are enforced in the database, not the browser.
 - Property reservation entry points share usePropertyReservation and the existing ReservationFlow; render its overlay in a body portal so desktop sidebars and tablet panels cannot constrain the mobile-reference flow.
+- Calendar synchronization uses data-free private calendar broadcasts and secure occupancy RPCs, with visible-page refresh for hold expiry; booking and owner blocks share the same per-property transaction lock to prevent races.
 - Payments, receipts and owner decisions go only through server functions (initiate/confirm_simulated_payment, owner_decide_reservation, issue/reissue_receipt); receipts are immutable and corrected by new versions, and payment status stays separate from stay status.
+- Receipt PDF exports use immutable receipt content and are prepared before download; open the receipt tab during the payment-validation click to preserve browser activation, and never announce email delivery before a configured sender actually sends it.
 - Operator numbers, demo code and booking delays live in platform_settings and are read through paymentsService/payment_operators, never hardcoded in screens.
 - Read notification lists and unread counts only through useNotifications (one shared live store per user), so every bell, badge and list updates together.
 - Receipt pages return to "Mes séjours" by popping history when opened from it and by replacing otherwise, so account back buttons never loop through a receipt.

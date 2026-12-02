@@ -57,6 +57,20 @@
       "when": 1794445361989,
       "tag": "0007_monthly_discount",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796243187528,
+      "tag": "0008_synchronize_booking_calendar_priority",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796243471175,
+      "tag": "0009_furnished_booking_alternatives",
+      "breakpoints": true
     }
   ]
 }

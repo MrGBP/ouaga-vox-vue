@@ -23,7 +23,7 @@ async def select_dates(page):
             if following in dates:
                 await dialog.get_by_role('button', name=dates[day], exact=True).click()
                 await dialog.get_by_role('button', name=dates[following], exact=True).click()
-                return
+                return day.date(), following.date()
         await dialog.get_by_role('button', name='Mois suivant', exact=True).click()
     raise AssertionError('No selectable date pair found')
 

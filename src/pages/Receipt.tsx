@@ -7,6 +7,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { getReceipt, getReceiptVersions, RECEIPT_KIND_LABEL, type ReceiptRow } from '@/lib/paymentsService';
 import { PAYMENT_STATUS_LABEL, type PaymentStatus } from '@/lib/paymentLogic';
 import logo from '@/assets/sapsap-logo-full.png';
+import { Helmet } from 'react-helmet-async';
+import { buildReceiptPdf } from '@/lib/receiptPdf';
+import { deliverFile } from '@/lib/downloadFile';
 
 const fmt = (n: unknown) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Number(n) || 0);
 const d = (iso?: string | null) => iso ? new Date(iso + (iso.length === 10 ? 'T00:00:00' : '')).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' }) : '—';
@@ -17,6 +20,7 @@ export default function ReceiptPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const fromAccount = !!(location.state as { fromAccount?: boolean } | null)?.fromAccount;
+  const standalone = new URLSearchParams(location.search).get('standalone') === '1';
   // Opened from "Mes séjours": step back to it. Otherwise replace this page with
   // "Mes séjours" so the account's own back button never returns to the receipt.
   const backToStays = () => {
@@ -27,6 +31,18 @@ export default function ReceiptPage() {
   const [receipt, setReceipt] = useState<ReceiptRow | null>(null);
   const [versions, setVersions] = useState<ReceiptRow[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
+  const [pdfError, setPdfError] = useState(false);
+  useEffect(() => {
+    setPdfBlob(null);
+    setPdfError(false);
+    if (!receipt) return;
+    let alive = true;
+    void buildReceiptPdf(receipt).then(bytes => {
+      if (alive) setPdfBlob(new Blob([new Uint8Array(bytes)], { type: 'application/pdf' }));
+    }).catch(() => { if (alive) setPdfError(true); });
+    return () => { alive = false; };
+  }, [receipt]);
 
   useEffect(() => {
     if (!user) return;
@@ -47,35 +63,29 @@ export default function ReceiptPage() {
   const nightsDetail: Array<{ date: string; price: number; label?: string | null }> = Array.isArray(c.price_detail?.detail) ? c.price_detail.detail : [];
 
   const download = () => {
-    const el = document.getElementById('receipt-doc');
-    if (!el || !receipt) return;
-    const css = Array.from(document.querySelectorAll('style,link[rel="stylesheet"]')).map(n => n.outerHTML).join('');
-    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${receipt.receipt_number}</title>${css}</head><body class="bg-background p-6">${el.outerHTML}</body></html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `SapSapHouse-${receipt.receipt_number}.html`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    if (!pdfBlob || !receipt) return;
+    void deliverFile(pdfBlob, `SapSapHouse-${receipt.receipt_number}.pdf`);
   };
 
   return (
     <div className="min-h-screen bg-muted/40 print:bg-background">
       <PageSeo title="Reçu | SapSapHouse" description="Justificatif SapSapHouse de votre réservation." path={`/recu/${id}`} heading="Reçu SapSapHouse" />
+      <Helmet><style>{`@media print { @page { size: A4; margin: 12mm; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } #receipt-doc section, #receipt-doc li, #receipt-doc footer { break-inside: avoid; } }`}</style></Helmet>
       <header className="print:hidden sticky top-0 z-20 bg-card/95 backdrop-blur border-b border-border">
         <div className="container mx-auto max-w-3xl px-4 h-14 flex items-center gap-2">
-          <button type="button" onClick={backToStays} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          {!standalone && <button type="button" onClick={backToStays} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" /> Mes séjours
-          </button>
+          </button>}
           <div className="flex-1" />
           {receipt && <>
-            <Button variant="outline" size="sm" className="gap-1.5" onClick={download}><Download className="h-4 w-4" /><span className="hidden sm:inline">Télécharger</span></Button>
-            <Button size="sm" className="gap-1.5" onClick={() => window.print()}><Printer className="h-4 w-4" /><span className="hidden sm:inline">Imprimer / PDF</span></Button>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={download} disabled={!pdfBlob} aria-label="Télécharger le reçu PDF"><Download className="h-4 w-4" /><span>PDF</span></Button>
+            <Button size="sm" className="gap-1.5" onClick={() => window.print()} aria-label="Imprimer le reçu"><Printer className="h-4 w-4" /><span>Imprimer</span></Button>
           </>}
         </div>
       </header>
 
       <main className="container mx-auto max-w-3xl px-3 sm:px-4 py-6 print:p-0">
+        {pdfError && <p role="alert" className="print:hidden text-sm text-destructive mb-3">Le PDF n’a pas pu être préparé. Vous pouvez imprimer le reçu ou l’enregistrer en PDF depuis l’impression.</p>}
         {state === 'loading' && <div className="py-24 grid place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
         {state === 'missing' && (
           <div className="rounded-2xl bg-card border border-border p-10 text-center">

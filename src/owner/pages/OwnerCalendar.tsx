@@ -11,6 +11,7 @@ import {
   type OccupancyRange, type OccupancyState,
 } from '@/lib/reservationsPublicService';
 import { addBlockedRange, deleteBlockedRange, BLOCK_REASONS } from '@/lib/blockedDatesService';
+import { subscribeCalendarChanges } from '@/lib/calendarLive';
 
 type View = 'month' | 'week' | 'day' | 'timeline';
 type Prop = { id: string; title: string; price: number };
@@ -72,6 +73,7 @@ export default function OwnerCalendar() {
     setPrices((p.data ?? []) as PriceRule[]);
   }, [pid]);
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => pid ? subscribeCalendarChanges(pid, () => { void reload(); }) : undefined, [pid, reload]);
 
   const prop = props.find(p => p.id === pid);
   const base = prop ? baseNight(Number(prop.price)) : 0;
@@ -105,9 +107,10 @@ export default function OwnerCalendar() {
     error ? toast.error(error.message) : toast.success('Règles enregistrées');
   };
   const addBlock = async () => {
+    if (!user) return;
     if (!block.from || !block.to || block.to < block.from) return toast.error('Période invalide');
     try {
-      await addBlockedRange({ property_id: pid, owner_id: user!.id, date_from: block.from, date_to: block.to, reason: block.reason, note: block.note || undefined });
+      await addBlockedRange({ property_id: pid, owner_id: user.id, date_from: block.from, date_to: block.to, reason: block.reason, note: block.note || undefined });
       toast.success('Indisponibilité enregistrée'); setBlock({ ...block, from: '', to: '', note: '' }); reload();
     } catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
   };

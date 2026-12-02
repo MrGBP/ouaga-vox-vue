@@ -26,6 +26,7 @@ import { useLockBackdrop } from '@/hooks/useLockBackdrop';
 import SimulatedPaymentPanel from '@/components/payment/SimulatedPaymentPanel';
 import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
+import { subscribeCalendarChanges } from '@/lib/calendarLive';
 
 interface Property {
   id: string;
@@ -125,7 +126,7 @@ const MonthCalendar = ({
             inner = (
               <>
                 <span className="text-destructive/70 line-through">{day.getDate()}</span>
-                <span className="text-[7px] leading-none text-destructive/70 font-semibold uppercase">Réservé</span>
+                <span className="text-[7px] leading-none text-destructive/70 font-semibold uppercase">Indispo.</span>
               </>
             );
           } else if (isExtremity) {
@@ -138,7 +139,7 @@ const MonthCalendar = ({
             cellClass += 'text-foreground hover:bg-muted rounded-lg cursor-pointer';
           }
 
-          const bgClass = isBooked ? 'bg-[#fee2e2]' : '';
+          const bgClass = isBooked ? 'bg-destructive/10' : '';
 
           return (
             <button
@@ -211,6 +212,9 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
   const [message, setMessage] = useState('');
 
   const [bookedNights, setBookedNights] = useState<Set<string>>(new Set());
+  const [calendarLoading, setCalendarLoading] = useState(true);
+  const [calendarError, setCalendarError] = useState(false);
+  const [priorityConflict, setPriorityConflict] = useState(false);
   const [conflict, setConflict] = useState<{ from: Date; next: Date | null } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<(PublicReservationRow & { hold_expires_at?: string }) | null>(null);
@@ -228,11 +232,17 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
   // Load booked dates + prefill from auth
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const rows = await getCalendarOccupancy(property.id);
-      if (cancelled) return;
-      setBookedNights(new Set(occupancyByNight(rows).keys()));
-    })();
+    const refreshCalendar = async () => {
+      try {
+        const rows = await getCalendarOccupancy(property.id, true);
+        if (cancelled) return;
+        setBookedNights(new Set(occupancyByNight(rows).keys()));
+        setCalendarError(false);
+      } catch { if (!cancelled) setCalendarError(true); }
+      finally { if (!cancelled) setCalendarLoading(false); }
+    };
+    void refreshCalendar();
+    const unsubscribe = subscribeCalendarChanges(property.id, () => { void refreshCalendar(); });
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (cancelled || !user) return;
@@ -245,7 +255,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
       if (profile.full_name) setName(profile.full_name);
       if (profile.phone) setPhone(profile.phone);
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; unsubscribe(); };
   }, [property.id]);
 
   // Find next free night after a given date
@@ -269,6 +279,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
   };
 
   const handleSelectDate = (d: Date) => {
+    setPriorityConflict(false);
     setConflict(null);
     if (!checkIn || (checkIn && checkOut)) {
       setCheckIn(d);
@@ -339,6 +350,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
   const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
   const handleConfirm = async () => {
+    if (submitting || calendarLoading || calendarError) return;
     if (!checkIn || !checkOut || nights === 0) return;
     if (conflict) {
       toast({ title: 'Dates indisponibles', description: 'Choisissez d\'autres dates.', variant: 'destructive' }); return;
@@ -375,9 +387,13 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
       if (error || !row) {
         const msg = error?.message || '';
         if (/disponible/i.test(msg)) {
-          toast({ title: 'Dates indisponibles', description: 'Ces dates viennent d\'être prises. Choisissez d\'autres dates.', variant: 'destructive' });
+          setPriorityConflict(true);
+          const { data } = await (supabase as any).rpc('suggest_alternatives', { _property_id: property.id, _check_in: toKey(checkIn), _check_out: toKey(checkOut), _limit: 3 });
+          setAlternatives(Array.isArray(data) ? data : []);
           const rows = await getCalendarOccupancy(property.id);
           setBookedNights(new Set(occupancyByNight(rows).keys()));
+          setCheckIn(null);
+          setCheckOut(null);
           setStep(1);
           return;
         }
@@ -478,6 +494,16 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
               <p className="text-xs text-muted-foreground">
                 <strong className="text-foreground">{property.title}</strong> · {property.quartier}
               </p>
+              {priorityConflict && (
+                <div role="status" className="rounded-lg border border-secondary/40 bg-secondary/10 p-3 text-sm space-y-2">
+                  <p className="font-semibold">Une demande précédente est prioritaire sur ces dates.</p>
+                  <p className="text-xs text-muted-foreground">Aucune réservation ni paiement n’a été créé pour vous. Choisissez d’autres dates ou un autre logement disponible.</p>
+                  {alternatives.map(a => <Link key={a.id} to={`/property/${a.id}`} onClick={onClose} className="flex items-center gap-2 rounded-lg bg-card p-2 text-xs text-primary">
+                    {a.image && <img src={a.image} alt="" className="h-9 w-12 rounded object-cover" />}
+                    <span className="min-w-0 flex-1">{a.title} · {a.quartier}</span>
+                  </Link>)}
+                </div>
+              )}
 
               {/* Calendar header navigation */}
               <div className="flex items-center justify-between">
@@ -493,8 +519,9 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                 </button>
               </div>
 
+              {calendarError && <p role="alert" className="text-xs text-destructive">Disponibilités momentanément inaccessibles. La réservation reste suspendue jusqu’à leur actualisation.</p>}
               {/* Calendars */}
-              <div className="flex gap-4">
+              <div className={`flex gap-4 ${calendarLoading || calendarError ? 'pointer-events-none opacity-50' : ''}`} aria-busy={calendarLoading}>
                 <MonthCalendar
                   month={calMonth} year={calYear} today={today}
                   checkIn={checkIn} checkOut={checkOut} hoverDate={hoverDate}
@@ -521,7 +548,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
               <div className="flex gap-4 text-[10px] text-muted-foreground flex-wrap">
                 <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-primary" /> Sélectionné</span>
                 <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-primary/10" /> Période</span>
-                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-[#fee2e2]" /> Réservé</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-destructive/10" /> Indisponible</span>
               </div>
 
               {/* Conflict popup */}
@@ -592,7 +619,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
 
               <Button
                 onClick={() => setStep(2)}
-                disabled={!checkIn || !checkOut}
+                disabled={!checkIn || !checkOut || calendarLoading || calendarError || !!(checkIn && checkOut && rangeHasBooked(checkIn, checkOut))}
                 className="w-full bg-primary text-primary-foreground h-11"
               >
                 {t('reservation.continuer')}
@@ -675,7 +702,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
 
               <div className="flex flex-col gap-2">
                 <Button
-                  onClick={handleConfirm} disabled={submitting}
+                  onClick={handleConfirm} disabled={submitting || calendarLoading || calendarError}
                   className="w-full bg-primary text-primary-foreground h-12 text-sm font-semibold"
                 >
                   {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Envoi…</> : 'Réserver et passer au paiement'}

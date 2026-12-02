@@ -23,6 +23,7 @@ import { computeFilterOptions } from '@/lib/filterOptions';
 import { prioritizeCity, mapOverviewProperties } from '@/lib/cityDiscovery';
 import StayDatesPicker, { shortStayDate } from '@/components/listing/StayDatesPicker';
 import { availablePropertyIds } from '@/lib/reservationsPublicService';
+import { subscribeCalendarChanges } from '@/lib/calendarLive';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -41,8 +42,10 @@ const ResultatsPage = () => {
   useEffect(() => {
     if (!datesActive) { setFreeIds(null); return; }
     let alive = true;
-    availablePropertyIds(stayIn, stayOut).then(ids => { if (alive) setFreeIds(ids ?? new Set()); });
-    return () => { alive = false; };
+    const refresh = () => { void availablePropertyIds(stayIn, stayOut).then(ids => { if (alive) setFreeIds(ids ?? new Set()); }); };
+    refresh();
+    const unsubscribe = subscribeCalendarChanges(null, refresh);
+    return () => { alive = false; unsubscribe(); };
   }, [datesActive, stayIn, stayOut]);
   const applyDates = useCallback((a: string, b: string) => {
     const next = new URLSearchParams(searchParams);

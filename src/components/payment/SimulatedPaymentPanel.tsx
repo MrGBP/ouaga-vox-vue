@@ -23,7 +23,7 @@ export interface PayableStay {
 type Step = 'choose' | 'transfer' | 'otp' | 'done' | 'failed' | 'expired';
 
 export default function SimulatedPaymentPanel({
-  stay, defaultPhone = '', onValidated, onRestartBooking, receiptFromAccount = false,
+  stay, defaultPhone = '', onValidated, onRestartBooking,
 }: {
   /** True when the panel is shown inside "Mes séjours", so the receipt's back button returns there. */
   receiptFromAccount?: boolean;
@@ -83,11 +83,19 @@ export default function SimulatedPaymentPanel({
 
   const validate = async () => {
     if (!payment || otp.length < 6) return;
+    // Open synchronously while the click still has user activation (Safari included).
+    const receiptTab = window.open('about:blank', '_blank');
+    if (receiptTab) receiptTab.opener = null;
+    let openedReceipt = false;
     setBusy(true); setOtpError(null);
     try {
       const r = await confirmSimulatedPayment(payment.id, otp);
       if (r.status === 'validated' || r.status === 'already_validated') {
         setReceiptId(r.receipt_id); setStep('done'); onValidated?.(r.receipt_id);
+        if (r.receipt_id && receiptTab) {
+          receiptTab.location.replace(`${window.location.origin}/recu/${encodeURIComponent(r.receipt_id)}?standalone=1`);
+          openedReceipt = true;
+        }
         import('@/lib/celebrate').then(m => m.celebrateReservation()).catch(() => {});
       } else if (r.status === 'otp_incorrect') {
         setOtp(''); setOtpError(`Code incorrect. ${r.attempts_left} essai(s) restant(s).`);
@@ -97,7 +105,7 @@ export default function SimulatedPaymentPanel({
         setStep('expired');
       }
     } catch (e: any) { toast.error(e.message); }
-    finally { setBusy(false); }
+    finally { if (!openedReceipt) receiptTab?.close(); setBusy(false); }
   };
 
   const restart = () => { setPayment(null); setOtp(''); setOtpError(null); setStep('choose'); };
@@ -212,10 +220,11 @@ export default function SimulatedPaymentPanel({
             vous recevrez une notification dès la confirmation.
           </p>
           {receiptId && (
-            <Link to={`/recu/${receiptId}`} state={receiptFromAccount ? { fromAccount: true } : undefined} className="inline-flex w-full">
+            <Link to={`/recu/${receiptId}?standalone=1`} target="_blank" rel="noopener noreferrer" className="inline-flex w-full">
               <Button variant="outline" className="w-full gap-2"><FileText className="h-4 w-4" /> Voir l'accusé de paiement</Button>
             </Link>
           )}
+          {receiptId && <p className="text-xs text-muted-foreground">Votre reçu est disponible dans Mes séjours, en PDF ou à imprimer.</p>}
         </div>
       )}
 
