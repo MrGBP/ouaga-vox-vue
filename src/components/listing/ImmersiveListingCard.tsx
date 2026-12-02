@@ -3,6 +3,7 @@ import { Heart, MapPin, Map as MapIcon, Eye, BedDouble, Snowflake, Wifi, Zap, Ca
 import { cardHighlights } from '@/lib/cardHighlights';
 import { getTypeLabel, type Property } from '@/lib/mockData';
 import { displayPrice } from './ListingMap';
+import { Button } from '@/components/ui/button';
 
 const ICONS: Record<string, typeof BedDouble> = { bedrooms: BedDouble, ac: Snowflake, wifi: Wifi, generator: Zap, parking: Car, pool: Waves, surface: Maximize };
 
@@ -21,6 +22,7 @@ interface Props {
 const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, favorite, active, onOpen, onToggleFavorite, onShowOnMap, onHover, subtleCta = false }, ref) => {
   const { value, mode } = displayPrice(p);
   const specs = cardHighlights(p);
+  const DetailButton = subtleCta ? Button : 'button';
   return (
     <div
       ref={ref}
@@ -70,12 +72,12 @@ const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, f
                 <MapIcon className="h-4 w-4" /> Carte
               </button>
             )}
-            <button
+            <DetailButton {...(subtleCta ? { variant: 'ghost' as const } : {})}
               onClick={(e) => { e.stopPropagation(); onOpen(p.id); }}
-              className={subtleCta ? "h-8 flex-1 min-w-0 rounded-full bg-accent text-accent-foreground font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors hover:bg-accent/90" : "h-10 flex-1 min-w-0 rounded-full bg-card text-primary font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"}
+              className={subtleCta ? "h-8 flex-1 min-w-0 rounded-full bg-accent text-primary [text-shadow:none] font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors hover:bg-accent/90 hover:text-primary" : "h-10 flex-1 min-w-0 rounded-full bg-card text-primary font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"}
             >
               <Eye className={subtleCta ? "h-3.5 w-3.5" : "h-4 w-4"} /> Voir le bien
-            </button>
+            </DetailButton>
           </div>
         </div>
       </div>

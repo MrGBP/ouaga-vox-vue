@@ -58,6 +58,7 @@ const ResultatsPage = () => {
     return DEFAULT_FILTERS;
   };
   const [filters, setFilters] = useState<FilterState>(loadFilters);
+  const compactDesktopCriteria = datesActive || JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS);
   useEffect(() => {
     const sync = () => setFilters(current => {
       const saved = loadFilters();
@@ -223,8 +224,9 @@ const ResultatsPage = () => {
               {appliedQuery && (
                 <p className="shrink-0 font-display text-base font-bold text-foreground truncate max-w-[16rem]">« {appliedQuery} »</p>
               )}
-              <div className="flex-1 min-w-0">
+              <div className={`min-w-0 ${compactDesktopCriteria ? 'ml-auto' : 'flex-1'}`}>
                 <FilterBar
+                  compact={compactDesktopCriteria}
                   onFilterChange={persistFilters}
                   onReset={() => persistFilters(DEFAULT_FILTERS)}
                   quartiers={filterOpts.quartiers}
@@ -240,10 +242,10 @@ const ResultatsPage = () => {
                   onAfterApply={persistFilters}
                 />
               </div>
-              <StayDatesPicker checkIn={stayIn} checkOut={stayOut} onApply={applyDates} />
+              <StayDatesPicker compact={datesActive} checkIn={stayIn} checkOut={stayOut} onApply={applyDates} />
             </div>
 
-            {activeChips.length > 0 && (
+            {!compactDesktopCriteria && activeChips.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {activeChips.map(c => (
                   <button

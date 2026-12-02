@@ -39,6 +39,8 @@ interface FilterBarProps {
   computeFilteredCount?: (filters: FilterState) => number;
   externalFilters?: FilterState;
   forceOpen?: boolean;
+  /** Icon-only trigger, opt-in for desktop results with selected criteria. */
+  compact?: boolean;
   /** Real price bounds derived from the current dataset. Optional — falls back to defaults. */
   priceBounds?: { min: number; max: number };
   /** Property type values that actually have at least one matching property. */
@@ -146,6 +148,7 @@ const FilterBar = ({
   computeFilteredCount,
   externalFilters,
   forceOpen = false,
+  compact = false,
   priceBounds,
   availableTypeValues,
   onAfterApply,
@@ -380,17 +383,21 @@ const FilterBar = ({
     return <div className="w-full">{filterContent}</div>;
   }
 
+  const TriggerButton = compact ? Button : 'button';
   return (
-    <div className="w-full mb-4">
+    <div className={compact ? 'w-full' : 'w-full mb-4'}>
       {/* Pill Bar */}
       <div className="flex items-center gap-2 flex-wrap">
-        <button
+        <TriggerButton
+          {...(compact ? { variant: 'ghost' as const, size: 'icon' as const } : {})}
+          aria-label="Filtres"
+          title={compact ? 'Modifier les filtres sélectionnés' : 'Filtres'}
           onClick={() => setIsOpen(!isOpen)}
-          className="inline-flex items-center gap-2 bg-card border border-border rounded-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all shadow-sm"
-          style={{ maxHeight: 36 }}
+          className={compact ? 'relative shrink-0 text-primary' : 'inline-flex items-center gap-2 bg-card border border-border rounded-full px-4 py-2 text-sm font-medium text-foreground hover:bg-muted active:scale-[0.98] transition-all shadow-sm'}
+          style={compact ? undefined : { maxHeight: 36 }}
         >
           <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
-          {summary ? (
+          {compact ? <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-secondary" /> : summary ? (
             <span className="truncate max-w-[260px]">⚙️ {summary}</span>
           ) : (
             <>
@@ -402,7 +409,7 @@ const FilterBar = ({
               </span>
             </>
           )}
-        </button>
+        </TriggerButton>
 
         {onToggleFavoritesView && (
           <button

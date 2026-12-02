@@ -1,4 +1,5 @@
 # Project rules
+- Keep compact result criteria opt-in on desktop results so shared filters and phone controls retain their existing presentation.
 - Use useFavorites for every favorite control and recordPropertyView for actual detail visits; database triggers maintain favorite counters and owner screens subscribe to property changes.
 - Use mark_conversation_read for recipient-specific message receipts and keep notification subscriptions uniquely named; the global NotificationAlerts owns foreground alerts.
 - Register the dedicated push worker under /push/ so it cannot replace the production offline worker at the root scope.

@@ -1,4 +1,5 @@
 # Homepage update
+- [x] Compact selected desktop result dates/filters and use brand-blue detail-button lettering; verify desktop and phone preservation.
 - [x] Connect real property view/favorite counters and live owner analytics; verify a real detail visit and favorite counter update.
 - [x] Connect per-recipient message read counts and live notification alerts; verify two temporary messages and preserve the other unread conversation, then remove test data.
 - [x] Make push settings visible in account/owner menus and isolate the push worker scope.
