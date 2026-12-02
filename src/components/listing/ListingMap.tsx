@@ -67,10 +67,11 @@ interface Props {
   mobile?: boolean;
   visible?: boolean;
   centerId?: string | null;
+  overviewProperties?: Property[];
   onSelect?: (id: string | null) => void;
 }
 
-const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null }: Props) => {
+const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null, overviewProperties }: Props) => {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const base = useRef<L.TileLayer | null>(null);
@@ -132,7 +133,7 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
     const key = properties.map(p => p.id).join(',');
     if (key !== lastKey.current && pts.length) {
       lastKey.current = key;
-      m.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 15 });
+      if (mobile || !overviewProperties) m.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 15 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [properties, favorites, mobile, onSelect, onOpen, onHover]);
@@ -154,6 +155,32 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
     }, 220);
     return () => window.clearTimeout(t);
   }, [centerId, mobile, properties]);
+
+  // Desktop opt-in: return to the current search/city after leaving a card,
+  // with a pause so moving between adjacent cards never causes a zoom-out flash.
+  useEffect(() => {
+    const m = map.current;
+    if (!m || mobile || centerId || !overviewProperties || !visible) return;
+    const points = overviewProperties.flatMap(p => {
+      const point = pointOf(p, false);
+      return point ? [point.c] : [];
+    });
+    if (!points.length) return;
+    const timer = window.setTimeout(() => {
+      const container = m.getContainer();
+      if (!container.clientWidth || !container.clientHeight) return;
+      m.stop();
+      m.invalidateSize({ animate: false });
+      const size = m.getSize();
+      const padding = Math.min(40, size.x / 6, size.y / 6);
+      m.fitBounds(L.latLngBounds(points), {
+        padding: [padding, padding], maxZoom: 14,
+        animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        duration: 0.6,
+      });
+    }, 650);
+    return () => window.clearTimeout(timer);
+  }, [centerId, overviewProperties, mobile, visible]);
 
   // Cercle de quartier pour le bien actif dont la position n'est pas précise
   useEffect(() => {

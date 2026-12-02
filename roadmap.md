@@ -1,4 +1,8 @@
 # Homepage update
+## Carte des résultats — ordinateur
+- [x] Alléger la recherche de zone et supprimer ses compteurs.
+- [x] Restaurer une vue de plusieurs biens respectant la recherche ou la ville détectée.
+- [x] Conserver le bien ciblé lorsque la souris passe de sa vignette à la carte ; vérifier le retour à la vue générale après sortie.
 - [x] Compact selected desktop result dates/filters and use brand-blue detail-button lettering; verify desktop and phone preservation.
 - [x] Connect real property view/favorite counters and live owner analytics; verify a real detail visit and favorite counter update.
 - [x] Connect per-recipient message read counts and live notification alerts; verify two temporary messages and preserve the other unread conversation, then remove test data.

@@ -20,7 +20,7 @@ import MobileBottomNav from '@/components/MobileBottomNav';
 import Header from '@/components/Header';
 import { filterProperties } from '@/lib/filterProperties';
 import { computeFilterOptions } from '@/lib/filterOptions';
-import { prioritizeCity } from '@/lib/cityDiscovery';
+import { prioritizeCity, mapOverviewProperties } from '@/lib/cityDiscovery';
 import StayDatesPicker, { shortStayDate } from '@/components/listing/StayDatesPicker';
 import { availablePropertyIds } from '@/lib/reservationsPublicService';
 
@@ -112,13 +112,17 @@ const ResultatsPage = () => {
     if (!q) return desktopResults;
     return desktopResults.filter(p => [p.quartier, p.address, (p as any).city, (p as any).ville].some(v => norm(String(v || '')).includes(q)));
   }, [desktopResults, mapZone]);
+  const mapOverview = useMemo(
+    () => mapOverviewProperties(zoneResults, activeCity.name, hasUserFilter || !!mapZone.trim()),
+    [zoneResults, activeCity.name, hasUserFilter, mapZone]
+  );
   const zoneEntries = useMemo(() => {
-    const counts = new Map<string, number>();
+    const names = new Set<string>();
     desktopResults.forEach(p => {
-      [p.quartier, (p as any).city].filter(Boolean).forEach((v: string) => counts.set(v, (counts.get(v) || 0) + 1));
+      [p.quartier, (p as any).city].filter(Boolean).forEach((v: string) => names.add(v));
     });
-    return Array.from(counts.entries())
-      .map(([name, count]) => ({ name, count }))
+    return Array.from(names)
+      .map(name => ({ name }))
       .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   }, [desktopResults]);
   const zoneMatches = useMemo(() => {
@@ -153,6 +157,38 @@ const ResultatsPage = () => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [listHoverId, setListHoverId] = useState<string | null>(null);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const hoverExitTimer = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const keepMapFocus = useCallback(() => {
+    if (hoverExitTimer.current !== null) window.clearTimeout(hoverExitTimer.current);
+    hoverExitTimer.current = null;
+  }, []);
+  const releaseMapFocus = useCallback(() => {
+    keepMapFocus();
+    hoverExitTimer.current = window.setTimeout(() => {
+      setHoveredId(null);
+      setListHoverId(null);
+      setFocusedId(null);
+      hoverExitTimer.current = null;
+    }, 500);
+  }, [keepMapFocus]);
+  const handleCardHover = useCallback((id: string | null) => {
+    if (!id) { releaseMapFocus(); return; }
+    keepMapFocus();
+    setHoveredId(id);
+    setListHoverId(id);
+    setFocusedId(null);
+  }, [keepMapFocus, releaseMapFocus]);
+  useEffect(() => keepMapFocus, [keepMapFocus]);
+  useEffect(() => {
+    if (isMobile || !zoneResults.length) return;
+    if (listHoverId && !zoneResults.some(p => p.id === listHoverId)) setListHoverId(null);
+    if (focusedId && !zoneResults.some(p => p.id === focusedId)) setFocusedId(null);
+    if (hoveredId && !zoneResults.some(p => p.id === hoveredId)) setHoveredId(null);
+  }, [isMobile, zoneResults, listHoverId, focusedId, hoveredId]);
+  const handleMapHover = useCallback((id: string | null) => {
+    setHoveredId(id);
+    if (id) cardRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, []);
 
   const handleMapClick = useCallback((id: string) => {
     setFocusedId(id);
@@ -340,9 +376,6 @@ const ResultatsPage = () => {
           <div className="container mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-5">
             {/* Colonne biens */}
             <div className="min-w-0 space-y-3">
-              {mapZone.trim() && (
-                <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{zoneResults.length}</span> bien{zoneResults.length > 1 ? 's' : ''} à « {mapZone.trim()} »</p>
-              )}
               {!mapZone.trim() && !hasUserFilter && desktopResults.length > 0 && (
                 <p className="text-xs font-semibold uppercase tracking-wider text-secondary">Biens phares de la zone</p>
               )}
@@ -362,9 +395,9 @@ const ResultatsPage = () => {
                   key={p.id}
                   ref={(el) => { cardRefs.current[p.id] = el; }}
                   property={p}
-                  active={(hoveredId || focusedId) === p.id}
+                  active={(hoveredId || listHoverId || focusedId) === p.id}
                   favorite={favorites.has(p.id)}
-                  onHover={(id) => { setHoveredId(id); if (id) setListHoverId(id); }}
+                  onHover={handleCardHover}
                   onOpen={openProperty}
                   onToggleFavorite={toggleFavorite}
                   subtleCta
@@ -373,11 +406,11 @@ const ResultatsPage = () => {
             </div>
 
             {/* Carte synchronisée */}
-            <aside>
+            <aside onMouseEnter={keepMapFocus} onMouseLeave={releaseMapFocus}>
               <div className="sticky rounded-3xl overflow-hidden border border-border shadow-elevation-1 relative" style={{ top: `calc(4rem + ${subHeaderH}px + 1rem)`, height: `calc(100dvh - 4rem - ${subHeaderH}px - 2rem)` }}>
-                <div ref={zoneBoxRef} className="absolute top-2.5 left-2.5 z-[500] w-[min(14.5rem,calc(100%-1.25rem))]">
-                  <div className="flex items-center gap-1.5 h-8 pl-2.5 pr-1 rounded-full bg-card/80 backdrop-blur-md border border-border/60 shadow-elevation-1 transition-colors focus-within:bg-card/95 focus-within:border-primary/40">
-                    <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <div ref={zoneBoxRef} className="absolute top-2.5 left-2.5 z-[500] w-[min(11.5rem,calc(100%-4.5rem))]">
+                  <div className="flex items-center gap-1 h-7 pl-2 pr-0.5 rounded-full bg-card/65 backdrop-blur-md transition-colors hover:bg-card/90 focus-within:bg-card/95">
+                    <Search className="h-3 w-3 text-muted-foreground shrink-0" />
                     <input
                       aria-label="Rechercher un quartier ou une ville"
                       value={mapZone}
@@ -387,18 +420,18 @@ const ResultatsPage = () => {
                       className="flex-1 min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 outline-none"
                     />
                     {mapZone && (
-                      <button aria-label="Effacer la zone" onClick={() => { setMapZone(''); setZoneOpen(false); }} className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground">
+                      <Button variant="ghost" size="icon" aria-label="Effacer la zone" onClick={() => { setMapZone(''); setZoneOpen(false); }} className="shrink-0 h-6 w-6 rounded-full text-muted-foreground hover:text-foreground">
                         <X className="h-3 w-3" />
-                      </button>
+                      </Button>
                     )}
-                    <button
+                    <Button variant="ghost" size="icon"
                       aria-label="Choisir un quartier ou une ville dans la liste"
                       aria-expanded={zoneOpen}
                       onClick={() => setZoneOpen(o => !o)}
-                      className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground"
+                      className="shrink-0 h-6 w-6 rounded-full text-muted-foreground hover:text-foreground"
                     >
                       <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${zoneOpen ? 'rotate-180' : ''}`} />
-                    </button>
+                    </Button>
                   </div>
                   <AnimatePresence>
                     {zoneOpen && (
@@ -413,13 +446,12 @@ const ResultatsPage = () => {
                           <li className="px-2.5 py-2 text-[11px] text-muted-foreground">Aucun quartier ne correspond</li>
                         ) : zoneMatches.map(z => (
                           <li key={z.name}>
-                            <button
+                            <Button variant="ghost"
                               onClick={() => { setMapZone(z.name); setZoneOpen(false); }}
-                              className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-secondary/10 ${norm(mapZone) === norm(z.name) ? 'bg-secondary/10 font-semibold text-primary' : 'text-foreground'}`}
+                              className={`w-full h-auto flex items-center justify-start rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors hover:bg-secondary/10 ${norm(mapZone) === norm(z.name) ? 'bg-secondary/10 font-semibold text-primary' : 'text-foreground'}`}
                             >
                               <span className="truncate">{z.name}</span>
-                              <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">{z.count}</span>
-                            </button>
+                            </Button>
                           </li>
                         ))}
                       </motion.ul>
@@ -428,13 +460,11 @@ const ResultatsPage = () => {
                 </div>
                 <ListingMap
                   properties={zoneResults}
-                  activeId={hoveredId || focusedId}
+                  activeId={hoveredId || listHoverId || focusedId}
                   centerId={listHoverId || focusedId}
+                  overviewProperties={mapOverview}
                   favorites={favorites}
-                  onHover={(id) => {
-                    setHoveredId(id);
-                    if (id) cardRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                  }}
+                  onHover={handleMapHover}
                   onOpen={openProperty}
                   onToggleFavorite={toggleFavorite}
                 />

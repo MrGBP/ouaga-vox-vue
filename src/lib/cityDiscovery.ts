@@ -13,3 +13,11 @@ export function prioritizeCity<T extends { city?: string }>(items: T[], city: st
   const match = (item: T) => (burkinaCityId(item.city || '') || normalizeCity(item.city || '')) === target;
   return [...items.filter(match), ...items.filter(item => !match(item))];
 }
+
+// Results are already filtered: never broaden an explicit search to unrelated homes.
+export function mapOverviewProperties<T extends { city?: string }>(items: T[], city: string, explicitSearch: boolean): T[] {
+  if (explicitSearch) return items;
+  const target = burkinaCityId(city) || normalizeCity(city);
+  const nearby = items.filter(item => (burkinaCityId(item.city || '') || normalizeCity(item.city || '')) === target);
+  return nearby.length >= 2 ? nearby : items;
+}
