@@ -52,10 +52,11 @@ interface Props {
   onToggleFavorite: (id: string) => void;
   mobile?: boolean;
   visible?: boolean;
+  centerId?: string | null;
   onSelect?: (id: string | null) => void;
 }
 
-const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect }: Props) => {
+const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null }: Props) => {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const base = useRef<L.TileLayer | null>(null);
@@ -121,6 +122,24 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [properties, favorites, mobile, onSelect, onOpen, onHover]);
+
+  // Desktop: smoothly center on the card being hovered in the list (debounced so fast scrolling stays calm)
+  useEffect(() => {
+    const m = map.current;
+    if (!m || mobile || !centerId) return;
+    const p = properties.find(x => x.id === centerId);
+    const c = p && coordsOf(p);
+    if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return;
+    const t = window.setTimeout(() => {
+      const size = m.getSize();
+      if (!size.x || !size.y) return;
+      const zoom = Math.max(m.getZoom() || 12, 15);
+      const pt = m.latLngToContainerPoint(c);
+      if (Math.abs(pt.x - size.x / 2) < 24 && Math.abs(pt.y - size.y / 2) < 24 && m.getZoom() >= 15) return;
+      m.flyTo(c, zoom, { duration: 0.6, easeLinearity: 0.35 });
+    }, 220);
+    return () => window.clearTimeout(t);
+  }, [centerId, mobile, properties]);
 
   // Active highlight
   useEffect(() => {

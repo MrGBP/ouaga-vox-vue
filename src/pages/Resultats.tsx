@@ -106,6 +106,7 @@ const ResultatsPage = () => {
   // Sync bidirectionnel carte ⇄ liste (Nielsen : visibility of system status)
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [listHoverId, setListHoverId] = useState<string | null>(null);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const handleMapClick = useCallback((id: string) => {
@@ -304,7 +305,7 @@ const ResultatsPage = () => {
                   property={p}
                   active={(hoveredId || focusedId) === p.id}
                   favorite={favorites.has(p.id)}
-                  onHover={setHoveredId}
+                  onHover={(id) => { setHoveredId(id); if (id) setListHoverId(id); }}
                   onOpen={openProperty}
                   onToggleFavorite={toggleFavorite}
                   onShowOnMap={setFocusedId}
@@ -318,6 +319,7 @@ const ResultatsPage = () => {
                 <ListingMap
                   properties={desktopResults}
                   activeId={hoveredId || focusedId}
+                  centerId={listHoverId || focusedId}
                   favorites={favorites}
                   onHover={(id) => {
                     setHoveredId(id);
