@@ -215,37 +215,36 @@ const ResultatsPage = () => {
       {/* Sub-header : query + count + chips (desktop) */}
       {!isMobile && (
         <div className="sticky top-16 z-20 bg-background/95 backdrop-blur-md border-b border-border">
-          <div className="container mx-auto px-4 py-3">
-            <div className="flex items-center gap-3 mb-3">
-              <button onClick={() => navigate('/')} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <div className="container mx-auto px-4 py-2">
+            <div className="flex items-center gap-3">
+              <button onClick={() => navigate('/')} className="shrink-0 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-4 w-4" /> Retour
               </button>
-              <div className="flex-1">
-                {appliedQuery && (
-                  <p className="font-display text-lg font-bold text-foreground">Résultats pour « {appliedQuery} »</p>
-                )}
+              {appliedQuery && (
+                <p className="shrink-0 font-display text-base font-bold text-foreground truncate max-w-[16rem]">« {appliedQuery} »</p>
+              )}
+              <div className="flex-1 min-w-0">
+                <FilterBar
+                  onFilterChange={persistFilters}
+                  onReset={() => persistFilters(DEFAULT_FILTERS)}
+                  quartiers={filterOpts.quartiers}
+                  totalCount={allProps.length}
+                  filteredCount={results.length}
+                  favoritesCount={favorites.size}
+                  showFavoritesOnly={false}
+                  onToggleFavoritesView={() => {}}
+                  computeFilteredCount={() => results.length}
+                  externalFilters={filters}
+                  priceBounds={{ min: filterOpts.priceMin, max: filterOpts.priceMax }}
+                  availableTypeValues={filterOpts.typeValues}
+                  onAfterApply={persistFilters}
+                />
               </div>
               <StayDatesPicker checkIn={stayIn} checkOut={stayOut} onApply={applyDates} />
             </div>
 
-            <FilterBar
-              onFilterChange={persistFilters}
-              onReset={() => persistFilters(DEFAULT_FILTERS)}
-              quartiers={filterOpts.quartiers}
-              totalCount={allProps.length}
-              filteredCount={results.length}
-              favoritesCount={favorites.size}
-              showFavoritesOnly={false}
-              onToggleFavoritesView={() => {}}
-              computeFilteredCount={() => results.length}
-              externalFilters={filters}
-              priceBounds={{ min: filterOpts.priceMin, max: filterOpts.priceMax }}
-              availableTypeValues={filterOpts.typeValues}
-              onAfterApply={persistFilters}
-            />
-
             {activeChips.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-3">
+              <div className="flex flex-wrap gap-2 mt-2">
                 {activeChips.map(c => (
                   <button
                     key={c.key}
@@ -321,7 +320,7 @@ const ResultatsPage = () => {
 
             {/* Carte synchronisée */}
             <aside>
-              <div className="sticky top-40 h-[calc(100vh-11rem)] rounded-3xl overflow-hidden border border-border shadow-elevation-1">
+              <div className="sticky top-[7.5rem] h-[calc(100vh-8.5rem)] rounded-3xl overflow-hidden border border-border shadow-elevation-1">
                 <ListingMap
                   properties={desktopResults}
                   activeId={hoveredId || focusedId}

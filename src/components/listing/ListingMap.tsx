@@ -1,3 +1,4 @@
+import { quartierPolygons } from '@/lib/ouagaGeoJSON';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -19,6 +20,19 @@ const fmtShort = (n: number) => n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).r
 export const coordsOf = (p: Property): [number, number] | null => {
   const lat = p.display_lat ?? p.latitude; const lng = p.display_lng ?? p.longitude;
   return typeof lat === 'number' && typeof lng === 'number' ? [lat, lng] : null;
+};
+// Ordinateur : un bien sans position précise est rattaché au centre de son quartier (cercle d'approximation).
+const QUARTIER_CENTERS = new Map(quartierPolygons.map(q => {
+  const pts = q.polygon.slice(0, -1);
+  return [q.name.toLowerCase(), [pts.reduce((a, c) => a + c[0], 0) / pts.length, pts.reduce((a, c) => a + c[1], 0) / pts.length] as [number, number]];
+}));
+const APPROX_RADIUS_M = 700;
+const pointOf = (p: Property, mobile: boolean): { c: [number, number]; approx: boolean } | null => {
+  const exact = coordsOf(p);
+  if (exact && Number.isFinite(exact[0]) && Number.isFinite(exact[1])) return { c: exact, approx: false };
+  if (mobile || !p.quartier) return null;
+  const q = QUARTIER_CENTERS.get(String(p.quartier).toLowerCase());
+  return q ? { c: q, approx: true } : null;
 };
 export const displayPrice = (p: Property) => {
   const mode = getRentMode(p as any);
@@ -106,7 +120,7 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
     markers.current.clear();
     const pts: [number, number][] = [];
     properties.forEach(p => {
-      const c = coordsOf(p); if (!c) return;
+      const pt0 = pointOf(p, mobile); if (!pt0) return; const c = pt0.c;
       pts.push(c);
       const mk = L.marker(c, { bubblingMouseEvents: false, icon: L.divIcon({ className: 'ssh-pin-wrap', html: pinHtml(p, p.id === activeId, favorites.has(p.id), mobile), iconSize: [0, 0] }), riseOnHover: true, sshType: p.type } as any)
         .on('mouseover', () => { if (!mobile) onHover(p.id); })
@@ -128,7 +142,7 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
     const m = map.current;
     if (!m || mobile || !centerId) return;
     const p = properties.find(x => x.id === centerId);
-    const c = p && coordsOf(p);
+    const c = p ? pointOf(p, mobile)?.c : null;
     if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return;
     const t = window.setTimeout(() => {
       const size = m.getSize();
@@ -140,6 +154,16 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
     }, 220);
     return () => window.clearTimeout(t);
   }, [centerId, mobile, properties]);
+
+  // Cercle de quartier pour le bien actif dont la position n'est pas précise
+  useEffect(() => {
+    const m = map.current; if (!m || mobile) return;
+    const p = properties.find(x => x.id === activeId);
+    const pt = p && pointOf(p, mobile);
+    if (!pt?.approx) return;
+    const circle = L.circle(pt.c, { radius: APPROX_RADIUS_M, color: 'hsl(var(--secondary))', weight: 2, fillColor: 'hsl(var(--secondary))', fillOpacity: 0.15, interactive: false }).addTo(m);
+    return () => { circle.remove(); };
+  }, [activeId, properties, mobile]);
 
   // Active highlight
   useEffect(() => {
@@ -155,7 +179,7 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
   useEffect(() => {
     const m = map.current;
     const update = () => {
-      const c = active && coordsOf(active);
+      const c = active ? pointOf(active, mobile)?.c : null;
       if (!m || !c) { setPos(null); return; }
       const pt = m.latLngToContainerPoint(c); setPos({ x: pt.x, y: pt.y });
     };

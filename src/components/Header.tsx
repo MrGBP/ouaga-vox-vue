@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { useGeoCity } from '@/hooks/useGeoCity';
 import NotificationBell from '@/components/NotificationBell';
 import UserMenuCard from '@/components/UserMenuCard';
 import AccountMenu from '@/components/AccountMenu';
@@ -13,7 +12,6 @@ import AccountMenu from '@/components/AccountMenu';
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { user, openAuthModal, isOwner, isAdmin, requireAuth } = useAuth();
-  const { activeCity, setActiveCity, availableCities } = useGeoCity();
   const { t } = useTranslation();
 
   const handlePublish = () => {
@@ -102,23 +100,6 @@ const Header = () => {
 
           {/* Actions */}
           <div className="hidden md:flex items-center gap-3">
-            <div className="flex items-center gap-1 bg-muted/50 rounded-full p-0.5">
-              {availableCities.map((city) => (
-                <button
-                  key={city.id}
-                  onClick={() => setActiveCity(city.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                    activeCity.id === city.id
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:bg-muted'
-                  }`}
-                  aria-label={`Voir les biens à ${city.name}`}
-                >
-                  <span>{city.flag}</span>
-                  <span>{city.name}</span>
-                </button>
-              ))}
-            </div>
             {user && <NotificationBell />}
             {user ? (
               <AccountMenu />
