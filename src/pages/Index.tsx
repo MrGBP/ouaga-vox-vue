@@ -415,6 +415,11 @@ const Index = () => {
   const handleFocusOnMap = useCallback((id: string, opts?: { fromPropertyPage?: boolean }) => {
     const prop = properties.find(p => p.id === id);
     if (!prop) return;
+    if (!isMobile && !opts?.fromPropertyPage) {
+      // Ordinateur : l'accueil n'a plus de carte, la carte synchronisée vit dans les résultats.
+      navigate(`/resultats?q=&focus=${encodeURIComponent(id)}`);
+      return;
+    }
     // Save the previous context so the user can return to it (the card view
     // they were on, with the detail panel as it was, and the same scroll pos).
     focusReturnRef.current = {
@@ -441,7 +446,7 @@ const Index = () => {
       setDetailProperty(prop);
       setTimeout(() => document.getElementById('properties')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     }
-  }, [properties, detailProperty, isMobile, nav]);
+  }, [properties, detailProperty, isMobile, nav, navigate]);
 
   const handleFocusReturn = useCallback(() => {
     const ret = focusReturnRef.current;
