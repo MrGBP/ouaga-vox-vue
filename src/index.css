@@ -283,10 +283,6 @@
 .ssh-cluster { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 2px; padding: 4px 8px; border-radius: 999px; background: hsl(var(--card)); border: 1.5px solid hsl(var(--primary)); box-shadow: var(--skeu-raised); font: 700 11px/1 Inter, system-ui, sans-serif; color: hsl(var(--primary)); }
 .ssh-cluster b { margin-left: 3px; }
 .ssh-pin.is-active .ssh-pin-ico { background: hsl(var(--card)); }
-.ssh-pin.is-active { z-index: 2; animation: ssh-pin-glow 1.8s ease-out infinite; }
-@keyframes ssh-pin-glow { 0% { box-shadow: 0 0 0 0 hsl(var(--secondary) / .65), var(--elevation-3); } 70% { box-shadow: 0 0 0 16px hsl(var(--secondary) / 0), var(--elevation-3); } 100% { box-shadow: 0 0 0 0 hsl(var(--secondary) / 0), var(--elevation-3); } }
-@media (prefers-reduced-motion: reduce) { .ssh-pin.is-active { animation: none; box-shadow: 0 0 0 4px hsl(var(--secondary) / .5); } }
-.reference-backdrop, .reference-main-slide > img { transition: opacity .9s ease; will-change: opacity; backface-visibility: hidden; }
 .ssh-pin-fav { color: hsl(var(--secondary)); font-size: 11px; }
 .ssh-pin.is-active { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); transform: translate(-50%, -100%) scale(1.15); }
 
