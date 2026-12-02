@@ -313,7 +313,6 @@ const ResultatsPage = () => {
                   onHover={(id) => { setHoveredId(id); if (id) setListHoverId(id); }}
                   onOpen={openProperty}
                   onToggleFavorite={toggleFavorite}
-                  onShowOnMap={setFocusedId}
                 />
               ))}
             </div>
