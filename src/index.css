@@ -296,6 +296,11 @@
   --home-photo-top: linear-gradient(to bottom, hsl(var(--home-soft-surface) / .75), transparent 30%);
 }
 .reference-home { background: hsl(var(--card)); color: hsl(var(--home-ink)); }
+.reference-desktop-hero { position: relative; }
+.reference-desktop-hero > .reference-header { position: absolute; inset: 0 0 auto; z-index: 30; width: 100%; }
+.reference-desktop-hero .reference-copy { position: relative; left: auto; top: auto; z-index: 2; text-align: center; }
+.reference-desktop-hero .reference-copy-rule { margin-left: auto; margin-right: auto; }
+.reference-desktop-hero .reference-search { position: relative; left: auto; bottom: auto; width: min(100%, 650px); min-width: 0; margin-top: 32px; }
 .reference-hero { position: relative; height: 470px; isolation: isolate; }
 .reference-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; z-index: -2; }
 .reference-fade { position: absolute; inset: 0; background: var(--home-photo-fade), var(--home-photo-top); z-index: -1; }
