@@ -135,7 +135,7 @@ const ResultatsPage = () => {
   });
   const [aiOpen, setAiOpen] = useState(false);
   useEffect(() => {
-    if (focusedId && results.length > 0 && !results.some(property => property.id === focusedId)) setFocusedId(null);
+    if (focusedId && (isMobile || results.length > 0) && !results.some(property => property.id === focusedId)) setFocusedId(null);
   }, [results, focusedId]);
   const selected = results.find(p => p.id === focusedId);
   const focusScrolled = useRef(false);
