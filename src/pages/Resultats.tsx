@@ -3,7 +3,7 @@ import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Map as MapIcon, List as ListIcon, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, Map as MapIcon, List as ListIcon, SlidersHorizontal, Sparkles, X, Search } from 'lucide-react';
 import { type Property, PROPERTY_TYPES, getTypeLabel, isTypeFurnished } from '@/lib/mockData';
 import ListingMap from '@/components/listing/ListingMap';
 import ImmersiveListingCard from '@/components/listing/ImmersiveListingCard';
@@ -103,6 +103,23 @@ const ResultatsPage = () => {
     const score = (p: Property) => ((p.comfort_rating || 0) + (p.security_rating || 0) + (p.accessibility_rating || 0));
     return prioritizeCity([...furnishedOnly].sort((a, b) => score(b) - score(a)), activeCity.name);
   }, [results, hasUserFilter, activeCity.name]);
+
+  // Desktop : recherche de zone sur la carte (quartier ou ville) — liste et carte partagent le même jeu
+  const [mapZone, setMapZone] = useState('');
+  const norm = (v: string) => (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const zoneResults = useMemo(() => {
+    const q = norm(mapZone);
+    if (!q) return desktopResults;
+    return desktopResults.filter(p => [p.quartier, p.address, (p as any).city, (p as any).ville].some(v => norm(String(v || '')).includes(q)));
+  }, [desktopResults, mapZone]);
+  const zoneOptions = useMemo(() => Array.from(new Set(desktopResults.flatMap(p => [p.quartier, (p as any).city].filter(Boolean) as string[]))).sort(), [desktopResults]);
+  const subHeaderRef = useRef<HTMLDivElement | null>(null);
+  const [subHeaderH, setSubHeaderH] = useState(48);
+  useEffect(() => {
+    const el = subHeaderRef.current; if (!el) return;
+    const ro = new ResizeObserver(() => setSubHeaderH(el.offsetHeight));
+    ro.observe(el); return () => ro.disconnect();
+  }, [isMobile]);
 
   // Sync bidirectionnel carte ⇄ liste (Nielsen : visibility of system status)
   const [focusedId, setFocusedId] = useState<string | null>(() => searchParams.get('focus'));
@@ -215,7 +232,7 @@ const ResultatsPage = () => {
 
       {/* Sub-header : query + count + chips (desktop) */}
       {!isMobile && (
-        <div className="sticky top-16 z-20 bg-background/95 backdrop-blur-md border-b border-border">
+        <div ref={subHeaderRef} className="sticky top-16 z-20 bg-background/95 backdrop-blur-md border-b border-border">
           <div className="container mx-auto px-4 py-2">
             <div className="flex items-center gap-3">
               <button onClick={() => navigate('/')} className="shrink-0 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -296,16 +313,24 @@ const ResultatsPage = () => {
           <div className="container mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-5">
             {/* Colonne biens */}
             <div className="min-w-0 space-y-3">
-              {!hasUserFilter && desktopResults.length > 0 && (
+              {mapZone.trim() && (
+                <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{zoneResults.length}</span> bien{zoneResults.length > 1 ? 's' : ''} à « {mapZone.trim()} »</p>
+              )}
+              {!mapZone.trim() && !hasUserFilter && desktopResults.length > 0 && (
                 <p className="text-xs font-semibold uppercase tracking-wider text-secondary">Biens phares de la zone</p>
               )}
-              {desktopResults.length === 0 ? (
+              {zoneResults.length === 0 && mapZone.trim() ? (
+                <div className="text-center py-20 bg-card border border-border rounded-xl">
+                  <p className="text-base font-semibold text-foreground">Aucun bien à « {mapZone.trim()} »</p>
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => setMapZone('')}>Effacer la zone</Button>
+                </div>
+              ) : desktopResults.length === 0 ? (
                 <div className="text-center py-20 bg-card border border-border rounded-xl">
                   <p className="text-base font-semibold text-foreground">{datesActive ? 'Aucun logement libre sur ces dates' : 'Aucun bien ne correspond'}</p>
                   <p className="text-sm text-muted-foreground mt-1">{datesActive ? 'Essayez des dates proches ou retirez le filtre de dates.' : "Essayez d'élargir vos critères."}</p>
                   {datesActive && <Button variant="outline" size="sm" className="mt-3" onClick={() => applyDates('', '')}>Voir toutes les dates</Button>}
                 </div>
-              ) : (<div className="grid grid-cols-2 xl:grid-cols-3 gap-3">{desktopResults.map((p) => (
+              ) : (<div className="grid grid-cols-2 xl:grid-cols-3 gap-3">{zoneResults.map((p) => (
                 <ImmersiveListingCard
                   key={p.id}
                   ref={(el) => { cardRefs.current[p.id] = el; }}
@@ -322,9 +347,24 @@ const ResultatsPage = () => {
 
             {/* Carte synchronisée */}
             <aside>
-              <div className="sticky top-[7.5rem] h-[calc(100vh-8.5rem)] rounded-3xl overflow-hidden border border-border shadow-elevation-1">
+              <div className="sticky rounded-3xl overflow-hidden border border-border shadow-elevation-1 relative" style={{ top: `calc(4rem + ${subHeaderH}px + 1rem)`, height: `calc(100dvh - 4rem - ${subHeaderH}px - 2rem)` }}>
+                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[500] w-[min(18rem,calc(100%-6rem))]">
+                  <div className="flex items-center gap-2 h-9 px-3 rounded-full bg-card/95 backdrop-blur border border-border shadow-elevation-1 focus-within:ring-2 focus-within:ring-primary/30">
+                    <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <input
+                      aria-label="Rechercher un quartier ou une ville"
+                      list="map-zone-options"
+                      value={mapZone}
+                      onChange={(e) => setMapZone(e.target.value)}
+                      placeholder="Quartier ou ville…"
+                      className="flex-1 min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
+                    />
+                    {mapZone && <button aria-label="Effacer la zone" onClick={() => setMapZone('')} className="text-muted-foreground hover:text-foreground"><X className="h-3.5 w-3.5" /></button>}
+                  </div>
+                  <datalist id="map-zone-options">{zoneOptions.map(z => <option key={z} value={z} />)}</datalist>
+                </div>
                 <ListingMap
-                  properties={desktopResults}
+                  properties={zoneResults}
                   activeId={hoveredId || focusedId}
                   centerId={listHoverId || focusedId}
                   favorites={favorites}
