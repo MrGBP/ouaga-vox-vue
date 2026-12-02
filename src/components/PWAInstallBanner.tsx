@@ -9,6 +9,36 @@ const DAY = 24 * 60 * 60 * 1000;
 // Chaque refus espace davantage le prochain rappel : 3 j, 7 j, 30 j
 const SNOOZES = [3 * DAY, 7 * DAY, 30 * DAY];
 
+// L'invitation change de place à chaque apparition : en bas ou en haut, à gauche, au centre ou à droite.
+type Placement = { anchor: "top" | "bottom"; align: "left" | "center" | "right"; lift: number };
+const PLACEMENTS: Placement[] = [
+  { anchor: "bottom", align: "center", lift: 78 },
+  { anchor: "bottom", align: "left", lift: 78 },
+  { anchor: "bottom", align: "right", lift: 78 },
+  { anchor: "bottom", align: "center", lift: 150 },
+  { anchor: "bottom", align: "left", lift: 178 },
+  { anchor: "bottom", align: "right", lift: 178 },
+  { anchor: "top", align: "right", lift: 112 },
+  { anchor: "top", align: "left", lift: 112 },
+  { anchor: "top", align: "center", lift: 112 },
+];
+const PLACE_KEY = "sapsap_pwa_last_place";
+// Les pages à en-tête haut (résultats, recherche) gardent l'invitation en bas pour ne rien masquer.
+function pickPlacement(pathname: string): Placement {
+  const tallHeader = /^\/(resultats|recherche)/.test(pathname);
+  const allowed = PLACEMENTS.map((p, i) => ({ p, i })).filter(
+    ({ p }) => p.anchor === "bottom" || !tallHeader
+  );
+  const last = Number(sessionStorage.getItem(PLACE_KEY) || -1);
+  let slot = allowed[Math.floor(Math.random() * allowed.length)];
+  if (slot.i === last) {
+    const others = allowed.filter((a) => a.i !== last);
+    slot = others[Math.floor(Math.random() * others.length)] ?? slot;
+  }
+  sessionStorage.setItem(PLACE_KEY, String(slot.i));
+  return slot.p;
+}
+
 function isMobileOrTablet() {
   if (typeof window === "undefined") return false;
   return window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 1280;
@@ -19,6 +49,7 @@ export default function PWAInstallBanner() {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [placement, setPlacement] = useState<Placement>(PLACEMENTS[0]);
   const shownRef = useRef(false);
 
   useEffect(() => {
@@ -30,6 +61,7 @@ export default function PWAInstallBanner() {
       if (shownRef.current) return;
       shownRef.current = true;
       sessionStorage.setItem(SESSION_KEY, "1");
+      setPlacement(pickPlacement(window.location.pathname));
       setVisible(true);
     };
 
@@ -82,8 +114,21 @@ export default function PWAInstallBanner() {
 
   return (
     <div
-      className={`fixed inset-x-3 z-40 mx-auto max-w-md transition-all duration-300 ${leaving ? "opacity-0 translate-y-4" : "animate-in fade-in slide-in-from-bottom-6"}`}
-      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 76px)" }}
+      className={`fixed z-[250] transition-all duration-300 ${
+        leaving
+          ? `opacity-0 ${placement.anchor === "top" ? "-translate-y-4" : "translate-y-4"}`
+          : `animate-in fade-in ${placement.anchor === "top" ? "slide-in-from-top-6" : "slide-in-from-bottom-6"}`
+      }`}
+      style={{
+        left: 12,
+        right: 12,
+        maxWidth: 448,
+        marginLeft: placement.align === "left" ? 0 : "auto",
+        marginRight: placement.align === "right" ? 0 : "auto",
+        ...(placement.anchor === "top"
+          ? { top: `calc(env(safe-area-inset-top, 0px) + ${placement.lift}px)` }
+          : { bottom: `calc(env(safe-area-inset-bottom, 0px) + ${placement.lift}px)` }),
+      }}
       role="dialog"
       aria-label="Installer SapSapHouse"
     >
