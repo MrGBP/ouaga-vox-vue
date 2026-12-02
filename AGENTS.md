@@ -1,4 +1,5 @@
 # Project rules
+- Desktop property mosaics use DesktopMediaViewer with a portaled dialog and Embla swipe navigation; keep the mobile viewer unchanged to isolate desktop media improvements.
 - Keep compact result criteria opt-in on desktop results so shared filters and phone controls retain their existing presentation.
 - Desktop map overview is opt-in and derived from filtered results, preferring the detected/selected city only without explicit criteria; retain focus across card-to-map movement and restore the overview only after leaving both, without changing phone navigation.
 - Use useFavorites for every favorite control and recordPropertyView for actual detail visits; database triggers maintain favorite counters and owner screens subscribe to property changes.

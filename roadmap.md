@@ -1,4 +1,6 @@
 # Homepage update
+## Médias — ordinateur
+- [x] Afficher photos et vidéos en plein écran, avec glissement fluide et boutons existants ; vérifier sans modifier le téléphone.
 ## Carte des résultats — ordinateur
 - [x] Alléger la recherche de zone et supprimer ses compteurs.
 - [x] Restaurer une vue de plusieurs biens respectant la recherche ou la ville détectée.
