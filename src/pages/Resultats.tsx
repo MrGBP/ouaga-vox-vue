@@ -291,7 +291,7 @@ const ResultatsPage = () => {
             <AIDescribeSheet open={aiOpen} onClose={() => setAiOpen(false)} />
           </>
         ) : (
-          <div className="container mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="container mx-auto px-4 py-4 grid grid-cols-1 md:grid-cols-[1.35fr_1fr] gap-5">
             {/* Colonne biens */}
             <div className="min-w-0 space-y-3">
               {!hasUserFilter && desktopResults.length > 0 && (
@@ -303,7 +303,7 @@ const ResultatsPage = () => {
                   <p className="text-sm text-muted-foreground mt-1">{datesActive ? 'Essayez des dates proches ou retirez le filtre de dates.' : "Essayez d'élargir vos critères."}</p>
                   {datesActive && <Button variant="outline" size="sm" className="mt-3" onClick={() => applyDates('', '')}>Voir toutes les dates</Button>}
                 </div>
-              ) : desktopResults.map((p) => (
+              ) : (<div className="grid grid-cols-2 xl:grid-cols-3 gap-3">{desktopResults.map((p) => (
                 <ImmersiveListingCard
                   key={p.id}
                   ref={(el) => { cardRefs.current[p.id] = el; }}
@@ -314,7 +314,7 @@ const ResultatsPage = () => {
                   onOpen={openProperty}
                   onToggleFavorite={toggleFavorite}
                 />
-              ))}
+              ))}</div>)}
             </div>
 
             {/* Carte synchronisée */}
