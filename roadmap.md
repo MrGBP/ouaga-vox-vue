@@ -22,6 +22,7 @@
 - [x] Remove the homepage filter block, rename the section to "Explorez nos demeures", and rewrite the featured-properties subtitle around furnished living; verify in the browser.
 - [ ] Replace low-resolution inspiration photos with genuine high-resolution neighborhood images (waiting for user images).
 ## Calendrier / Paiements / Reçus / Notifications
+- [x] Harmoniser les entrées de réservation ordinateur/tablette avec le téléphone : connexion, prix, fenêtre unique et mêmes étapes ; vérifier les trois écrans.
 - [x] Phase 1 — Audit
 - [x] Phase 2 — Calendrier (vérif serveur, protection 10 min, règles, tarifs, blocages, vue propriétaire)
 - [x] Phase 2b — Filtre par dates dans les résultats + alternatives

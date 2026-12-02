@@ -25,6 +25,7 @@ import { LifeBuoy } from 'lucide-react';
 import { useLockBackdrop } from '@/hooks/useLockBackdrop';
 import SimulatedPaymentPanel from '@/components/payment/SimulatedPaymentPanel';
 import { Link } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 
 interface Property {
   id: string;
@@ -394,7 +395,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
 
   // ── Rendu écran de confirmation ──
   if (submitted) {
-    return (
+    return createPortal(
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 bg-foreground/40 z-[800] flex items-center justify-center p-4">
         <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-card rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto border border-border">
           <div className="p-6 text-center">
@@ -434,14 +435,15 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
             <Button onClick={onClose} className="w-full bg-primary text-primary-foreground">{t('reservation.fermer')}</Button>
           </div>
         </motion.div>
-      </motion.div>
+      </motion.div>, document.body
     );
   }
 
-  return (
+  return createPortal(
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 bg-foreground/40 z-[800] flex items-center justify-center p-2 sm:p-4"
+      role="dialog" aria-modal="true" aria-label={t('reservation.titre')}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <motion.div
@@ -454,7 +456,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
             <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-primary" /> {t('reservation.titre')}
             </h2>
-            <button onClick={onClose} className="p-1 rounded-lg hover:bg-muted"><X className="h-4 w-4" /></button>
+            <Button variant="ghost" size="icon" aria-label="Fermer la réservation" onClick={onClose} className="h-7 w-7 rounded-lg"><X className="h-4 w-4" /></Button>
           </div>
           {/* Steps */}
           <div className="px-4 pb-3">
@@ -689,7 +691,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>, document.body
   );
 };
 

@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Calendar, MessageCircle, Phone, Shield, Clock, CheckCircle2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isTypeFurnished, pricePerNight } from '@/lib/mockData';
 import ReservationFlow from './ReservationFlow';
+import { getRentMode } from '@/lib/typeHelpers';
+import { usePropertyReservation } from '@/hooks/usePropertyReservation';
 
 interface Props {
   property: any;
@@ -15,14 +16,11 @@ interface Props {
  * Progressive disclosure : contact rapide + résa au clic.
  */
 const StickyReservationCard = ({ property }: Props) => {
-  const [showReservation, setShowReservation] = useState(false);
-  const furnished = isTypeFurnished(property.type);
-  const nightly = furnished ? pricePerNight(property.price) : null;
+  const { showReservation, openReservation, closeReservation } = usePropertyReservation(property.id);
+  const furnished = isTypeFurnished(property.type) || !!property.furnished;
+  const nightly = furnished && getRentMode(property) === 'nuit' ? pricePerNight(property.price) : null;
   const currency = property.currency || 'FCFA';
   const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
-
-  const phone = property.agent_phone || property.whatsapp_phone;
-  const waPhone = (property.whatsapp_phone || property.agent_phone || '').replace(/\D/g, '');
 
   return (
     <>
@@ -49,32 +47,18 @@ const StickyReservationCard = ({ property }: Props) => {
 
         {/* CTA principal */}
         <Button
-          onClick={() => setShowReservation(true)}
-          className="w-full h-12 text-base font-semibold rounded-xl bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-elevation-1 hover:shadow-elevation-2 transition-all"
+          onClick={openReservation}
+          className="w-full h-12 text-sm font-semibold rounded-xl bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-elevation-1 hover:shadow-elevation-2 transition-all"
         >
           <Calendar className="h-4 w-4 mr-2" />
-          {furnished ? 'Réserver' : 'Faire une demande'}
+          {furnished ? `Réserver · ${fmt(nightly ?? property.price)} ${currency}/${nightly !== null ? 'nuit' : 'mois'}` : 'Faire une demande'}
         </Button>
 
-        <div className="mt-5 pt-5 border-t border-border space-y-2.5">
-          <div className="flex items-start gap-2.5 text-xs text-muted-foreground">
-            <Shield className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-            <span><span className="font-semibold text-foreground">Bien vérifié</span> — annonce contrôlée par SapSapHouse.</span>
-          </div>
-          <div className="flex items-start gap-2.5 text-xs text-muted-foreground">
-            <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-            <span><span className="font-semibold text-foreground">Sans intermédiaire</span> — zéro commission cachée.</span>
-          </div>
-        </div>
       </motion.aside>
 
-      {showReservation && (
-        <div className="fixed inset-0 z-[250] bg-foreground/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-elevation-3">
-            <ReservationFlow property={property} onClose={() => setShowReservation(false)} />
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {showReservation && <ReservationFlow property={property} onClose={closeReservation} />}
+      </AnimatePresence>
     </>
   );
 };

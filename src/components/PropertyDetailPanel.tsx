@@ -22,6 +22,7 @@ import { getTrustBadge } from '@/lib/trustSystem';
 import { track } from '@/lib/analytics';
 import { recordPropertyView } from '@/lib/propertyActivity';
 import ReservationFlow from './ReservationFlow';
+import { usePropertyReservation } from '@/hooks/usePropertyReservation';
 import SharePanel from './SharePanel';
 
 // ─── POI category groups (UI filter chips) ───────────────────────────────────
@@ -141,7 +142,7 @@ const PropertyDetailPanel = ({
 }: PropertyDetailPanelProps) => {
   const [mediaIdx, setMediaIdx] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
-  const [showReservation, setShowReservation] = useState(false);
+  const { showReservation, openReservation, closeReservation, setShowReservation } = usePropertyReservation(property?.id);
   const [showAllPois, setShowAllPois] = useState(false);
   const [showAllFeatures, setShowAllFeatures] = useState(false);
   const [show360Overlay, setShow360Overlay] = useState(false);
@@ -152,10 +153,6 @@ const PropertyDetailPanel = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
   const { requireAuth } = useAuth();
-  const openReservation = () => {
-    track('reservation_started', { property_id: property?.id });
-    requireAuth('réserver ce bien', () => setShowReservation(true));
-  };
   const isMobile = isMobileOverride ?? false;
 
   // Reset media index when property changes
@@ -720,7 +717,7 @@ const PropertyDetailPanel = ({
           if (isFurnished) {
             return (
               <div className="flex gap-2">
-                <Button onClick={openReservation} className="flex-1 bg-primary text-primary-foreground gap-2 hover:bg-primary/90"><Calendar className="h-4 w-4" /> Réserver</Button>
+                <Button onClick={openReservation} className="flex-1 h-12 bg-secondary text-secondary-foreground gap-2 hover:bg-secondary/90 rounded-xl font-semibold"><Calendar className="h-4 w-4" /> Réserver · {showNightly && nightPrice > 0 ? `${fmt(nightPrice)} FCFA/nuit` : `${fmt(property.price)} FCFA/mois`}</Button>
               </div>
             );
           }
@@ -788,7 +785,7 @@ const PropertyDetailPanel = ({
 
       {/* Reservation Flow */}
       <AnimatePresence>
-        {showReservation && <ReservationFlow property={property} onClose={() => setShowReservation(false)} />}
+        {showReservation && <ReservationFlow property={property} onClose={closeReservation} />}
       </AnimatePresence>
 
       {lightboxOpen && (
