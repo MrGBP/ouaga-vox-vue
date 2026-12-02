@@ -128,6 +128,11 @@ const PropertyPage = () => {
   };
 
   const goToMapWithFocus = (pid: string) => {
+    if (!isMobile) {
+      // Ordinateur : la carte synchronisée vit dans les résultats, centrée sur ce bien.
+      navigate(`/resultats?q=&focus=${encodeURIComponent(pid)}`);
+      return;
+    }
     // Pose les flags AVANT la navigation pour que MobileApp les lise à son
     // useEffect de montage (sinon ils sont posés trop tard par Index.tsx et
     // l'utilisateur voit brièvement l'accueil avant la carte).

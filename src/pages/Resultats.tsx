@@ -104,7 +104,7 @@ const ResultatsPage = () => {
   }, [results, hasUserFilter, activeCity.name]);
 
   // Sync bidirectionnel carte ⇄ liste (Nielsen : visibility of system status)
-  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [focusedId, setFocusedId] = useState<string | null>(() => searchParams.get('focus'));
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [listHoverId, setListHoverId] = useState<string | null>(null);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -135,9 +135,15 @@ const ResultatsPage = () => {
   });
   const [aiOpen, setAiOpen] = useState(false);
   useEffect(() => {
-    if (focusedId && !results.some(property => property.id === focusedId)) setFocusedId(null);
+    if (focusedId && results.length > 0 && !results.some(property => property.id === focusedId)) setFocusedId(null);
   }, [results, focusedId]);
   const selected = results.find(p => p.id === focusedId);
+  const focusScrolled = useRef(false);
+  useEffect(() => {
+    if (isMobile || focusScrolled.current || !focusedId || !searchParams.get('focus')) return;
+    const el = cardRefs.current[focusedId];
+    if (el) { focusScrolled.current = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  });
   const openProperty = useCallback((id: string) => {
     try { sessionStorage.setItem('sapsap_results_scroll', String(window.scrollY)); } catch { /* noop */ }
     navigate(`/property/${encodeURIComponent(id)}`);
