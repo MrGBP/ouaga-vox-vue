@@ -1,6 +1,6 @@
 import { cardHighlights } from '@/lib/cardHighlights';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
-import { Heart, ArrowUpRight } from 'lucide-react';
+import { Heart, ArrowUpRight, Map as MapIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getTypeLabel, type Property } from '@/lib/mockData';
 import { displayPrice } from './ListingMap';
@@ -10,9 +10,10 @@ interface Props {
   favorite: boolean;
   onOpen: (id: string) => void;
   onToggleFavorite: (id: string) => void;
+  onShowOnMap?: (id: string) => void;
 }
 
-export default function MobileDiscoveryCard({ property, favorite, onOpen, onToggleFavorite }: Props) {
+export default function MobileDiscoveryCard({ property, favorite, onOpen, onToggleFavorite, onShowOnMap }: Props) {
   const { value, mode } = displayPrice(property);
   return (
     <article className="relative flex gap-3 border-b border-border py-4 bg-card">
@@ -31,6 +32,7 @@ export default function MobileDiscoveryCard({ property, favorite, onOpen, onTogg
         )}
         <p className="mt-1.5 text-sm font-bold text-primary">{new Intl.NumberFormat('fr-FR').format(value)} {property.currency || 'FCFA'}<span className="text-[11px] font-normal text-muted-foreground"> /{mode}</span></p>
         <Button variant="ghost" onClick={() => onOpen(property.id)} className="h-7 w-fit px-0 text-xs text-muted-foreground">Voir le bien <ArrowUpRight className="ml-1 h-3 w-3" /></Button>
+        {onShowOnMap && <Button variant="outline" size="sm" onClick={() => onShowOnMap(property.id)} className="mt-1 h-7 w-fit rounded-full px-3 text-xs"><MapIcon className="mr-1 h-3 w-3" />Carte</Button>}
       </div>
       <Button variant="ghost" size="icon" className="absolute right-0 top-3 h-9 w-9 rounded-full" onClick={() => onToggleFavorite(property.id)} aria-label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'} aria-pressed={favorite}>
         <Heart className={`h-4 w-4 ${favorite ? 'fill-secondary text-secondary' : 'text-muted-foreground'}`} />

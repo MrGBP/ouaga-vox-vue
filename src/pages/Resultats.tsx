@@ -197,7 +197,7 @@ const ResultatsPage = () => {
             <Button variant="ghost" size="icon" aria-label="Filtres" title="Filtres" onClick={() => { setAiOpen(false); setFiltersOpen(true); }} className="shrink-0"><SlidersHorizontal className="h-4 w-4" /></Button>
           </div>
           <div className="flex gap-4 px-4 overflow-x-auto scrollable border-t border-border/50" role="tablist" aria-label="Type de logement">
-            {[{ value: 'all', label: 'Tous', emoji: '' }, ...PROPERTY_TYPES].map(type => <Button key={type.value} variant="ghost" role="tab" aria-selected={filters.type === type.value} className={`shrink-0 rounded-none px-0 h-11 text-xs border-b-2 ${filters.type === type.value ? 'border-secondary text-primary' : 'border-transparent text-muted-foreground'}`} onClick={() => persistFilters({ ...filters, type: type.value })}>{type.value !== 'all' && <PropertyTypeIcon type={type.value} size={16} className="mr-1" />}{type.label}</Button>)}
+            {[{ value: 'all', label: 'Tous', emoji: '' }, ...PROPERTY_TYPES].map(type => <Button key={type.value} variant="ghost" role="tab" aria-selected={filters.type === type.value} className={`shrink-0 rounded-none px-0 h-9 text-xs border-b-2 ${filters.type === type.value ? 'border-secondary text-primary' : 'border-transparent text-muted-foreground'}`} onClick={() => persistFilters({ ...filters, type: type.value })}>{type.value !== 'all' && <PropertyTypeIcon type={type.value} size={16} className="mr-1" />}{type.label}</Button>)}
           </div>
           {activeChips.length > 0 && <div className="flex gap-2 px-4 pb-2 overflow-x-auto scrollable">{activeChips.map(chip => <Button key={chip.key} variant="outline" size="sm" onClick={chip.onRemove} className="shrink-0 h-7 text-xs">{chip.label}<X className="h-3 w-3 ml-1" /></Button>)}</div>}
         </header>
@@ -262,11 +262,11 @@ const ResultatsPage = () => {
       >
         {isMobile ? (
           <>
-            <div className="fixed left-0 right-0 z-10" style={{ top: `calc(${activeChips.length ? 144 : 104}px + env(safe-area-inset-top))`, bottom: 'calc(56px + env(safe-area-inset-bottom))', visibility: mobileView === 'map' ? 'visible' : 'hidden', pointerEvents: mobileView === 'map' ? 'auto' : 'none' }}>
-              <ListingMap properties={results} activeId={focusedId} favorites={favorites} onHover={noHover} onOpen={openProperty} onToggleFavorite={toggleFavorite} mobile visible={mobileView === 'map'} onSelect={setFocusedId} />
+            <div className="fixed left-0 right-0 z-10" style={{ top: `calc(${activeChips.length ? 128 : 92}px + env(safe-area-inset-top))`, bottom: 'calc(56px + env(safe-area-inset-bottom))', visibility: mobileView === 'map' ? 'visible' : 'hidden', pointerEvents: mobileView === 'map' ? 'auto' : 'none' }}>
+              <ListingMap properties={results} activeId={focusedId} favorites={favorites} onHover={noHover} onOpen={openProperty} onToggleFavorite={toggleFavorite} mobile visible={mobileView === 'map'} onSelect={setFocusedId} centerId={focusedId} />
             </div>
             <div className={`px-4 pt-1 pb-20 ${mobileView === 'map' ? 'hidden' : ''}`}>
-              {results.length === 0 ? <div className="py-20 text-center"><p className="font-semibold">{datesActive ? 'Aucun logement libre sur ces dates' : 'Aucun logement ne correspond'}</p>{datesActive ? <Button variant="ghost" onClick={() => applyDates('', '')} className="mt-2 text-muted-foreground">Voir toutes les dates</Button> : <Button variant="ghost" onClick={() => setFiltersOpen(true)} className="mt-2 text-muted-foreground">Ajuster mes critères</Button>}</div> : <div className="space-y-4 py-3">{results.map(p => <ImmersiveListingCard key={p.id} property={p} favorite={favorites.has(p.id)} onOpen={openProperty} onToggleFavorite={toggleFavorite} onShowOnMap={(id) => { setFocusedId(id); setMobileView('map'); }} />)}</div>}
+              {results.length === 0 ? <div className="py-20 text-center"><p className="font-semibold">{datesActive ? 'Aucun logement libre sur ces dates' : 'Aucun logement ne correspond'}</p>{datesActive ? <Button variant="ghost" onClick={() => applyDates('', '')} className="mt-2 text-muted-foreground">Voir toutes les dates</Button> : <Button variant="ghost" onClick={() => setFiltersOpen(true)} className="mt-2 text-muted-foreground">Ajuster mes critères</Button>}</div> : <div>{results.map(p => <MobileDiscoveryCard key={p.id} property={p} favorite={favorites.has(p.id)} onOpen={openProperty} onToggleFavorite={toggleFavorite} onShowOnMap={(id) => { setFocusedId(id); setMobileView('map'); }} />)}</div>}
             </div>
             <AnimatePresence>{mobileView === 'map' && selected && <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} className="fixed left-3 right-3 z-40 bg-card rounded-lg px-3 shadow-elevation-3 border border-border" style={{ bottom: 'calc(120px + env(safe-area-inset-bottom))' }}>
               <Button variant="ghost" size="icon" aria-label="Fermer l’aperçu" onClick={() => setFocusedId(null)} className="absolute -top-10 right-0 h-8 w-8 rounded-full bg-card shadow-elevation-1"><X className="h-4 w-4" /></Button>
@@ -325,6 +325,7 @@ const ResultatsPage = () => {
                   }}
                   onOpen={openProperty}
                   onToggleFavorite={toggleFavorite}
+                  centerId={focusedId}
                 />
               </div>
             </aside>

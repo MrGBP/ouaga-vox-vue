@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import AIDescribeSheet from '@/components/AIDescribeSheet';
 import { Button } from '@/components/ui/button';
-import { AnimatePresence, motion } from 'framer-motion';
 import HeroSearchSuggestions, { useHeroTypewriter } from '@/components/HeroSearchSuggestions';
 import NotificationBell from '@/components/NotificationBell';
 import { useAuth } from '@/hooks/useAuth';
@@ -46,6 +45,8 @@ export default function HomeMockup({ properties = [], onOpenFilters }: { propert
     const timer = setInterval(() => setSlideIndex(i => (i + 1) % slides.length), 5000);
     return () => clearInterval(timer);
   }, [slides]);
+  // Pré-décoder toutes les images pour éviter l'à-coup au changement
+  useEffect(() => { slides.forEach(s => { const im = new Image(); im.src = s.image; im.decode?.().catch(() => {}); }); }, [slides]);
   const current = slides[slideIndex % Math.max(1, slides.length)];
   const go = (value: string) => navigate(`/resultats?q=${encodeURIComponent(value.trim())}`);
   const destinations = [...DESTINATIONS.slice(destinationIndex), ...DESTINATIONS.slice(0, destinationIndex)];
@@ -54,9 +55,7 @@ export default function HomeMockup({ properties = [], onOpenFilters }: { propert
     <div className="reference-home">
       <AIDescribeSheet open={aiOpen} onClose={() => setAiOpen(false)} />
       <section className="reference-hero">
-        <AnimatePresence initial={false}>
-          <motion.img key={current.image} src={current.image} alt={`Inspiration meublée — ${current.name}`} className="reference-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
-        </AnimatePresence>
+        {slides.map((s, i) => <img key={s.image} src={s.image} alt={i === slideIndex ? `Inspiration meublée — ${s.name}` : ''} aria-hidden={i !== slideIndex} decoding="async" className="reference-backdrop" style={{ opacity: i === slideIndex ? 1 : 0 }} />)}
         <div className="reference-fade" />
         <header className="reference-header">
           <Button variant="ghost" className="reference-brand" onClick={() => navigate('/')} aria-label="SapSapHouse — accueil">
@@ -91,7 +90,7 @@ export default function HomeMockup({ properties = [], onOpenFilters }: { propert
             return <img key={index} src={item.image} alt="Inspiration de logement meublé" className={`reference-fan fan-${index}`} />;
           })}
           <Button variant="ghost" onClick={() => go(current.name)} className="reference-main-slide">
-            <img src={current.image} alt={`Inspiration meublée — ${current.name}`} />
+            {slides.map((s, i) => <img key={s.image} src={s.image} alt={i === slideIndex ? `Inspiration meublée — ${s.name}` : ''} aria-hidden={i !== slideIndex} decoding="async" style={{ opacity: i === slideIndex ? 1 : 0 }} />)}
             <span className="reference-slide-label"><MapPin /><span><strong>{current.name}</strong></span><span className="reference-round-arrow"><ArrowRight /></span></span>
           </Button>
           <div className="reference-slide-controls">

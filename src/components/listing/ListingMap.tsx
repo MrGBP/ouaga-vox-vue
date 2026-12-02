@@ -53,9 +53,11 @@ interface Props {
   mobile?: boolean;
   visible?: boolean;
   onSelect?: (id: string | null) => void;
+  /** Bien à amener au centre de la carte (sélection explicite, pas le survol). */
+  centerId?: string | null;
 }
 
-const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect }: Props) => {
+const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null }: Props) => {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const base = useRef<L.TileLayer | null>(null);
@@ -115,7 +117,8 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
       markers.current.set(p.id, mk);
     });
     const key = properties.map(p => p.id).join(',');
-    if (key !== lastKey.current && pts.length) {
+    const size = m.getSize();
+    if (key !== lastKey.current && pts.length && size.x > 0 && size.y > 0) {
       lastKey.current = key;
       m.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 15 });
     }
@@ -130,6 +133,24 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
       mk.setZIndexOffset(id === activeId ? 1000 : 0);
     });
   }, [activeId, properties, favorites, mobile]);
+
+  // Sélection explicite : amener le bien au centre, en évidence (attend que la carte ait une taille)
+  useEffect(() => {
+    const m = map.current; if (!m || !centerId || !visible) return;
+    const target = properties.find(p => p.id === centerId); const c = target && coordsOf(target);
+    if (!c || !Number.isFinite(c[0]) || !Number.isFinite(c[1])) return;
+    const timer = window.setTimeout(() => {
+      m.invalidateSize();
+      const s = m.getSize(); if (!s.x || !s.y) return;
+      const zoom = Math.max(m.getZoom() || 12, 16);
+      try {
+        const mk = markers.current.get(centerId);
+        m.setView(c, zoom, { animate: true });
+        if (mk && group.current?.zoomToShowLayer) group.current.zoomToShowLayer(mk, () => m.panTo(c, { animate: true }));
+      } catch { m.setView(c, zoom, { animate: false }); }
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [centerId, visible, properties]);
 
   const active = properties.find(p => p.id === activeId);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
