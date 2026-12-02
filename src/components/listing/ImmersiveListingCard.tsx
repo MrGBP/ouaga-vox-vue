@@ -72,7 +72,7 @@ const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, f
             )}
             <button
               onClick={(e) => { e.stopPropagation(); onOpen(p.id); }}
-              className={subtleCta ? "h-8 flex-1 min-w-0 rounded-full bg-primary-foreground/15 backdrop-blur-md border border-primary-foreground/40 text-primary-foreground font-medium text-xs flex items-center justify-center gap-1.5 transition-colors hover:bg-card hover:text-primary group-hover:bg-primary-foreground/25" : "h-10 flex-1 min-w-0 rounded-full bg-card text-primary font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"}
+              className={subtleCta ? "h-8 flex-1 min-w-0 rounded-full bg-accent text-accent-foreground font-semibold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors hover:bg-accent/90" : "h-10 flex-1 min-w-0 rounded-full bg-card text-primary font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"}
             >
               <Eye className={subtleCta ? "h-3.5 w-3.5" : "h-4 w-4"} /> Voir le bien
             </button>
