@@ -24,6 +24,7 @@ import { prioritizeCity, mapOverviewProperties } from '@/lib/cityDiscovery';
 import StayDatesPicker, { shortStayDate } from '@/components/listing/StayDatesPicker';
 import { availablePropertyIds } from '@/lib/reservationsPublicService';
 import { subscribeCalendarChanges } from '@/lib/calendarLive';
+import PropertyMapPage from '@/pages/PropertyMap';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -301,7 +302,7 @@ const ResultatsPage = () => {
         <div ref={subHeaderRef} className="sticky top-16 z-20 bg-background/95 backdrop-blur-md border-b border-border">
           <div className="container mx-auto px-4 py-2">
             <div className="flex items-center gap-3">
-              <button onClick={() => navigate('/')} className="shrink-0 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+              <button onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate('/')} className="shrink-0 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-4 w-4" /> Retour
               </button>
               {appliedQuery && (
@@ -488,4 +489,9 @@ const ResultatsPage = () => {
   );
 };
 
-export default ResultatsPage;
+export default function ResultsRoute() {
+  const isMobile = useIsMobile();
+  const [params] = useSearchParams();
+  const propertyMap = params.get('propertyMap');
+  return !isMobile && propertyMap ? <PropertyMapPage propertyId={propertyMap} /> : <ResultatsPage />;
+}

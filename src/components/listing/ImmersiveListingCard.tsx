@@ -16,10 +16,11 @@ interface Props {
   onShowOnMap?: (id: string) => void;
   onHover?: (id: string | null) => void;
   subtleCta?: boolean;
+  fullTitle?: boolean;
 }
 
 /** Vignette immersive (maquette B, paysage) : photo plein cadre, bandeau dépoli en bas sur toute la largeur. */
-const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, favorite, active, onOpen, onToggleFavorite, onShowOnMap, onHover, subtleCta = false }, ref) => {
+const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, favorite, active, onOpen, onToggleFavorite, onShowOnMap, onHover, subtleCta = false, fullTitle = false }, ref) => {
   const { value, mode } = displayPrice(p);
   const specs = cardHighlights(p);
   const DetailButton = subtleCta ? Button : 'button';
@@ -52,8 +53,8 @@ const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, f
         <img src={p.images?.[0] || '/placeholder-property.svg'} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover object-bottom scale-125 blur-2xl" />
         <div className="absolute inset-0 bg-gradient-to-b from-foreground/15 to-foreground/40" />
         <div className="relative px-4 pt-5 pb-3.5 sm:px-5 sm:pb-4 [text-shadow:0_1px_3px_rgb(0_0_0/0.35)]">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-base sm:text-lg font-semibold leading-tight line-clamp-1">{p.title}</h3>
+          <div className={fullTitle ? 'flex flex-col gap-1' : 'flex items-baseline justify-between gap-3'}>
+            <h3 className={`text-base sm:text-lg font-semibold leading-tight ${fullTitle ? 'break-words' : 'line-clamp-1'}`}>{p.title}</h3>
             <span className="shrink-0 text-[11px] uppercase tracking-wide opacity-80">{getTypeLabel(p.type)}</span>
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm opacity-90"><MapPin className="h-3.5 w-3.5" />{p.quartier}</p>

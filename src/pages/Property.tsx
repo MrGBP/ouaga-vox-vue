@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ChevronLeft, Heart, Share2, MapPin, Bed, Bath, Maximize, ShieldCheck, Star } from 'lucide-react';
@@ -66,6 +66,7 @@ const PropertyPage = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const isMobile = useIsMobile();
+  const mainRef = useRef<HTMLElement | null>(null);
 
   const pois = mockPois as any[];
 
@@ -105,7 +106,16 @@ const PropertyPage = () => {
     return () => { alive = false; };
   }, [id, fromCache]);
 
-  const property = fromCache ?? remote;
+  const property = fromCache ?? (remote?.id === id ? remote : null);
+
+  useEffect(() => {
+    if (isMobile || !property) return;
+    const saved = sessionStorage.getItem(`sapsap_detail_map_scroll:${property.id}`);
+    if (saved !== null) {
+      sessionStorage.removeItem(`sapsap_detail_map_scroll:${property.id}`);
+      requestAnimationFrame(() => { if (mainRef.current) mainRef.current.scrollTop = Number(saved) || 0; });
+    }
+  }, [isMobile, property]);
 
   const { isFavorite, toggle: toggleFavorite } = useFavorites();
 
@@ -129,8 +139,8 @@ const PropertyPage = () => {
 
   const goToMapWithFocus = (pid: string) => {
     if (!isMobile) {
-      // Ordinateur : la carte synchronisée vit dans les résultats, centrée sur ce bien.
-      navigate(`/resultats?q=&focus=${encodeURIComponent(pid)}`);
+      sessionStorage.setItem(`sapsap_detail_map_scroll:${pid}`, String(mainRef.current?.scrollTop || 0));
+      navigate(`/resultats?propertyMap=${encodeURIComponent(pid)}`, { state: { fromProperty: pid } });
       return;
     }
     // Pose les flags AVANT la navigation pour que MobileApp les lise à son
@@ -267,7 +277,7 @@ const PropertyPage = () => {
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 overflow-y-auto bg-background">
+      <main ref={mainRef} className="flex-1 min-h-0 overflow-y-auto bg-background">
         {isMobile ? (
           <PropertyDetailPanel
             property={property as any}

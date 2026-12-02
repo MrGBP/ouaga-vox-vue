@@ -1,4 +1,7 @@
 # Homepage update
+## Carte depuis la fiche — ordinateur
+- [x] Isoler le bien et ses lieux proches, adapter sa vignette et montrer quelques biens similaires séparés.
+- [x] Vérifier le retour carte → fiche → liste précédente → écran d’origine, sans modifier le téléphone.
 ## Médias — ordinateur
 - [x] Afficher photos et vidéos en plein écran, avec glissement fluide et boutons existants ; vérifier sans modifier le téléphone.
 ## Carte des résultats — ordinateur

@@ -10,6 +10,7 @@ import { getTypeEmoji, getTypeLabel, pricePerNight, type Property } from '@/lib/
 import { getRentMode } from '@/lib/typeHelpers';
 import { Plus, Minus, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import type { NearbyPOI } from '@/hooks/useNearbyPOI';
 
 const TILE_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const TILE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
@@ -27,9 +28,9 @@ const QUARTIER_CENTERS = new Map(quartierPolygons.map(q => {
   return [q.name.toLowerCase(), [pts.reduce((a, c) => a + c[0], 0) / pts.length, pts.reduce((a, c) => a + c[1], 0) / pts.length] as [number, number]];
 }));
 const APPROX_RADIUS_M = 700;
-const pointOf = (p: Property, mobile: boolean): { c: [number, number]; approx: boolean } | null => {
+export const pointOf = (p: Property, mobile: boolean): { c: [number, number]; approx: boolean } | null => {
   const exact = coordsOf(p);
-  if (exact && Number.isFinite(exact[0]) && Number.isFinite(exact[1])) return { c: exact, approx: false };
+  if (exact && Number.isFinite(exact[0]) && Number.isFinite(exact[1]) && (mobile || (p.location_type !== 'quartier_only' && (exact[0] !== 0 || exact[1] !== 0)))) return { c: exact, approx: false };
   if (mobile || !p.quartier) return null;
   const q = QUARTIER_CENTERS.get(String(p.quartier).toLowerCase());
   return q ? { c: q, approx: true } : null;
@@ -68,10 +69,12 @@ interface Props {
   visible?: boolean;
   centerId?: string | null;
   overviewProperties?: Property[];
+  nearbyPois?: NearbyPOI[];
+  showPreview?: boolean;
   onSelect?: (id: string | null) => void;
 }
 
-const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null, overviewProperties }: Props) => {
+const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null, overviewProperties, nearbyPois, showPreview = true }: Props) => {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const base = useRef<L.TileLayer | null>(null);
@@ -139,6 +142,29 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
   }, [properties, favorites, mobile, onSelect, onOpen, onHover]);
 
   // Desktop: smoothly center on the card being hovered in the list (debounced so fast scrolling stays calm)
+  useEffect(() => {
+    const m = map.current;
+    if (!m || mobile || !nearbyPois?.length) return;
+    const layer = L.layerGroup().addTo(m);
+    const points: [number, number][] = [];
+    properties.forEach(p => { const point = pointOf(p, false); if (point) points.push(point.c); });
+    nearbyPois.forEach(p => {
+      if (!Number.isFinite(p.latitude) || !Number.isFinite(p.longitude)) return;
+      const c: [number, number] = [p.latitude, p.longitude];
+      points.push(c);
+      const label = document.createElement('span');
+      label.textContent = `${p.name} · ${p.distance_m} m`;
+      L.circleMarker(c, { radius: 7, color: 'hsl(var(--primary))', fillColor: 'hsl(var(--card))', fillOpacity: 1, weight: 3 })
+        .bindTooltip(label, { direction: 'top' }).addTo(layer);
+    });
+    if (m.getContainer().clientWidth && m.getContainer().clientHeight && points.length) {
+      m.stop();
+      m.invalidateSize({ animate: false });
+      m.fitBounds(L.latLngBounds(points), { padding: [45, 45], maxZoom: 16, animate: false });
+    }
+    return () => { layer.remove(); };
+  }, [nearbyPois, properties, mobile]);
+
   useEffect(() => {
     const m = map.current;
     if (!m || mobile || !centerId) return;
@@ -226,7 +252,7 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
         <Button size="icon" variant="outline" onClick={() => setSat(s => !s)} aria-label="Changer de vue" title={sat ? 'Vue plan' : 'Vue satellite'} className="h-9 w-9 bg-card shadow-md mt-1"><Layers className="h-4 w-4" /></Button>
       </div>
 
-      {!mobile && active && pos && (
+      {!mobile && showPreview && active && pos && (
         <div
           className="absolute z-[600] w-56 -translate-x-1/2 bg-card rounded-2xl shadow-elevation-3 overflow-hidden pointer-events-auto"
           style={{ left: pos.x, top: pos.y - 22, transform: 'translate(-50%, -100%)' }}
