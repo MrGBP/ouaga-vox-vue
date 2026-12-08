@@ -1,7 +1,7 @@
 import { rememberReturnTab } from '@/lib/returnTo';
 import { useEffect } from 'react';
 import { Routes, Route, NavLink, Navigate, useNavigate, Link } from 'react-router-dom';
-import { Loader2, LayoutDashboard, Home, Calendar, MessageSquare, ArrowLeft, LogOut, BarChart3, CalendarDays } from 'lucide-react';
+import { Loader2, LayoutDashboard, Home, Calendar, MessageSquare, ArrowLeft, LogOut, BarChart3, CalendarDays, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -14,15 +14,18 @@ import OwnerReservations from './pages/OwnerReservations';
 import OwnerMessages from './pages/OwnerMessages';
 import OwnerAnalytics from './pages/OwnerAnalytics';
 import OwnerCalendar from './pages/OwnerCalendar';
+import StaffValidation from './pages/StaffValidation';
 
 
 export default function OwnerLayout() {
   const { t } = useTranslation();
-  const { user, isOwner, loading, signOut } = useAuth();
+  const { user, isOwner, isAgent, loading, signOut } = useAuth();
+  // A collaborator without an owner account only publishes and validates listings.
+  const agentOnly = isAgent && !isOwner;
   const navigate = useNavigate();
   const notif = useOwnerNotifications(user?.id);
 
-  const NAV = [
+  const FULL_NAV = [
     { to: '/proprietaire', label: t('owner.nav.vue'), icon: LayoutDashboard, end: true, badgeKey: null as null | 'total' },
     { to: '/proprietaire/biens', label: t('owner.nav.biens'), icon: Home, badgeKey: null },
     { to: '/proprietaire/reservations', label: t('owner.nav.reservations'), icon: Calendar, badgeKey: 'pendingReservations' as const },
@@ -30,6 +33,10 @@ export default function OwnerLayout() {
     { to: '/proprietaire/messages', label: t('owner.nav.messages'), icon: MessageSquare, badgeKey: 'unreadMessages' as const },
     { to: '/proprietaire/analyses', label: t('owner.nav.analytics'), icon: BarChart3, badgeKey: null },
   ];
+  const VALIDATION = { to: '/proprietaire/validation', label: 'Validation', icon: ShieldCheck, end: false, badgeKey: null as null | 'total' };
+  const NAV = agentOnly
+    ? [{ ...FULL_NAV[1], end: false }, VALIDATION]
+    : isAgent ? [...FULL_NAV, VALIDATION] : FULL_NAV;
 
   useEffect(() => {
     if (!loading && !user) navigate('/auth?redirect=/proprietaire');
@@ -39,7 +46,7 @@ export default function OwnerLayout() {
     return <div className="min-h-screen flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   }
   if (!user) return null;
-  if (!isOwner) return <Navigate to="/mon-compte" replace />;
+  if (!isOwner && !isAgent) return <Navigate to="/mon-compte" replace />;
 
   return (
     <div className="min-h-screen bg-muted/30 flex flex-col">
@@ -51,7 +58,7 @@ export default function OwnerLayout() {
               <ArrowLeft className="h-4 w-4" /> {t('owner.site')}
             </button>
             <span className="h-5 w-px bg-border" />
-            <h1 className="text-sm font-bold text-foreground truncate">{t('owner.espace')}</h1>
+            <h1 className="text-sm font-bold text-foreground truncate">{agentOnly ? 'Espace publication' : t('owner.espace')}</h1>
             {notif.total > 0 && (
               <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-secondary text-secondary-foreground text-[10px] font-bold">
                 {notif.total}
@@ -96,13 +103,16 @@ export default function OwnerLayout() {
 
       <main className="flex-1 container mx-auto px-4 py-5 max-w-6xl w-full">
         <Routes>
-          <Route index element={<OwnerDashboard />} />
+          {isAgent && <Route path="validation" element={<StaffValidation />} />}
           <Route path="biens" element={<OwnerProperties />} />
-          <Route path="reservations" element={<OwnerReservations />} />
-          <Route path="calendrier" element={<OwnerCalendar />} />
-          <Route path="messages" element={<OwnerMessages />} />
-          <Route path="analyses" element={<OwnerAnalytics />} />
-          <Route path="*" element={<Navigate to="/proprietaire" replace />} />
+          {!agentOnly && <>
+            <Route index element={<OwnerDashboard />} />
+            <Route path="reservations" element={<OwnerReservations />} />
+            <Route path="calendrier" element={<OwnerCalendar />} />
+            <Route path="messages" element={<OwnerMessages />} />
+            <Route path="analyses" element={<OwnerAnalytics />} />
+          </>}
+          <Route path="*" element={<Navigate to={agentOnly ? '/proprietaire/biens' : '/proprietaire'} replace />} />
         </Routes>
       </main>
     </div>

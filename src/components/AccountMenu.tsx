@@ -9,7 +9,7 @@ import PushNotificationsToggle from '@/components/PushNotificationsToggle';
 const icons = { account: User, dashboard: LayoutDashboard, home: Home, calendar: Calendar, messages: MessageSquare, admin: ShieldCheck, bell: Bell };
 
 export default function AccountMenu() {
-  const { user, loading, isOwner, isAdmin, signOut } = useAuth();
+  const { user, loading, isOwner, isAdmin, isAgent, signOut } = useAuth();
   const navigate = useNavigate();
   if (!user) return null;
   const name = (user.user_metadata?.full_name as string | undefined) || user.email || 'Utilisateur';
@@ -29,7 +29,7 @@ export default function AccountMenu() {
         {user.email && name !== user.email && <span className="block truncate text-xs text-muted-foreground">{user.email}</span>}
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
-      {accountNavigation(isOwner, isAdmin).map(item => {
+      {accountNavigation(isOwner, isAdmin, isAgent).map(item => {
         const Icon = icons[item.icon];
         return <DropdownMenuItem key={item.path} disabled={loading} onSelect={() => navigate(item.path)} className="gap-2 min-h-10 cursor-pointer">
           <Icon className="h-4 w-4 text-primary shrink-0" />{item.label}

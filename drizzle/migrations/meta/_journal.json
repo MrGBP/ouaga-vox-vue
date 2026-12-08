@@ -71,6 +71,20 @@
       "when": 1796243471175,
       "tag": "0009_furnished_booking_alternatives",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796746820137,
+      "tag": "0010_add_agent_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796746856500,
+      "tag": "0011_agent_access_and_private_owner_contacts",
+      "breakpoints": true
     }
   ]
 }

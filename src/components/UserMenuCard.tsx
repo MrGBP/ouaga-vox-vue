@@ -13,7 +13,7 @@ const icons = { account: UserIcon, dashboard: LayoutDashboard, home: Home, calen
  * Non connecté : un seul bouton « Se connecter / Créer un compte ».
  */
 const UserMenuCard = ({ onAction }: { onAction?: () => void }) => {
-  const { user, loading, isOwner, isAdmin, openAuthModal, signOut } = useAuth();
+  const { user, loading, isOwner, isAdmin, isAgent, openAuthModal, signOut } = useAuth();
   const navigate = useNavigate();
 
   if (loading && !user) return <div className="flex justify-center p-4" role="status" aria-label="Chargement du compte"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>;
@@ -58,7 +58,7 @@ const UserMenuCard = ({ onAction }: { onAction?: () => void }) => {
         </span>
       </div>
       <div className="border-t border-border pt-2 space-y-1">
-        {accountNavigation(isOwner, isAdmin).map(item => {
+        {accountNavigation(isOwner, isAdmin, isAgent).map(item => {
           const Icon = icons[item.icon];
           return <Button key={item.path} variant="ghost" disabled={loading} onClick={() => { onAction?.(); navigate(item.path); }} className="w-full justify-start gap-2 h-auto min-h-10 px-2 py-2 text-xs whitespace-normal text-left">
             <Icon className="h-4 w-4 shrink-0 text-primary" />

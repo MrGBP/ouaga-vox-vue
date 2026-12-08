@@ -803,6 +803,45 @@ export type Database = {
           },
         ]
       }
+      property_owner_contacts: {
+        Row: {
+          created_at: string
+          owner_name: string | null
+          phone: string | null
+          property_id: string
+          updated_at: string
+          updated_by: string | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_name?: string | null
+          phone?: string | null
+          property_id: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          owner_name?: string | null
+          phone?: string | null
+          property_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_owner_contacts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: true
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       property_price_rules: {
         Row: {
           created_at: string
@@ -1181,6 +1220,28 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_access: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email: string
+          role: Database["public"]["Enums"]["app_role"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          role?: Database["public"]["Enums"]["app_role"]
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1485,6 +1546,10 @@ export type Database = {
         Returns: boolean
       }
       setting_value: { Args: { _default: Json; _key: string }; Returns: Json }
+      staff_review_property: {
+        Args: { _decision: string; _id: string; _note?: string }
+        Returns: undefined
+      }
       suggest_alternatives: {
         Args: {
           _check_in: string
@@ -1507,7 +1572,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user" | "owner" | "admin_readonly"
+      app_role: "admin" | "user" | "owner" | "admin_readonly" | "agent"
       media_kind: "image" | "video" | "video_360"
       property_admin_status:
         | "pending"
@@ -1647,7 +1712,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "owner", "admin_readonly"],
+      app_role: ["admin", "user", "owner", "admin_readonly", "agent"],
       media_kind: ["image", "video", "video_360"],
       property_admin_status: [
         "pending",

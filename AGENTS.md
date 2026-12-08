@@ -23,3 +23,5 @@
 - Receipt pages return to "Mes séjours" by popping history when opened from it and by replacing otherwise, so account back buttons never loop through a receipt.
 - Monthly discounts live in properties.monthly_discount_pct and are applied only inside quote_stay (≥28 nights); the owner form uses monthlyDiscount helpers for its live breakdown so displayed and billed amounts match.
 - Furnished-room amenities are stored in features (__room_private, __room_shared, __room_bathroom) via roomAmenities helpers, kept separate from whole-house features.
+- Collaborator ("agent" role) access is granted from staff_access once the email is confirmed; agents decide listings only through staff_review_property and their delete window is enforced by the properties DELETE policy, so the browser never holds these rules.
+- Owner contacts are read and written only in property_owner_contacts (private RLS); never store or select phone numbers on the public properties row.

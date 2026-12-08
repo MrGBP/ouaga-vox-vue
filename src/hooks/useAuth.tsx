@@ -11,6 +11,8 @@ interface AuthCtx {
   isReadOnlyAdmin: boolean;
   isSuperAdmin: boolean;
   isOwner: boolean;
+  /** Collaborator: posts listings and validates the pending queue. */
+  isAgent: boolean;
   loading: boolean;
   refreshRoles: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -21,7 +23,7 @@ interface AuthCtx {
 }
 
 const Ctx = createContext<AuthCtx>({
-  user: null, session: null, isAdmin: false, isReadOnlyAdmin: false, isSuperAdmin: false, isOwner: false, loading: true,
+  user: null, session: null, isAdmin: false, isReadOnlyAdmin: false, isSuperAdmin: false, isOwner: false, isAgent: false, loading: true,
   refreshRoles: async () => {}, signOut: async () => {},
   requireAuth: () => {}, openAuthModal: () => {},
 });
@@ -35,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isReadOnlyAdmin, setIsReadOnlyAdmin] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
+  const [isAgent, setIsAgent] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Modal state
@@ -52,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAdmin(fullAdmin || ro); // both can access admin area
     setIsReadOnlyAdmin(ro && !fullAdmin);
     setIsOwner(!!data?.some(r => r.role === 'owner'));
+    setIsAgent(!!data?.some(r => r.role === 'agent'));
     const email = userRef.current?.email?.toLowerCase();
     setIsSuperAdmin(fullAdmin && email === SUPER_ADMIN_EMAIL);
   };
@@ -72,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         setIsAdmin(false);
         setIsOwner(false);
+        setIsAgent(false);
         setLoading(false);
       }
     });
@@ -127,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ user, session, isAdmin, isReadOnlyAdmin, isSuperAdmin, isOwner, loading, refreshRoles, signOut, requireAuth, openAuthModal }}>
+    <Ctx.Provider value={{ user, session, isAdmin, isReadOnlyAdmin, isSuperAdmin, isOwner, isAgent, loading, refreshRoles, signOut, requireAuth, openAuthModal }}>
       {children}
       <AuthModal
         open={modalOpen}

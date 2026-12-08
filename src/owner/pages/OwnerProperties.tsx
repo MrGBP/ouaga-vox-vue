@@ -13,9 +13,11 @@ import BlockedDatesModal from '../components/BlockedDatesModal';
 import PropertyImage from '@/components/PropertyImage';
 import { isTypeFurnished } from '@/lib/mockData';
 import { useOwnerActivity } from '@/hooks/useOwnerActivity';
+import { canAgentDelete } from '@/lib/agentAccess';
 
 export default function OwnerProperties() {
-  const { user } = useAuth();
+  const { user, isAgent, isAdmin } = useAuth();
+  const agentRules = isAgent && !isAdmin;
   const activity = useOwnerActivity(user?.id);
   const [items, setItems] = useState<OwnerPropertyRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,8 +50,11 @@ export default function OwnerProperties() {
   const onDelete = async (p: OwnerPropertyRow) => {
     if (!confirm(`Supprimer définitivement « ${p.title} » ?`)) return;
     try {
-      const { error } = await supabase.from('properties').delete().eq('id', p.id);
+      const { data, error } = await supabase.from('properties').delete().eq('id', p.id).select('id');
       if (error) throw error;
+      if (!data?.length) throw new Error(agentRules
+        ? 'Suppression impossible : ce bien a été posté il y a plus de 24 h.'
+        : 'Suppression impossible. Contactez SapSapHouse.');
       setItems(prev => prev.filter(x => x.id !== p.id));
       toast.success('Bien supprimé');
     } catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
@@ -176,9 +181,12 @@ export default function OwnerProperties() {
                   <Button size="sm" variant="outline" className="flex-1 min-w-[90px] text-xs gap-1.5" onClick={() => openEdit(p)}>
                     <Pencil className="h-3 w-3" /> Modifier
                   </Button>
-                  <Button size="sm" variant="ghost" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => onDelete(p)} title="Supprimer">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  {(!agentRules || canAgentDelete(p.created_at)) && (
+                    <Button size="sm" variant="ghost" className="text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => onDelete(p)}
+                      title={agentRules ? 'Supprimer (possible pendant 24 h après la création)' : 'Supprimer'} aria-label="Supprimer">
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
                 </div>
               </div>
             </Card>

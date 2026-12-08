@@ -100,7 +100,7 @@ type PoiChoice = { key: string; type: string; emoji: string; label: string; name
 export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose, adminMode = false }: Props) {
   const { i18n } = useTranslation();
   const country = useCountryConfig();
-  const { user } = useAuth();
+  const { user, isAgent } = useAuth();
   // Pays auto-détecté depuis le contexte de navigation (plus de sélecteur visible)
   const [selectedCountry, setSelectedCountry] = useState<string>(country.code || 'BF');
   const formLang = selectedCountry === 'GH' ? 'en' : (i18n.language || 'fr');
@@ -144,6 +144,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [lng, setLng] = useState<number>(-1.5197);
   const [waLocal, setWaLocal] = useState('');
   const [phoneLocal, setPhoneLocal] = useState('');
+  const [ownerNameLocal, setOwnerNameLocal] = useState('');
   const [profilePhone, setProfilePhone] = useState<string>('');
 
   // Étape 4 — Aperçu
@@ -207,7 +208,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   // ──────── Pré-remplissage : profil (WhatsApp), édition d'un bien, brouillon ────────
   // Charger le téléphone du profil pour pré-remplir WhatsApp
   useEffect(() => {
-    if (!user?.id || !open || isEdit) return;
+    // A collaborator posts for someone else: never prefill with their own number.
+    if (!user?.id || !open || isEdit || isAgent) return;
     supabase.from('profiles').select('phone').eq('id', user.id).maybeSingle().then(({ data }) => {
       const p = (data?.phone || '').trim();
       if (!p) return;
@@ -215,7 +217,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       const digits = p.replace(/^\+\d+/, '').replace(/\D/g, '');
       setWaLocal(prev => prev || digits);
     });
-  }, [user?.id, open, isEdit]);
+  }, [user?.id, open, isEdit, isAgent]);
 
   // Détection du brouillon (création seulement)
   useEffect(() => {
@@ -306,6 +308,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
     setPendingUrl(''); setPendingKind('image'); setExistingMediaCount(0);
     setPoiChoices([]); setExistingPois([]);
     setConfirmCoherence(false); setConfirmTruthful(false);
+    setOwnerNameLocal('');
     dirtyRef.current = false;
 
     if (initial) {
@@ -339,8 +342,12 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             const s = raw.replace(/[\s\-()]/g, '');
             return s.startsWith(pref) ? s.slice(pref.length) : s.replace(/^\+\d+/, '');
           };
-          setWaLocal(stripPrefix((data as any).whatsapp_phone ?? ''));
-          setPhoneLocal(stripPrefix((data as any).agent_phone ?? ''));
+          // Owner contact lives in a private table, never in the public listing row.
+          const { data: contact } = await supabase.from('property_owner_contacts')
+            .select('owner_name,whatsapp,phone').eq('property_id', initial.id).maybeSingle();
+          setWaLocal(stripPrefix(contact?.whatsapp ?? ''));
+          setPhoneLocal(stripPrefix(contact?.phone ?? ''));
+          setOwnerNameLocal(contact?.owner_name ?? '');
         }
         const media = await listPropertyMedia(initial.id).catch(() => []);
         setExistingMediaCount(media?.length ?? 0);
@@ -587,7 +594,6 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
         monthly_discount_pct: isFurn ? monthlyDiscount : 0,
         features: featuresObj,
         owner_id: ownerId, country_code: selectedCountry, city: defaultCity,
-        whatsapp_phone: whatsappE164, agent_phone: phoneE164,
       };
 
       let propertyId: string;
@@ -612,6 +618,16 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
         if (error) throw error;
         propertyId = data.id;
         createdPropertyId = propertyId;
+      }
+
+      // Private owner contact (readable only by the poster and SapSapHouse staff)
+      const { error: contactErr } = await supabase.from('property_owner_contacts').upsert({
+        property_id: propertyId, owner_name: ownerNameLocal.trim() || null,
+        whatsapp: whatsappE164, phone: phoneE164, updated_by: user?.id ?? null,
+      });
+      if (contactErr) {
+        if (createdPropertyId) await supabase.from('properties').delete().eq('id', createdPropertyId);
+        throw new Error("Le contact du propriétaire n'a pas pu être enregistré. Réessayez.");
       }
 
       if (isFurn && applyDiscountAll) {
@@ -677,7 +693,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       }
 
       // Mise à jour du téléphone du profil si modifié et création
-      if (!isEdit && user?.id) {
+      if (!isEdit && user?.id && !isAgent && !adminMode) {
         const newPhone = whatsappE164;
         if (newPhone && newPhone !== profilePhone) {
           supabase.from('profiles').update({ phone: newPhone }).eq('id', user.id).then(() => {});
@@ -1154,8 +1170,14 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             <div className="space-y-2 border-t pt-4">
               <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">💬 {t('owner.form.contacts_label')}</label>
               <p className="text-[10px] text-muted-foreground -mt-1">
-                {profilePhone ? '✓ Numéro WhatsApp pré-rempli depuis votre profil. Modifiez-le si nécessaire.' : t('owner.form.contacts_intro', { prefix: phonePrefix })}
+                {(isAgent || adminMode) ? 'Contact du propriétaire : jamais affiché au public, réservé à SapSapHouse.' : profilePhone ? '✓ Numéro WhatsApp pré-rempli depuis votre profil. Modifiez-le si nécessaire.' : t('owner.form.contacts_intro', { prefix: phonePrefix })}
               </p>
+
+              {(isAgent || adminMode) && (
+                <Field label="Nom du propriétaire (facultatif)">
+                  <input type="text" maxLength={80} value={ownerNameLocal} onChange={e => setOwnerNameLocal(e.target.value)} placeholder="Nom et prénom" className="form-input w-full" />
+                </Field>
+              )}
 
               <Field label={`${t('owner.form.whatsapp_label')} *`}>
                 <div className="flex gap-2">

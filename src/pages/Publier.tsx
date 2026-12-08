@@ -59,12 +59,12 @@ const TRUST = [
 
 export default function Publier() {
   const navigate = useNavigate();
-  const { user, isOwner, isAdmin, requireAuth } = useAuth();
+  const { user, isOwner, isAdmin, isAgent, requireAuth } = useAuth();
   const [activeStep, setActiveStep] = useState(0);
 
   const cta = () => {
     requireAuth('publier un bien', () => {
-      if (isOwner || isAdmin) navigate('/proprietaire/biens?new=1');
+      if (isOwner || isAdmin || isAgent) navigate('/proprietaire/biens?new=1');
       else navigate('/mon-compte?becomeOwner=1');
     });
   };

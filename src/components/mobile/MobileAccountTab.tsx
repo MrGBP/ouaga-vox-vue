@@ -88,7 +88,7 @@ const Group = ({ title, children }: { title: string; children: React.ReactNode }
 );
 
 export default function MobileAccountTab({ favoritesCount = 0, onOpenFavorites }: { favoritesCount?: number; onOpenFavorites: () => void }) {
-  const { user, loading, isOwner, isAdmin, openAuthModal, signOut } = useAuth();
+  const { user, loading, isOwner, isAdmin, isAgent, openAuthModal, signOut } = useAuth();
   const { unread } = useNotifications(user?.id);
   const rawNavigate = useNavigate();
   const navigate = (path: string) => { rememberReturnTab('profile'); rawNavigate(path); };
@@ -126,7 +126,7 @@ export default function MobileAccountTab({ favoritesCount = 0, onOpenFavorites }
 
   const name = (user.user_metadata?.full_name as string | undefined) || user.email || 'Mon compte';
   const initials = name.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
-  const nav = accountNavigation(isOwner, isAdmin);
+  const nav = accountNavigation(isOwner, isAdmin, isAgent);
   const pro = nav.filter(i => i.path.startsWith('/proprietaire') || i.path === '/admin');
 
   return (
