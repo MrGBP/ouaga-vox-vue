@@ -761,6 +761,64 @@ export type Database = {
           },
         ]
       }
+      property_duplicate_alerts: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          duplicate_of: string
+          id: string
+          property_id: string
+          reasons: string[]
+          removed_property_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          duplicate_of: string
+          id?: string
+          property_id: string
+          reasons?: string[]
+          removed_property_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          duplicate_of?: string
+          id?: string
+          property_id?: string
+          reasons?: string[]
+          removed_property_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_duplicate_alerts_duplicate_of_fkey"
+            columns: ["duplicate_of"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_duplicate_alerts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       property_media: {
         Row: {
           caption: string | null
@@ -1546,6 +1604,15 @@ export type Database = {
         Returns: boolean
       }
       setting_value: { Args: { _default: Json; _key: string }; Returns: Json }
+      staff_resolve_duplicate: {
+        Args: {
+          _alert: string
+          _decision: string
+          _note?: string
+          _remove?: string
+        }
+        Returns: undefined
+      }
       staff_review_property: {
         Args: { _decision: string; _id: string; _note?: string }
         Returns: undefined

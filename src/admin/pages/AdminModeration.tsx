@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { adminSetStatus } from '@/lib/propertiesService';
 import { sendPropertyMessage } from '@/lib/propertyMessagesService';
 import PropertyReviewPanel from '@/admin/components/PropertyReviewPanel';
+import DuplicateAlerts from '@/components/staff/DuplicateAlerts';
 
 type ModRow = {
   id: string; title: string; type: string; quartier: string; address: string;
@@ -95,6 +96,8 @@ export default function AdminModeration() {
         </h1>
         <p className="text-xs text-muted-foreground">Valider, refuser ou demander des corrections sur les biens soumis par les propriétaires.</p>
       </div>
+
+      <DuplicateAlerts onChanged={reload} />
 
       <div className="flex gap-1.5 flex-wrap">
         {(['pending', 'corrections', 'published', 'rejected', 'all'] as const).map(f => (

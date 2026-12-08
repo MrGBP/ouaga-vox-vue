@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import PropertyImage from '@/components/PropertyImage';
 import { ADMIN_STATUS_LABEL } from '../lib/ownerService';
 import { REVIEWABLE_STATUSES } from '@/lib/agentAccess';
+import DuplicateAlerts from '@/components/staff/DuplicateAlerts';
 
 type Row = {
   id: string; title: string; description: string | null; type: string; quartier: string; address: string;
@@ -67,6 +68,8 @@ export default function StaffValidation() {
           <RefreshCcw className="h-4 w-4" /> Actualiser
         </Button>
       </div>
+
+      <DuplicateAlerts onChanged={() => void reload()} />
 
       {loading ? (
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>

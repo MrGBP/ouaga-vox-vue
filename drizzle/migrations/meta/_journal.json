@@ -85,6 +85,20 @@
       "when": 1796746856500,
       "tag": "0011_agent_access_and_private_owner_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796747967898,
+      "tag": "0012_property_duplicate_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796748019275,
+      "tag": "0013_fix_duplicate_detection_reasons",
+      "breakpoints": true
     }
   ]
 }
