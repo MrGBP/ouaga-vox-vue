@@ -40,5 +40,5 @@
 - [x] Phase 5 — Centre de notifications
 - [x] Phase 6 — Intégration + vues admin
 - [ ] Envoi réel WhatsApp / SMS / email (en attente d'un service d'envoi et du domaine email)
-- [x] Accès collaborateur (irlandesome24@gmail.com) : publication, validation, suppression de ses biens sous 24 h, contacts propriétaires privés.
+- [x] Accès collaborateur (someirlande24@gmail.com, adresse corrigée) : publication, validation, suppression de ses biens sous 24 h, contacts propriétaires privés.
 - [x] Alerte doublons : même bien posté par des propriétaires différents, décision admin/collaborateur, publication bloquée tant que l'alerte est ouverte.
