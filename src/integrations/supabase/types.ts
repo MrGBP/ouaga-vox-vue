@@ -607,6 +607,7 @@ export type Database = {
           price: number
           published_at: string | null
           quartier: string
+          ref_code: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           security_rating: number | null
@@ -654,6 +655,7 @@ export type Database = {
           price: number
           published_at?: string | null
           quartier: string
+          ref_code?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           security_rating?: number | null
@@ -700,6 +702,7 @@ export type Database = {
           price?: number
           published_at?: string | null
           quartier?: string
+          ref_code?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           security_rating?: number | null
