@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Check, ChevronDown, Loader2, Phone, RefreshCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,7 +32,7 @@ export default function StaffValidation() {
   const reload = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('properties')
-      .select('id,title,description,type,quartier,address,price,bedrooms,bathrooms,images,admin_status,created_at,owner_updated_at,last_correction_note')
+      .select('id,ref_code,features,title,description,type,quartier,address,price,bedrooms,bathrooms,images,admin_status,created_at,owner_updated_at,last_correction_note')
       .in('admin_status', [...REVIEWABLE_STATUSES])
       .order('created_at', { ascending: true });
     if (error) toast.error(error.message);
@@ -91,10 +92,11 @@ export default function StaffValidation() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-sm truncate">{row.title}</h3>
+                      {row.ref_code && <span className="text-[11px] font-semibold text-primary select-all">#{row.ref_code}</span>}
                       <Badge variant="outline" className={ADMIN_STATUS_LABEL[row.admin_status].color}>{ADMIN_STATUS_LABEL[row.admin_status].label}</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground truncate">{row.type} · {row.quartier}</p>
-                    <p className="text-sm font-bold text-primary">{Number(row.price).toLocaleString('fr-FR')} FCFA</p>
+                    <p className="text-sm font-bold text-primary">{nightlyPrice(row).toLocaleString('fr-FR')} FCFA</p>
                   </div>
                   <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`} />
                 </button>

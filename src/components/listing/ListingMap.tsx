@@ -1,3 +1,4 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { quartierPolygons } from '@/lib/ouagaGeoJSON';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
@@ -6,7 +7,7 @@ import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { typeIconSvg } from '@/components/PropertyTypeIcon';
 import { shortPrice } from '@/lib/cardHighlights';
-import { getTypeEmoji, getTypeLabel, pricePerNight, type Property } from '@/lib/mockData';
+import { getTypeEmoji, getTypeLabel, type Property } from '@/lib/mockData';
 import { getRentMode } from '@/lib/typeHelpers';
 import { Plus, Minus, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ export const pointOf = (p: Property, mobile: boolean): { c: [number, number]; ap
 };
 export const displayPrice = (p: Property) => {
   const mode = getRentMode(p as any);
-  return { value: mode === 'nuit' ? pricePerNight(p.price) : p.price, mode };
+  return { value: nightlyPrice(p), mode };
 };
 
 const pinHtml = (p: Property, active: boolean, fav: boolean, _mobile: boolean) => {

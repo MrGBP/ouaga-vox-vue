@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, MapPin } from 'lucide-react';
@@ -41,7 +42,7 @@ export default function PropertyMapPage({ propertyId }: { propertyId: string }) 
     const sameCity = (p: Property) => p.city && property.city ? p.city === property.city : p.quartier === property.quartier;
     const score = (p: Property) => (p.quartier === property.quartier ? 4 : 0) + (p.type === property.type ? 2 : 0) + (sameCity(p) ? 1 : 0);
     return catalog.filter(p => p.id !== property.id && p.status !== 'rented' && p.available !== false && (isTypeFurnished(p.type) || p.furnished) && sameCity(p))
-      .sort((a, b) => score(b) - score(a) || Math.abs(a.price - property.price) - Math.abs(b.price - property.price)).slice(0, 3);
+      .sort((a, b) => score(b) - score(a) || Math.abs(nightlyPrice(a) - nightlyPrice(property)) - Math.abs(nightlyPrice(b) - nightlyPrice(property))).slice(0, 3);
   }, [catalog, property]);
   const back = useCallback(() => {
     if (location.state?.fromProperty === propertyId && window.history.state?.idx > 0) navigate(-1);

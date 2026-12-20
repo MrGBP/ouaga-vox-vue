@@ -1,3 +1,4 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import PageSeo from '@/components/PageSeo';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { mockProperties, mockPois, mockQuartiers, isTypeFurnished, pricePerNight, getTypeLabel, CHAR_CHECKS, IDX_KEYWORD_MAP } from '@/lib/mockData';
+import { mockProperties, mockPois, mockQuartiers, isTypeFurnished, getTypeLabel, CHAR_CHECKS, IDX_KEYWORD_MAP } from '@/lib/mockData';
 import { useGeoCity } from '@/hooks/useGeoCity';
 import { useFavorites } from '@/hooks/useFavorites';
 
@@ -246,6 +247,7 @@ const Index = () => {
             .map(r => ({
               ...r,
               price: Number(r.price),
+              price_unit: r.features?.__rent_mode,
               latitude: Number(r.latitude),
               longitude: Number(r.longitude),
               images: r.images ?? [],
@@ -526,12 +528,7 @@ const Index = () => {
 
   const formatDisplayPrice = (p: Property) => {
     const fmtN = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n);
-    const isFurnished = isTypeFurnished(p.type) || p.furnished;
-    if (isFurnished) {
-      const night = pricePerNight(p.price);
-      return { price: fmtN(p.price), suffix: '/mois', nightPrice: fmtN(night), nightSuffix: '/nuit' };
-    }
-    return { price: fmtN(p.price), suffix: '/mois', nightPrice: null, nightSuffix: null };
+    return { price: fmtN(monthlyEquivalent(p)), suffix: '/mois', nightPrice: fmtN(nightlyPrice(p)), nightSuffix: '/nuit' };
   };
 
   const handleRecentlyViewedClick = (id: string) => {

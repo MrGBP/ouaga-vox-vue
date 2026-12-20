@@ -1,3 +1,4 @@
+import { monthlyEquivalent } from '@/lib/pricing';
 /**
  * Computes filter option metadata directly from the live property dataset.
  * Single source of truth used by every screen that mounts <FilterBar /> so
@@ -31,7 +32,7 @@ export function computeFilterOptions(source: Property[] = mockProperties): Filte
   let priceMin = 0;
   let priceMax = 2_000_000;
   if (visible.length > 0) {
-    const prices = visible.map(p => p.price).filter(n => Number.isFinite(n));
+    const prices = visible.map(p => monthlyEquivalent(p)).filter(n => Number.isFinite(n));
     priceMin = roundDownTo(Math.min(...prices), STEP);
     priceMax = roundUpTo(Math.max(...prices), STEP);
     if (priceMax === priceMin) priceMax = priceMin + STEP;

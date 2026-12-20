@@ -1,7 +1,8 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { isTypeFurnished, pricePerNight } from '@/lib/mockData';
+import { isTypeFurnished } from '@/lib/mockData';
 import ReservationFlow from './ReservationFlow';
 import { getRentMode } from '@/lib/typeHelpers';
 import { usePropertyReservation } from '@/hooks/usePropertyReservation';
@@ -18,7 +19,7 @@ interface Props {
 const StickyReservationCard = ({ property }: Props) => {
   const { showReservation, openReservation, closeReservation } = usePropertyReservation(property.id);
   const furnished = isTypeFurnished(property.type) || !!property.furnished;
-  const nightly = furnished && getRentMode(property) === 'nuit' ? pricePerNight(property.price) : null;
+  const nightly = nightlyPrice(property);
   const currency = property.currency || 'FCFA';
   const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
 
@@ -40,7 +41,7 @@ const StickyReservationCard = ({ property }: Props) => {
         </div>
         {nightly && (
           <p className="text-xs text-muted-foreground mb-4">
-            soit {fmt(property.price)} {currency} / mois
+            Estimation sur 30 nuits : {fmt(nightly * 30)} {currency} / mois
           </p>
         )}
         {!nightly && <div className="h-4" />}

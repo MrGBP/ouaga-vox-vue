@@ -9,7 +9,7 @@ export const DUPLICATE_REASON_LABEL: Record<string, string> = {
 };
 
 export type DuplicateListing = {
-  id: string; title: string; type: string; quartier: string; address: string; price: number;
+  id: string; ref_code?: string; features?: any; title: string; type: string; quartier: string; address: string; price: number;
   images: string[] | null; admin_status: string; created_at: string; owner_id: string | null;
 };
 export type DuplicateContact = { owner_name: string | null; whatsapp: string | null; phone: string | null };
@@ -19,7 +19,7 @@ export type DuplicateAlert = {
   contacts: Record<string, DuplicateContact>;
 };
 
-const LISTING = 'id,title,type,quartier,address,price,images,admin_status,created_at,owner_id';
+const LISTING = 'id,ref_code,features,title,type,quartier,address,price,images,admin_status,created_at,owner_id';
 
 /** Open duplicate alerts with both listings and their private owner contacts (staff only). */
 export async function fetchOpenDuplicateAlerts(): Promise<DuplicateAlert[]> {

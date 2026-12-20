@@ -1,8 +1,9 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { useState, useMemo } from 'react';
 import { Search, Check, X, Pencil, Zap, Trash2, Plus, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAdminStore, adminStore } from '@/admin/store/adminStore';
-import { getTypeLabel, isTypeFurnished, pricePerNight, RAW_MOCK_QUARTIERS as mockQuartiers, PROPERTY_TYPES } from '@/lib/mockData';
+import { getTypeLabel, isTypeFurnished, RAW_MOCK_QUARTIERS as mockQuartiers, PROPERTY_TYPES } from '@/lib/mockData';
 import AdminPageHeader from '@/admin/components/AdminPageHeader';
 import AdminBadge from '@/admin/components/AdminBadge';
 import PropertyFormModal from '@/admin/components/PropertyFormModal';
@@ -143,7 +144,7 @@ export default function AdminBiens() {
                   <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ background: TYPE_COLORS[p.type] || '#64748b' }}>{getTypeLabel(p.type)}</span>
                 </td>
                 <td className="px-4 py-2.5 text-xs font-semibold text-foreground whitespace-nowrap">
-                  {isTypeFurnished(p.type) ? `${pricePerNight(p.price).toLocaleString('fr-FR')} FCFA/nuit` : `${p.price.toLocaleString('fr-FR')} FCFA/mois`}
+                  {isTypeFurnished(p.type) ? `${nightlyPrice(p).toLocaleString('fr-FR')} FCFA/nuit` : `${p.price.toLocaleString('fr-FR')} FCFA/mois`}
                 </td>
                 <td className="px-4 py-2.5"><AdminBadge variant={p.adminStatus} /></td>
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{p.viewCount}</td>
@@ -200,7 +201,7 @@ export default function AdminBiens() {
               {selected.boostActive && <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-800">⚡ Boost</span>}
             </div>
             <div>
-              <p className="text-lg font-bold text-foreground">{isTypeFurnished(selected.type) ? `${pricePerNight(selected.price).toLocaleString('fr-FR')} FCFA/nuit` : `${selected.price.toLocaleString('fr-FR')} FCFA/mois`}</p>
+              <p className="text-lg font-bold text-foreground">{isTypeFurnished(selected.type) ? `${nightlyPrice(selected).toLocaleString('fr-FR')} FCFA/nuit` : `${selected.price.toLocaleString('fr-FR')} FCFA/mois`}</p>
               <p className="text-xs text-muted-foreground">{selected.quartier} · {selected.surface_area}m² · {selected.bedrooms} ch · {selected.bathrooms} sdb</p>
             </div>
             {selected.description && <p className="text-xs text-muted-foreground">{selected.description}</p>}

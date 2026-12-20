@@ -1,3 +1,4 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import MobileAccountTab from '@/components/mobile/MobileAccountTab';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -6,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNav } from '@/contexts/NavigationContext';
 import { useSwipeBack } from '@/hooks/useSwipeBack';
 import { useAuth } from '@/hooks/useAuth';
-import { isTypeFurnished, pricePerNight } from '@/lib/mockData';
+import { isTypeFurnished } from '@/lib/mockData';
 import { FilterState } from '@/components/FilterBar';
 import UniversalSheet, { UniversalSheetHandle } from '@/components/mobile/UniversalSheet';
 import MobileNavbar from '@/components/MobileNavbar';
@@ -462,12 +463,7 @@ export default function MobileApp(props: MobileAppProps) {
 
   const formatDisplayPrice = (p: Property) => {
     const fmtN = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n);
-    const isFurnished = isTypeFurnished(p.type) || p.furnished;
-    if (isFurnished) {
-      const night = pricePerNight(p.price);
-      return { price: fmtN(p.price), suffix: '/mois', nightPrice: fmtN(night), nightSuffix: '/nuit' };
-    }
-    return { price: fmtN(p.price), suffix: '/mois', nightPrice: null, nightSuffix: null };
+    return { price: fmtN(monthlyEquivalent(p)), suffix: '/mois', nightPrice: fmtN(nightlyPrice(p)), nightSuffix: '/nuit' };
   };
 
   const handlePageChange = (dir: 1 | -1) => {

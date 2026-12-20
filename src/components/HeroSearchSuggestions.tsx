@@ -1,7 +1,8 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, TrendingUp } from 'lucide-react';
-import { getTypeLabel, getTypeEmoji, isTypeFurnished, pricePerNight } from '@/lib/mockData';
+import { getTypeLabel, getTypeEmoji, isTypeFurnished } from '@/lib/mockData';
 import { useGeoCity } from '@/hooks/useGeoCity';
 import { furnishedSuggestionProperties } from '@/lib/furnishedSuggestions';
 import { Button } from '@/components/ui/button';
@@ -160,8 +161,8 @@ const HeroSearchSuggestions = ({ properties, query, onPick, onSelectProperty, vi
                   <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Biens</p>
                   {results.map(p => {
                     const isFurnished = isTypeFurnished(p.type) || p.furnished;
-                    const price = isFurnished ? pricePerNight(p.price) : p.price;
-                    const suffix = isFurnished ? '/nuit' : '/mois';
+                    const price = nightlyPrice(p);
+                    const suffix = '/nuit';
                     return (
                       <Button variant="ghost"
                         key={p.id}

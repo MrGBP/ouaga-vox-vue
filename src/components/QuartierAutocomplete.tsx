@@ -8,6 +8,8 @@ interface Props {
   onChange: (quartier: string, loc?: LocationRow) => void;
   /** Forcer un pays. Sinon utilise le pays actif (useGeoCity). */
   countryCode?: string;
+  /** Limit form suggestions to the selected city; other uses stay unchanged. */
+  cityName?: string;
   placeholder?: string;
   className?: string;
 }
@@ -17,7 +19,7 @@ interface Props {
  * du pays actif (sélectionnable parmi des centaines), avec recherche
  * sous-chaîne sur quartier/ville/commune. Liste défilante.
  */
-export default function QuartierAutocomplete({ value, onChange, countryCode, placeholder = 'Quartier, ville, commune…', className }: Props) {
+export default function QuartierAutocomplete({ value, onChange, countryCode, cityName, placeholder = 'Quartier, ville, commune…', className }: Props) {
   const { activeCity } = useGeoCity();
   const cc = (countryCode || activeCity?.country || 'BF').toUpperCase();
   const [items, setItems] = useState<LocationRow[]>([]);
@@ -37,7 +39,7 @@ export default function QuartierAutocomplete({ value, onChange, countryCode, pla
   }, []);
 
   // Liste complète quand la valeur est vide, sinon filtrée — jusqu'à 500.
-  const suggestions = useMemo(() => searchLocations(items, value, 500), [items, value]);
+  const suggestions = useMemo(() => searchLocations(cityName ? items.filter(i => i.city.toLowerCase() === cityName.toLowerCase()) : items, value, 500), [items, value, cityName]);
 
   // Groupement par ville pour faciliter la navigation (Ouaga, Bobo, Kumasi, Tema…)
   const grouped = useMemo(() => {

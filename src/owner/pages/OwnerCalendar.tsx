@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, Trash2, CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
@@ -57,7 +58,7 @@ export default function OwnerCalendar() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from('properties').select('id,title,price').eq('owner_id', user.id).order('created_at', { ascending: false })
+    supabase.from('properties').select('id,title,price,features').eq('owner_id', user.id).order('created_at', { ascending: false })
       .then(({ data }) => { const list = (data ?? []) as Prop[]; setProps(list); if (list[0]) setPid(list[0].id); setLoading(false); });
   }, [user]);
 
@@ -76,7 +77,7 @@ export default function OwnerCalendar() {
   useEffect(() => pid ? subscribeCalendarChanges(pid, () => { void reload(); }) : undefined, [pid, reload]);
 
   const prop = props.find(p => p.id === pid);
-  const base = prop ? baseNight(Number(prop.price)) : 0;
+  const base = prop ? nightlyPrice(prop) : 0;
   const nights = useMemo(() => occupancyByNight(occ), [occ]);
   const today = key(new Date());
 

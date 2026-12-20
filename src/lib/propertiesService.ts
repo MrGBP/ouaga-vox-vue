@@ -1,3 +1,4 @@
+import { storedPriceUnit } from '@/lib/pricing';
 // Service hybride : Supabase d'abord. Le catalogue mock BF n'est injecté
 // que si MOCK_MODE est activé (isMockEnabled()).
 import { supabase } from '@/integrations/supabase/client';
@@ -15,6 +16,11 @@ function rowToProperty(row: any): Property {
   const features = row.features ?? {};
   return {
     id: row.id,
+    ref_code: row.ref_code ?? undefined,
+    price_unit: storedPriceUnit(row),
+    admin_status: row.admin_status,
+    features: Object.keys(features).filter(k => features[k] === true),
+    customFeatures: features.__custom ?? [],
     title: row.title,
     description: row.description ?? '',
     type: row.type,

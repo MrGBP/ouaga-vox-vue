@@ -1,3 +1,4 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import RoomAmenitiesDisplay from '@/components/RoomAmenitiesDisplay';
 import MediaLightbox from '@/components/media/MediaLightbox';
 import { useState, useRef, useEffect } from 'react';
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { POI_CATALOG, getTypeLabel, getTypeEmoji, isTypeFurnished, pricePerNight } from '@/lib/mockData';
+import { POI_CATALOG, getTypeLabel, getTypeEmoji, isTypeFurnished } from '@/lib/mockData';
 import { getRentMode, getActionMode } from '@/lib/typeHelpers';
 import { resolveFeatures } from '@/lib/featureCatalog';
 import { usePropertyMedia } from '@/hooks/usePropertyMedia';
@@ -167,8 +168,8 @@ const PropertyDetailPanel = ({
   const isFurnished = isTypeFurnished(property.type) || property.furnished || false;
   // Cadence (nuit/mois) — Ghana meublé long terme par défaut, ou choix explicite via features.__rent_mode
   const rentMode = getRentMode(property as any);
-  const showNightly = isFurnished && rentMode === 'nuit';
-  const nightPrice = showNightly ? pricePerNight(property.price) : 0;
+  const showNightly = rentMode === 'nuit';
+  const nightPrice = showNightly ? nightlyPrice(property) : 0;
 
   // Médias unifiés : Supabase property_media en priorité, sinon legacy (images[], video_url, virtual_tour_url)
   const { items: unifiedMedia } = usePropertyMedia(property.id, {
@@ -259,7 +260,7 @@ const PropertyDetailPanel = ({
   // ── Partage ──
   const baseShareOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://sapsaphouse.lovable.app';
   const shareUrl = `${baseShareOrigin}/bien/${property.id}`;
-  const shareText = `${property.title} — ${property.quartier}, Ouagadougou\n${fmt(property.price)} FCFA/${showNightly ? 'nuit' : 'mois'}\n${shareUrl}`;
+  const shareText = `${property.title} — ${property.quartier}, Ouagadougou\n${fmt(nightlyPrice(property))} FCFA/nuit\n${shareUrl}`;
   const handleShare = async () => {
     if (typeof navigator !== 'undefined' && (navigator as any).share) {
       try {
@@ -411,6 +412,7 @@ const PropertyDetailPanel = ({
         {/* Identity */}
         <div>
           <h3 className="text-lg font-bold text-foreground">{property.title}</h3>
+          {property.ref_code && <p className="text-[11px] text-muted-foreground mt-1 select-all">Référence du bien : #{property.ref_code}</p>}
           <div className="text-2xl font-bold text-primary mt-1">
             {fmt(showNightly && nightPrice > 0 ? nightPrice : property.price)}{' '}
             {(property as any).currency || 'FCFA'}
@@ -693,14 +695,14 @@ const PropertyDetailPanel = ({
               return (
                 <div className="flex gap-2.5 pt-1">
                   <button onClick={openReservation} className="flex-1 h-12 bg-secondary text-secondary-foreground rounded-xl text-sm font-semibold active:scale-[0.97]">
-                    📅 Réserver · {showNightly && nightPrice > 0 ? `${fmt(nightPrice)} FCFA/nuit` : `${fmt(property.price)} FCFA/mois`}
+                    📅 Réserver · {showNightly && nightPrice > 0 ? `${fmt(nightPrice)} FCFA/nuit` : `${fmt(nightlyPrice(property))} FCFA/nuit`}
                   </button>
                 </div>
               );
             }
             return (
               <div className="pt-1 space-y-2">
-                <div className="text-xs text-muted-foreground">📋 Location longue durée — {fmt(property.price)} FCFA/mois</div>
+                <div className="text-xs text-muted-foreground">📋 Location longue durée — {fmt(nightlyPrice(property))} FCFA/nuit</div>
                 <button onClick={openVisit} className="w-full h-12 bg-primary text-primary-foreground rounded-xl text-sm font-semibold active:scale-[0.97]">🏠 Demander une visite</button>
               </div>
             );
@@ -717,13 +719,13 @@ const PropertyDetailPanel = ({
           if (isFurnished) {
             return (
               <div className="flex gap-2">
-                <Button onClick={openReservation} className="flex-1 h-12 bg-secondary text-secondary-foreground gap-2 hover:bg-secondary/90 rounded-xl font-semibold"><Calendar className="h-4 w-4" /> Réserver · {showNightly && nightPrice > 0 ? `${fmt(nightPrice)} FCFA/nuit` : `${fmt(property.price)} FCFA/mois`}</Button>
+                <Button onClick={openReservation} className="flex-1 h-12 bg-secondary text-secondary-foreground gap-2 hover:bg-secondary/90 rounded-xl font-semibold"><Calendar className="h-4 w-4" /> Réserver · {showNightly && nightPrice > 0 ? `${fmt(nightPrice)} FCFA/nuit` : `${fmt(nightlyPrice(property))} FCFA/nuit`}</Button>
               </div>
             );
           }
           return (
             <div className="space-y-2">
-              <div className="text-xs text-muted-foreground">📋 Location longue durée — {fmt(property.price)} FCFA/mois</div>
+              <div className="text-xs text-muted-foreground">📋 Location longue durée — {fmt(nightlyPrice(property))} FCFA/nuit</div>
               <Button onClick={openVisit} className="w-full bg-primary text-primary-foreground gap-2 hover:bg-primary/90"><Calendar className="h-4 w-4" /> Demander une visite</Button>
             </div>
           );
@@ -740,8 +742,8 @@ const PropertyDetailPanel = ({
             <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Biens similaires</h4>
             <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 snap-x snap-mandatory" style={{ scrollbarWidth: 'none' }}>
               {similarProperties.slice(0, 5).map(sp => {
-                const spFurnished = isTypeFurnished(sp.type) || sp.furnished;
-                const spNight = spFurnished ? pricePerNight(sp.price) : 0;
+                const spFurnished = true;
+                const spNight = spFurnished ? nightlyPrice(sp) : 0;
                 return (
                   <button
                     key={sp.id}
@@ -764,7 +766,7 @@ const PropertyDetailPanel = ({
                         </p>
                       ) : (
                         <p className="text-sm font-bold text-primary mt-1 whitespace-nowrap">
-                          {fmt(sp.price)} <span className="text-[10px] font-medium text-muted-foreground">FCFA/mois</span>
+                          {fmt(sp.price)} <span className="text-[10px] font-medium text-muted-foreground">FCFA/nuit</span>
                         </p>
                       )}
                     </div>

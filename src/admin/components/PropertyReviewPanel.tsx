@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 // Fiche complète d'un bien pour la modération / examen admin.
 // Affiche médias, description, caractéristiques, POIs, infos propriétaire,
 // historique des dates et permet d'appliquer un changement de statut.
@@ -158,7 +159,8 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
             <section>
               <h4 className="text-xs font-bold uppercase text-muted-foreground mb-1.5">Caractéristiques</h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                <Stat label="Prix" value={`${Number(property.price).toLocaleString('fr-FR')} F`} />
+                <Stat label="Prix / nuit" value={`${nightlyPrice(property).toLocaleString('fr-FR')} F`} />
+                {property.ref_code && <Stat label="Référence du bien" value={`#${property.ref_code}`} />}
                 <Stat label="Surface" value={property.surface_area ? `${property.surface_area} m²` : '—'} />
                 <Stat label="Étage" value={floor !== null ? String(floor) : '—'} />
                 {commercial ? (

@@ -1,7 +1,8 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Heart } from 'lucide-react';
-import { isTypeFurnished, pricePerNight, getTypeLabel } from '@/lib/mockData';
+import { isTypeFurnished, getTypeLabel } from '@/lib/mockData';
 
 interface Property {
   id: string;
@@ -108,7 +109,7 @@ const MobileCarousel = ({
       >
         {properties.map((p, i) => {
           const isFurnished = isTypeFurnished(p.type) || p.furnished;
-          const nightPrice = isFurnished ? pricePerNight(p.price) : 0;
+          const nightPrice = nightlyPrice(p);
           const imgSrc = p.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400&auto=format&fit=crop';
           const isFav = favoriteIds.has(p.id);
 
@@ -131,7 +132,7 @@ const MobileCarousel = ({
                 <p className="text-[11px] font-semibold text-foreground line-clamp-1">{p.title}</p>
                 <div className="flex items-center justify-between mt-0.5">
                   <span className="text-[10px] text-muted-foreground">{p.quartier}</span>
-                  {isFurnished && nightPrice > 0 ? (
+                  {nightPrice > 0 ? (
                     <span className="text-[11px] font-bold text-primary">{fmt(nightPrice)} /n</span>
                   ) : (
                     <span className="text-[11px] font-bold text-primary">{fmt(p.price)} /m</span>

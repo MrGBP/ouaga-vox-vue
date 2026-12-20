@@ -1,3 +1,6 @@
+import { nightlyPrice, storedPriceUnit, monthlyToNightly } from '@/lib/pricing';
+import { withFurnishedDefaults } from '@/lib/furnishedDefaults';
+import { pickNearbyPois } from '@/lib/poiAutofill';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { X, Plus, Upload, Link2, Trash2, Image as ImageIcon, Video, Globe, MapPin, Sparkles, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -56,6 +59,8 @@ const OSM_TYPE_TO_PRESET: Record<string, { type: string; emoji: string; label: s
   police:           { type: 'admin',       emoji: '🚓', label: 'Police',            labelEn: 'Police' },
   fire_station:     { type: 'admin',       emoji: '🚒', label: 'Caserne pompiers',  labelEn: 'Fire station' },
   hotel:            { type: 'admin',       emoji: '🏨', label: 'Hôtel',             labelEn: 'Hotel' },
+  road:             { type: 'transport', emoji: '🛣️', label: 'Axe principal', labelEn: 'Main road' },
+  bus_stop:         { type: 'transport', emoji: '🚌', label: 'Arrêt de bus', labelEn: 'Bus stop' },
   attraction:       { type: 'park',        emoji: '🎡', label: 'Attraction',        labelEn: 'Attraction' },
 };
 
@@ -95,7 +100,7 @@ const POI_PRESETS: { type: string; emoji: string; label: string; labelEn: string
   { type: 'restaurant',  emoji: '🍽️', label: 'Restaurant',      labelEn: 'Restaurant' },
 ];
 
-type PoiChoice = { key: string; type: string; emoji: string; label: string; name: string; latitude?: number; longitude?: number };
+type PoiChoice = { storedId?: string; auto?: boolean; key: string; type: string; emoji: string; label: string; name: string; latitude?: number; longitude?: number };
 
 export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose, adminMode = false }: Props) {
   const { i18n } = useTranslation();
@@ -118,7 +123,11 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [description, setDescription] = useState('');
   const [type, setType] = useState<string>(PROPERTY_TYPES[0].value);
   const [price, setPrice] = useState<number | ''>('');
-  const [rentMode, setRentMode] = useState<'nuit' | 'mois'>('nuit');
+  const rentMode = 'nuit' as const;
+  const [refCode, setRefCode] = useState<string | null>(null);
+  const [city, setCity] = useState('');
+  const autoPoiSeen = useRef(new Set<string>());
+  const [locationReady, setLocationReady] = useState(false);
   const [monthlyDiscount, setMonthlyDiscount] = useState(0);
   const [applyDiscountAll, setApplyDiscountAll] = useState(false);
   const [roomPrivate, setRoomPrivate] = useState<string[]>([]);
@@ -159,11 +168,12 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [existingPois, setExistingPois] = useState<PropertyPoi[]>([]);
 
   // POI auto-détectés via OpenStreetMap (Overpass) autour du point sélectionné
-  const overpassEnabled = open && Number.isFinite(lat) && Number.isFinite(lng);
-  const { pois: osmPois, loading: osmLoading } = useOverpassPOI(
+  const overpassEnabled = open && locationReady && !!quartier && Number.isFinite(lat) && Number.isFinite(lng);
+  const { pois: osmPois, loading: osmLoading, error: osmError } = useOverpassPOI(
     overpassEnabled ? lat : null,
     overpassEnabled ? lng : null,
     overpassEnabled,
+    true, // Real places only; never prefill sample POIs when the service is unavailable.
   );
   const osmSuggestions = useMemo(() => {
     return (osmPois ?? [])
@@ -174,6 +184,32 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       })
       .filter(Boolean) as Array<{ id: string; name: string; latitude: number; longitude: number; type: string; emoji: string; label: string; labelEn: string }>;
   }, [osmPois]);
+
+  useEffect(() => {
+    if (!overpassEnabled || osmLoading || osmError) return;
+    const picked = pickNearbyPois(osmSuggestions.filter(p => p.id.startsWith('op_')), lat, lng);
+    setPoiChoices(prev => {
+      const next = [...prev];
+      for (const p of picked) {
+        const key = `osm_${p.id}`;
+        if (autoPoiSeen.current.has(key)) continue;
+        autoPoiSeen.current.add(key);
+        if (next.some(c => c.key === key || (c.name.trim().toLowerCase() === p.name.trim().toLowerCase() && c.type === p.type))) continue;
+        next.push({ key, auto: true, name: p.name, type: p.type, emoji: p.emoji, label: p.label, latitude: p.latitude, longitude: p.longitude });
+      }
+      return next.length === prev.length ? prev : next;
+    });
+  }, [overpassEnabled, osmLoading, osmError, osmSuggestions, lat, lng]);
+
+  const changeType = (next: string) => {
+    if (isTypeFurnished(next) && !isTypeFurnished(type)) setFeatures(withFurnishedDefaults);
+    setType(next);
+  };
+
+  const resetAutoPois = () => {
+    autoPoiSeen.current.clear();
+    setPoiChoices(prev => prev.filter(p => !p.auto));
+  };
 
   // Médias
   const [pendingMedia, setPendingMedia] = useState<PendingMedia[]>([]);
@@ -246,14 +282,14 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
           bedrooms, bathrooms, surface, floor, rooms, capacity,
           features, customFeatures, poiChoices,
           quartier, address, lat, lng,
-          selectedCountry, waLocal, phoneLocal,
+          selectedCountry, city, waLocal, phoneLocal,
           pendingMediaUrls: pendingMedia.filter(m => m.source === 'url').map(m => ({ kind: m.kind, url: (m as any).url })),
         };
         localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       } catch { /* quota or other */ }
     }, 5000);
     return () => clearTimeout(tm);
-  }, [open, isEdit, step, title, description, type, price, rentMode, bedrooms, bathrooms, surface, floor, rooms, capacity, features, customFeatures, poiChoices, quartier, address, lat, lng, selectedCountry, waLocal, phoneLocal, pendingMedia]);
+  }, [open, isEdit, step, title, description, type, price, rentMode, bedrooms, bathrooms, surface, floor, rooms, capacity, features, customFeatures, poiChoices, quartier, address, lat, lng, selectedCountry, city, waLocal, phoneLocal, pendingMedia]);
 
   const resumeDraft = useCallback(() => {
     try {
@@ -263,7 +299,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       setStep(d.step ?? 1);
       setTitle(d.title ?? ''); setDescription(d.description ?? '');
       setType(d.type ?? PROPERTY_TYPES[0].value);
-      setPrice(d.price ?? ''); setRentMode(d.rentMode ?? 'nuit');
+      setPrice(d.price === '' ? '' : (d.rentMode === 'mois' ? monthlyToNightly(Number(d.price)) : (d.price ?? '')));
       setBedrooms(d.bedrooms ?? 1); setBathrooms(d.bathrooms ?? 1);
       setSurface(d.surface ?? 50); setFloor(d.floor ?? 0);
       setRooms(d.rooms ?? 3); setCapacity(d.capacity ?? '');
@@ -272,6 +308,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       setQuartier(d.quartier ?? ''); setAddress(d.address ?? '');
       setLat(d.lat ?? 12.3714); setLng(d.lng ?? -1.5197);
       setSelectedCountry(d.selectedCountry ?? (country.code || 'BF'));
+      setCity(d.city ?? CITIES[COUNTRY_TO_CITY[d.selectedCountry ?? country.code] ?? 'ouagadougou']?.name ?? '');
+      setLocationReady(!!d.quartier);
       setWaLocal(d.waLocal ?? ''); setPhoneLocal(d.phoneLocal ?? '');
       const urls: PendingMedia[] = (d.pendingMediaUrls ?? []).map((m: any) => ({ kind: m.kind, source: 'url' as const, url: m.url }));
       setPendingMedia(urls);
@@ -306,7 +344,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
     if (!open) return;
     setPendingMedia(prev => { prev.forEach(p => p.source === 'file' && URL.revokeObjectURL(p.previewUrl)); return []; });
     setPendingUrl(''); setPendingKind('image'); setExistingMediaCount(0);
-    setPoiChoices([]); setExistingPois([]);
+    setPoiChoices([]); setExistingPois([]); autoPoiSeen.current.clear();
+    setRefCode(initial?.ref_code ?? null); setLocationReady(false);
     setConfirmCoherence(false); setConfirmTruthful(false);
     setOwnerNameLocal('');
     dirtyRef.current = false;
@@ -316,7 +355,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
         const { data } = await supabase.from('properties').select('*').eq('id', initial.id).single();
         if (data) {
           setTitle(data.title); setDescription(data.description ?? '');
-          setType(data.type); setPrice(Number(data.price));
+          setType(data.type); setPrice(nightlyPrice(data));
+          setRefCode(data.ref_code); setCity(data.city ?? ''); setLocationReady(true);
           setQuartier(data.quartier); setAddress(data.address ?? '');
           setBedrooms(data.bedrooms ?? 1); setBathrooms(data.bathrooms ?? 1);
           setSurface(data.surface_area ?? 50);
@@ -329,8 +369,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
           setFloor(typeof f.__floor === 'number' ? f.__floor : 0);
           setRooms(typeof f.__rooms === 'number' ? f.__rooms : 3);
           setCapacity(typeof f.__capacity === 'number' ? f.__capacity : '');
-          const storedMode = f.__rent_mode === 'mois' || f.__rent_mode === 'nuit' ? f.__rent_mode : null;
-          setRentMode(storedMode ?? (((data as any).country_code === 'GH') ? 'mois' : 'nuit'));
+          // A legacy monthly price is displayed as its current per-night equivalent on edit.
           setSavedId(initial.id);
           setMonthlyDiscount(Number((data as any).monthly_discount_pct ?? 0));
           const ra = readRoomAmenities(f);
@@ -353,6 +392,10 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
         setExistingMediaCount(media?.length ?? 0);
         const pois = await listPoisForProperty(initial.id).catch(() => []);
         setExistingPois(pois);
+        setPoiChoices(prev => [
+          ...pois.map(p => ({ key: `saved_${p.id}`, storedId: p.id, type: p.type, emoji: POI_TYPES.find(t => t.value === p.type)?.emoji ?? '📍', label: poiLabel(POI_TYPES.find(t => t.value === p.type) ?? { label: p.type }, lang), name: p.name, latitude: Number(p.latitude) || undefined, longitude: Number(p.longitude) || undefined })),
+          ...prev.filter(c => !pois.some(p => p.name.toLowerCase() === c.name.toLowerCase() && p.type === c.type)),
+        ]);
       })();
     } else {
       const defaultCity = CITIES[COUNTRY_TO_CITY[country.code] ?? 'ouagadougou'] ?? CITIES.ouagadougou;
@@ -362,7 +405,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       setFloor(0); setRooms(3); setCapacity('');
       setLat(defaultCity.center[0]); setLng(defaultCity.center[1]);
       setSelectedCountry(country.code || 'BF');
-      setFeatures([]); setCustomFeatures([]); setSavedId(null);
+      setFeatures(isTypeFurnished(PROPERTY_TYPES[0].value) ? withFurnishedDefaults([]) : []); setCustomFeatures([]); setSavedId(null);
+      setCity(defaultCity.name); setMonthlyDiscount(0); setApplyDiscountAll(false);
       setWaLocal(''); setPhoneLocal('');
     }
 
@@ -372,28 +416,21 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
-  // ──────── Carte auto-centrée sur le quartier ────────
+  // Resolve only a changed city/neighbourhood, preserving the saved exact pin on edit.
   useEffect(() => {
-    if (!open || !quartier) return;
+    if (!open || !quartier || locationReady) return;
     let aborted = false;
     (async () => {
-      try {
-        const { data } = await supabase
-          .from('locations')
-          .select('lat,lng')
-          .eq('country_code', selectedCountry)
-          .ilike('quartier', quartier)
-          .not('lat', 'is', null)
-          .limit(1)
-          .maybeSingle();
-        if (aborted) return;
-        if (data?.lat && data?.lng) {
-          setLat(Number(data.lat)); setLng(Number(data.lng));
-        }
-      } catch { /* silent */ }
+      const { data } = await supabase.from('locations').select('lat,lng,city')
+        .eq('country_code', selectedCountry).ilike('city', city).ilike('quartier', quartier)
+        .not('lat', 'is', null).limit(1).maybeSingle();
+      if (aborted) return;
+      if (data?.lat != null && data?.lng != null) {
+        resetAutoPois(); setLat(Number(data.lat)); setLng(Number(data.lng)); setLocationReady(true);
+      }
     })();
     return () => { aborted = true; };
-  }, [quartier, selectedCountry, open]);
+  }, [quartier, selectedCountry, city, open, locationReady]);
 
   // ──────── Helpers POI / médias / features ────────
   const togglePoi = (preset: typeof POI_PRESETS[number]) => {
@@ -473,19 +510,17 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
     if (p.description) setDescription(p.description);
     if (p.type) {
       const mapped = TYPE_AI_MAP[p.type] ?? p.type;
-      if (PROPERTY_TYPES.some(pt => pt.value === mapped)) setType(mapped);
+      if (PROPERTY_TYPES.some(pt => pt.value === mapped)) changeType(mapped);
     }
-    if (typeof p.price === 'number') setPrice(p.price);
+    if (typeof p.price === 'number') setPrice((p.rent_mode ?? p.price_type) === 'mois' ? monthlyToNightly(p.price) : p.price);
     if (typeof p.bedrooms === 'number') setBedrooms(p.bedrooms);
     if (typeof p.bathrooms === 'number') setBathrooms(p.bathrooms);
     if (typeof p.surface_area === 'number') setSurface(p.surface_area);
     if (p.quartier) setQuartier(p.quartier);
-    const aiMode = (p as any).rent_mode ?? (p as any).price_type;
-    if (aiMode === 'nuit' || aiMode === 'mois') setRentMode(aiMode);
-    else if (selectedCountry === 'GH') setRentMode('mois');
+    // Parsed monthly amounts are converted once, before editing the nightly field.
     if (p.amenities) {
       const validKeys = new Set(FEATURE_CATALOG.map(f => f.key));
-      const next: string[] = [...features];
+      const next: string[] = isTypeFurnished(TYPE_AI_MAP[p.type ?? ''] ?? p.type ?? type) ? withFurnishedDefaults(features) : [...features];
       Object.entries(p.amenities).forEach(([rawKey, on]) => {
         if (!on) return;
         const key = AMENITY_AI_MAP[rawKey] ?? rawKey;
@@ -574,7 +609,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       if (floor !== '') featuresObj.__floor = Number(floor);
       if (rooms !== '') featuresObj.__rooms = Number(rooms);
       if (capacity !== '') featuresObj.__capacity = Number(capacity);
-      if (isFurn) featuresObj.__rent_mode = rentMode;
+      featuresObj.__rent_mode = 'nuit';
       if (isRoomType(type)) {
         featuresObj.__room_private = roomPrivate;
         featuresObj.__room_shared = roomShared;
@@ -593,7 +628,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
         furnished: isFurn,
         monthly_discount_pct: isFurn ? monthlyDiscount : 0,
         features: featuresObj,
-        owner_id: ownerId, country_code: selectedCountry, city: defaultCity,
+        owner_id: ownerId, country_code: selectedCountry, city: city || defaultCity,
       };
 
       let propertyId: string;
@@ -668,6 +703,10 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
         setPendingMedia([]);
       }
 
+      // Save manual changes to existing POIs and only insert newly selected ones.
+      for (const old of existingPois) {
+        if (!poiChoices.some(c => c.storedId === old.id)) await removePoi(old.id);
+      }
       // POIs cochés
       if (poiChoices.length) {
         for (const p of poiChoices) {
@@ -683,12 +722,17 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             distance_m = Math.round(2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
           }
           try {
+            if (p.storedId) {
+              const { error } = await supabase.from('pois').update({ name, quartier, latitude: p.latitude ?? null, longitude: p.longitude ?? null, distance_m }).eq('id', p.storedId);
+              if (error) throw error;
+              continue;
+            }
             await addPoiToProperty(propertyId, {
               name, type: p.type, quartier,
               latitude: p.latitude, longitude: p.longitude,
               distance_m: distance_m as any,
             });
-          } catch (err: any) { console.warn('POI add failed', err); }
+          } catch (err: any) { throw new Error(`Le lieu « ${name} » n'a pas pu être enregistré. Réessayez.`); }
         }
       }
 
@@ -733,6 +777,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
                 </span>
               )}
             </h2>
+            {refCode && <p className="text-sm font-bold text-primary mt-1 select-all">Référence du bien : #{refCode}</p>}
             {!isEdit && !adminMode && <p className="text-[11px] text-muted-foreground mt-0.5">{t('owner.form.soumis')}</p>}
             {adminMode && <p className="text-[11px] text-muted-foreground mt-0.5">Publication directe possible dans n'importe quel pays.</p>}
           </div>
@@ -748,7 +793,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
               <label className="block text-[11px] font-semibold text-foreground mb-1">Pays de publication</label>
               <select
                 value={selectedCountry}
-                onChange={e => setSelectedCountry(e.target.value)}
+                onChange={e => { setSelectedCountry(e.target.value); const c = CITIES[COUNTRY_TO_CITY[e.target.value] ?? '']; setCity(c?.name ?? ''); setQuartier(''); setLocationReady(false); resetAutoPois(); }}
                 className="form-input"
               >
                 {(allCountries ?? [{ code: 'BF', name: 'Burkina Faso', flag_emoji: '🇧🇫' } as any]).map((c: any) => (
@@ -828,31 +873,23 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('owner.form.type')}>
-                <select value={type} onChange={e => setType(e.target.value)} className="form-input">
+                <select aria-label={t('owner.form.type')} value={type} onChange={e => changeType(e.target.value)} className="form-input">
                   {PROPERTY_TYPES.map(pt => <option key={pt.value} value={pt.value}>{pt.emoji} {getTypeLabel(pt.value, lang)}</option>)}
                 </select>
                 <button type="button" onClick={() => setShowCustomType(true)} className="mt-1.5 text-[10px] text-muted-foreground hover:text-primary underline underline-offset-2 flex items-center gap-1">
                   <Plus size={10} /> Mon type de bien n'est pas dans la liste
                 </button>
               </Field>
-              <Field label={commercial ? t('owner.form.loyer_mensuel', { cur }) : (isFurn && rentMode === 'nuit' ? t('owner.form.prix_nuit', { cur }) : t('owner.form.loyer_mensuel', { cur }))}>
-                <input type="number" min={0} value={price} onChange={e => setPrice(e.target.value === '' ? '' : Number(e.target.value))} className="form-input" placeholder="150000" />
-                <p className="text-[10px] text-muted-foreground mt-0.5">{commercial ? t('owner.form.hint_commercial') : (isFurn && rentMode === 'nuit' ? t('owner.form.hint_nuit') : t('owner.form.hint_longue'))}</p>
+              <Field label={t('owner.form.prix_nuit', { cur })}>
+                <input aria-label={t('owner.form.prix_nuit', { cur })} type="number" min={1} step={1} value={price} onChange={e => setPrice(e.target.value === '' ? '' : Number(e.target.value))} className="form-input" placeholder="25000" />
+                <p className="text-[10px] text-muted-foreground mt-0.5">{lang === 'en' ? 'Amount for one night. The same rate is shown on every listing and used for stays.' : 'Montant pour une nuitée. Ce même tarif est affiché sur les cartes et la fiche, et utilisé pour les séjours.'}</p>
               </Field>
             </div>
-
-            {isFurn && !commercial && (
-              <Field label={selectedCountry === 'GH' ? 'Billing cadence' : 'Cadence de facturation'}>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => setRentMode('nuit')} className={`flex-1 h-10 rounded-lg border text-xs font-semibold transition ${rentMode === 'nuit' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}>🌙 À la nuitée</button>
-                  <button type="button" onClick={() => setRentMode('mois')} className={`flex-1 h-10 rounded-lg border text-xs font-semibold transition ${rentMode === 'mois' ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border text-muted-foreground hover:border-primary/50'}`}>📅 Au mois</button>
-                </div>
-              </Field>
-            )}
+            {initial && storedPriceUnit(initial) !== 'nuit' && <p className="text-[11px] text-muted-foreground">Ancien tarif mensuel présenté ici à la nuitée. Vérifiez le montant avant d'enregistrer.</p>}
 
             {isFurn && !commercial && (
               <MonthlyDiscountField
-                monthlyPrice={Number(price || 0) * (rentMode === 'nuit' ? 30 : 1)}
+                monthlyPrice={Number(price || 0) * 30}
                 value={monthlyDiscount}
                 onChange={setMonthlyDiscount}
                 commissionRate={Number((country as any).commission_rate ?? 6)}
@@ -945,6 +982,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
               <label className="text-xs font-semibold text-foreground">
                 {t('owner.form.caracteristiques', { n: features.length + customFeatures.length })}
               </label>
+              {isFurn && <p className="text-[11px] text-muted-foreground">Les équipements de base sont pré-cochés lors de la sélection d’un meublé. Vérifiez leur présence et décochez ceux qui ne sont pas disponibles.</p>}
               <div className="space-y-3 rounded-lg border p-3 bg-muted/30">
                 {FEATURE_CATEGORIES.map(cat => {
                   const items = featuresByCat[cat.id];
@@ -987,92 +1025,6 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
                       <button type="button" onClick={() => removeCustom(idx)} className="ml-1 hover:text-primary/70"><X size={11} /></button>
                     </span>
                   ))}
-                </div>
-              )}
-            </div>
-
-            {/* À proximité — POI cochables */}
-            <div className="space-y-2 border-t pt-4">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1">
-                <MapPin size={13} /> À proximité du bien
-              </label>
-              <p className="text-[10px] text-muted-foreground -mt-1">
-                Cochez les lieux présents à proximité (rayon ~500 m). Plus vous renseignez d'informations précises, mieux les visiteurs comprendront l'emplacement. Le nom du lieu est facultatif mais recommandé — nous le vérifierons et calculerons la distance automatiquement quand c'est possible.
-              </p>
-
-              {/* Suggestions automatiques OpenStreetMap autour du quartier sélectionné */}
-              {(osmLoading || osmSuggestions.length > 0) && (
-                <div className="rounded-md border border-primary/30 bg-primary/5 p-2 space-y-1.5">
-                  <div className="text-[10px] font-semibold text-primary flex items-center gap-1">
-                    <Sparkles size={11} />
-                    {lang === 'en' ? 'Auto-detected nearby (OpenStreetMap)' : 'Détectés automatiquement autour (OpenStreetMap)'}
-                    {osmLoading && <Loader2 size={10} className="animate-spin" />}
-                  </div>
-                  {osmSuggestions.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {osmSuggestions.slice(0, 20).map(s => {
-                        const key = `osm_${s.id}`;
-                        const checked = !!poiChoices.find(c => c.key === key);
-                        return (
-                          <label key={key} className={`flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] cursor-pointer border transition ${checked ? 'bg-primary/15 border-primary text-primary' : 'bg-card border-border hover:bg-muted'}`}>
-                            <input
-                              type="checkbox"
-                              className="accent-primary"
-                              checked={checked}
-                              onChange={() => {
-                                setPoiChoices(prev => {
-                                  if (prev.find(p => p.key === key)) return prev.filter(p => p.key !== key);
-                                  return [...prev, { key, type: s.type, emoji: s.emoji, label: s.label, name: s.name, latitude: s.latitude, longitude: s.longitude }];
-                                });
-                              }}
-                            />
-                            <span aria-hidden>{s.emoji}</span>
-                            <span className="truncate max-w-[150px]">{s.name}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {!osmLoading && osmSuggestions.length === 0 && (
-                    <div className="text-[10px] text-muted-foreground">Aucun lieu détecté automatiquement.</div>
-                  )}
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                {POI_PRESETS.map(p => {
-                  const key = `${p.type}__${p.label}`;
-                  const choice = poiChoices.find(c => c.key === key);
-                  const checked = !!choice;
-                  return (
-                    <label key={key} className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-xs cursor-pointer border transition ${checked ? 'bg-primary/10 border-primary/40' : 'bg-card border-border hover:bg-muted'}`}>
-                      <input type="checkbox" className="accent-primary" checked={checked} onChange={() => togglePoi(p)} />
-                      <span aria-hidden>{p.emoji}</span>
-                      <span className="truncate">{lang === 'en' ? p.labelEn : p.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-              {poiChoices.length > 0 && (
-                <div className="space-y-1.5 pt-1">
-                  {poiChoices.map(c => (
-                    <div key={c.key} className="flex items-center gap-2">
-                      <span className="text-[11px] w-32 truncate">{c.emoji} {c.label}</span>
-                      <input value={c.name} onChange={e => setPoiName(c.key, e.target.value)} placeholder={`Nom du lieu (facultatif) — ex. "${c.label} central"`} className="form-input flex-1 text-[11px]" />
-                    </div>
-                  ))}
-                </div>
-              )}
-              {existingPois.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {existingPois.map(p => {
-                    const pt = POI_TYPES.find(x => x.value === p.type);
-                    return (
-                      <span key={p.id} className="inline-flex items-center gap-1 rounded-full bg-muted text-foreground px-2.5 py-1 text-[11px]">
-                        {pt?.emoji ?? '📍'} {p.name}
-                      </span>
-                    );
-                  })}
                 </div>
               )}
             </div>
@@ -1148,9 +1100,23 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
           {/* ÉTAPE 3 — Localisation + contacts */}
           {step === 3 && (<div className="space-y-4">
+            <Field label={lang === 'en' ? 'City' : 'Ville'}>
+              <select aria-label={lang === 'en' ? 'City' : 'Ville'} value={city} onChange={e => {
+                const next = e.target.value; setCity(next); setQuartier(''); setLocationReady(false); resetAutoPois();
+                const cfg = Object.values(CITIES).find(c => c.name === next && c.country === selectedCountry);
+                if (cfg) { setLat(cfg.center[0]); setLng(cfg.center[1]); }
+              }} className="form-input">
+                {city && !Object.values(CITIES).some(c => c.name === city && c.country === selectedCountry) && <option value={city}>{city}</option>}
+                {Object.values(CITIES).filter(c => c.country === selectedCountry).map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+              </select>
+            </Field>
             <div className="relative z-[1100]">
               <label className="block text-xs font-semibold mb-1">{t('owner.form.quartier')} *</label>
-              <QuartierAutocomplete countryCode={selectedCountry} value={quartier} onChange={(q, loc) => { setQuartier(q); if (loc?.lat && loc?.lng) { setLat(loc.lat); setLng(loc.lng); } }} />
+              <QuartierAutocomplete countryCode={selectedCountry} cityName={city} value={quartier} onChange={(q, loc) => {
+                setQuartier(q); setLocationReady(false); resetAutoPois();
+                if (loc?.city) setCity(loc.city);
+                if (loc?.lat != null && loc?.lng != null) { setLat(loc.lat); setLng(loc.lng); setLocationReady(true); }
+              }} />
               <p className="text-[10px] text-muted-foreground mt-1">Sélectionnez d'abord le quartier — la carte se centrera automatiquement dessus.</p>
             </div>
 
@@ -1159,12 +1125,87 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             </Field>
 
             <Field label={t('owner.form.carte')}>
-              <MapPicker lat={lat} lng={lng} onChange={(la, ln) => { setLat(la); setLng(ln); }} height={260} satellite locked lockRadiusKm={0.8} />
+              <MapPicker lat={lat} lng={lng} onChange={(la, ln) => { resetAutoPois(); setLat(la); setLng(ln); setLocationReady(true); }} height={260} satellite locked lockRadiusKm={0.8} />
               <p className="text-[10px] text-muted-foreground mt-1">
                 🛰️ Vue satellite centrée sur le quartier sélectionné. Déplacez le marqueur pour indiquer l'emplacement exact du bien.
               </p>
             </Field>
 
+
+            {/* À proximité — POI cochables */}
+            <div className="space-y-2 border-t pt-4">
+              <label className="text-xs font-semibold text-foreground flex items-center gap-1">
+                <MapPin size={13} /> À proximité du bien
+              </label>
+              <p className="text-[10px] text-muted-foreground -mt-1">
+                Les lieux réels proches sont pré-remplis après sélection de la ville et du quartier (rayon ~1 km). Vérifiez-les : vous pouvez changer les noms, retirer un lieu ou en ajouter. Les distances sont approximatives à vol d’oiseau.
+              </p>
+
+              {/* Suggestions automatiques OpenStreetMap autour du quartier sélectionné */}
+              {overpassEnabled && (
+                <div className="rounded-md border border-primary/30 bg-primary/5 p-2 space-y-1.5">
+                  <div className="text-[10px] font-semibold text-primary flex items-center gap-1">
+                    <Sparkles size={11} />
+                    {lang === 'en' ? 'Auto-detected nearby (OpenStreetMap)' : 'Détectés automatiquement autour (OpenStreetMap)'}
+                    {osmLoading && <Loader2 size={10} className="animate-spin" />}
+                  </div>
+                  {osmSuggestions.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {osmSuggestions.filter(s => s.id.startsWith('op_')).slice(0, 20).map(s => {
+                        const key = `osm_${s.id}`;
+                        const checked = !!poiChoices.find(c => c.key === key);
+                        return (
+                          <label key={key} className={`flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] cursor-pointer border transition ${checked ? 'bg-primary/15 border-primary text-primary' : 'bg-card border-border hover:bg-muted'}`}>
+                            <input
+                              type="checkbox"
+                              className="accent-primary"
+                              checked={checked}
+                              onChange={() => {
+                                setPoiChoices(prev => {
+                                  if (prev.find(p => p.key === key)) return prev.filter(p => p.key !== key);
+                                  return [...prev, { key, type: s.type, emoji: s.emoji, label: s.label, name: s.name, latitude: s.latitude, longitude: s.longitude }];
+                                });
+                              }}
+                            />
+                            <span aria-hidden>{s.emoji}</span>
+                            <span className="truncate max-w-[150px]">{s.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {!osmLoading && osmSuggestions.length === 0 && (
+                    <div className="text-[10px] text-muted-foreground">{osmError ? 'Recherche indisponible pour le moment. Ajoutez les lieux manuellement.' : 'Aucun lieu trouvé ici. Vous pouvez les ajouter manuellement.'}</div>
+                  )}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                {POI_PRESETS.map(p => {
+                  const key = `${p.type}__${p.label}`;
+                  const choice = poiChoices.find(c => c.key === key);
+                  const checked = !!choice;
+                  return (
+                    <label key={key} className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-xs cursor-pointer border transition ${checked ? 'bg-primary/10 border-primary/40' : 'bg-card border-border hover:bg-muted'}`}>
+                      <input type="checkbox" className="accent-primary" checked={checked} onChange={() => togglePoi(p)} />
+                      <span aria-hidden>{p.emoji}</span>
+                      <span className="truncate">{lang === 'en' ? p.labelEn : p.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {poiChoices.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  {poiChoices.map(c => (
+                    <div key={c.key} className="flex items-center gap-2">
+                      <span className="text-[11px] w-32 truncate">{c.emoji} {c.label}</span>
+                      <input aria-label={`Nom du lieu : ${c.label}`} value={c.name} onChange={e => setPoiName(c.key, e.target.value)} placeholder={`Nom du lieu (facultatif) — ex. "${c.label} central"`} className="form-input flex-1 text-[11px]" />
+                      <button type="button" aria-label={`Retirer ${c.name || c.label}`} onClick={() => setPoiChoices(prev => prev.filter(p => p.key !== c.key))} className="p-2 text-muted-foreground hover:text-destructive"><X size={14} /></button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Contacts */}
             <div className="space-y-2 border-t pt-4">
@@ -1269,7 +1310,7 @@ function StepReview(props: {
   blockingErrors: string[];
 }) {
   const typeLabel = PROPERTY_TYPES.find(t => t.value === props.type);
-  const priceUnit = props.isFurn && props.rentMode === 'nuit' ? '/nuit' : '/mois';
+  const priceUnit = '/nuit';
   const firstImage = props.pendingMedia.find(m => m.kind === 'image');
   const firstImageUrl = firstImage
     ? (firstImage.source === 'file' ? firstImage.previewUrl : firstImage.url)

@@ -37,12 +37,6 @@ export function getRentMode(p: {
   country_code?: string | null;
   features?: any;
 }): RentMode {
-  const stored = (p?.features?.__rent_mode) as RentMode | undefined;
-  if (stored === 'nuit' || stored === 'mois') return stored;
-  const furn = isTypeFurnished(p?.type ?? '') || !!p?.furnished;
-  if (!furn) return 'mois';
-  const cc = (p?.country_code || 'BF').toUpperCase();
-  if (cc === 'GH') return 'mois';
+  // Display and booking cadence is always nightly; pricing.ts handles legacy monthly storage.
   return 'nuit';
 }
-

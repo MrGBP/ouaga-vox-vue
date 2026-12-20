@@ -1,3 +1,4 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Eye } from 'lucide-react';
@@ -31,7 +32,7 @@ export function addToRecentlyViewed(property: {
       id: property.id,
       title: property.title,
       quartier: property.quartier,
-      price: property.price,
+      price: monthlyEquivalent(property),
       image: property.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400',
       type: property.type,
       timestamp: Date.now(),
@@ -82,7 +83,7 @@ const RecentlyViewed = ({ onViewProperty }: RecentlyViewedProps) => {
             <div className="p-3">
               <p className="text-sm font-semibold text-foreground line-clamp-1">{item.title}</p>
               <p className="text-xs text-muted-foreground">{item.quartier}</p>
-              <p className="text-sm font-bold text-primary mt-1">{fmt(item.price)} FCFA</p>
+              <p className="text-sm font-bold text-primary mt-1">{fmt(nightlyPrice(item))} FCFA / nuit</p>
             </div>
           </motion.button>
         ))}

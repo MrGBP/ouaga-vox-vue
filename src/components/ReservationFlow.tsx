@@ -1,3 +1,4 @@
+import { nightlyPrice as listingNightlyPrice } from '@/lib/pricing';
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +17,7 @@ import {
   type StayQuote,
 } from '@/lib/reservationsPublicService';
 import { useAuth } from '@/hooks/useAuth';
-import { isTypeFurnished, pricePerNight as pricePerNightCalc } from '@/lib/mockData';
+import { isTypeFurnished } from '@/lib/mockData';
 import { getRentMode } from '@/lib/typeHelpers';
 import { track } from '@/lib/analytics';
 import { openCountrySupport } from '@/lib/contact';
@@ -317,9 +318,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
     ? Math.max(1, Math.ceil(((checkOut.getTime() - checkIn.getTime()) / 86400000) / 30))
     : 0;
   const unitCount = isMonthlyMode ? months : nights;
-  const unitPrice = isMonthlyMode
-    ? Number(property.price)
-    : (isFurnished ? pricePerNightCalc(property.price) : Math.round(property.price / 30));
+  const unitPrice = listingNightlyPrice(property);
   const nightlyPrice = unitPrice; // alias retro-compat
   // Devis serveur (tarifs spéciaux, promotions) pour les séjours à la nuit
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, Edit, Check, Database, Eye } from 'lucide-react';
 import { toast } from 'sonner';
@@ -50,6 +51,7 @@ export default function AdminBiensLive() {
     // OwnerPropertyFormModal recharge la fiche complète via supabase à l'ouverture.
     setEditing({
       id: p.id,
+      ref_code: p.ref_code,
       title: p.title,
       type: p.type,
       quartier: p.quartier,
@@ -130,10 +132,10 @@ export default function AdminBiensLive() {
                 const cc = ((p as any).country_code || (p as any).country || '—').toString().toUpperCase();
                 return (
                   <tr key={p.id} className="border-t border-border hover:bg-muted/40">
-                    <td className="p-2.5 font-medium">{p.title}</td>
+                    <td className="p-2.5 font-medium">{p.title}{p.ref_code && <p className="text-[11px] text-primary select-all">#{p.ref_code}</p>}</td>
                     <td className="p-2.5 text-muted-foreground">{cc}</td>
                     <td className="p-2.5 text-muted-foreground">{p.quartier}</td>
-                    <td className="p-2.5 text-right">{p.price.toLocaleString('fr-FR')}</td>
+                    <td className="p-2.5 text-right">{nightlyPrice(p).toLocaleString('fr-FR')} / nuit</td>
                     <td className="p-2.5">
                       <div className="flex items-center gap-1.5">
                         <select value={selected}

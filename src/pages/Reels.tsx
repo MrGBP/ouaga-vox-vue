@@ -1,10 +1,11 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import PageSeo from '@/components/PageSeo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { X, Heart, MapPin, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { fetchMergedProperties } from '@/lib/propertiesService';
-import { getTypeLabel, pricePerNight, type Property } from '@/lib/mockData';
+import { getTypeLabel, type Property } from '@/lib/mockData';
 import { getRentMode } from '@/lib/typeHelpers';
 import { useGeoCity } from '@/hooks/useGeoCity';
 
@@ -20,7 +21,7 @@ const ReelSlide = ({ p, active, fav, onFav, onOpen, muted }: { p: Property; acti
     return () => clearInterval(t);
   }, [active, imgs.length]);
   const mode = getRentMode(p as any);
-  const price = mode === 'nuit' ? pricePerNight(p.price) : p.price;
+  const price = mode === 'nuit' ? nightlyPrice(p) : p.price;
 
   return (
     <section className="relative h-[100dvh] w-full snap-start snap-always overflow-hidden bg-primary">

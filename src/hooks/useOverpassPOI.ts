@@ -11,7 +11,7 @@ export interface OverpassPOI {
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
 
-const OVERPASS_QUERY = (lat: number, lon: number, radius: number) => `
+const OVERPASS_QUERY = (lat: number, lon: number, radius: number, roads = false) => `
 [out:json][timeout:25];
 (
   node["amenity"="place_of_worship"](around:${radius},${lat},${lon});
@@ -27,11 +27,16 @@ const OVERPASS_QUERY = (lat: number, lon: number, radius: number) => `
   node["amenity"~"police|fire_station"](around:${radius},${lat},${lon});
   node["leisure"~"park|playground|sports_centre"](around:${radius},${lat},${lon});
   node["tourism"~"hotel|attraction"](around:${radius},${lat},${lon});
+${roads ? `node["highway"="bus_stop"](around:${radius},${lat},${lon});
+way["highway"~"primary|secondary|trunk"]["name"](around:${radius},${lat},${lon});
+` : ''}
 );
-out body 25;
+${roads ? 'out center 40;' : 'out body 25;'}
 `;
 
 function mapOsmType(tags: Record<string, string>): string {
+  if (tags.highway === 'bus_stop') return 'bus_stop';
+  if (tags.highway) return 'road';
   if (tags.amenity) {
     if (tags.amenity === 'place_of_worship') return 'place_of_worship';
     if (tags.amenity === 'marketplace') return 'marketplace';
@@ -67,7 +72,7 @@ function mapOsmType(tags: Record<string, string>): string {
   return 'unknown';
 }
 
-export function useOverpassPOI(lat: number | null, lon: number | null, enabled: boolean = true) {
+export function useOverpassPOI(lat: number | null, lon: number | null, enabled: boolean = true, realOnly = false) {
   const [pois, setPois] = useState<OverpassPOI[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -75,23 +80,24 @@ export function useOverpassPOI(lat: number | null, lon: number | null, enabled: 
 
   useEffect(() => {
     if (!enabled || lat === null || lon === null) {
-      setPois([]);
+      setPois([]); setLoading(false);
       return;
     }
 
-    const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+    const key = `${lat.toFixed(4)},${lon.toFixed(4)},${realOnly}`;
     if (cacheRef.current.has(key)) {
-      setPois(cacheRef.current.get(key)!);
+      setPois(cacheRef.current.get(key)!); setLoading(false); setError(null);
       return;
     }
 
     let cancelled = false;
+    setPois([]);
     setLoading(true);
     setError(null);
 
     const fetchPOIs = async () => {
       try {
-        const query = OVERPASS_QUERY(lat, lon, 1000);
+        const query = OVERPASS_QUERY(lat, lon, 1000, realOnly);
         const res = await fetch(OVERPASS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -102,13 +108,13 @@ export function useOverpassPOI(lat: number | null, lon: number | null, enabled: 
         const data = await res.json();
 
         const results: OverpassPOI[] = (data.elements || [])
-          .filter((el: any) => el.lat && el.lon && el.tags)
+          .filter((el: any) => (el.lat ?? el.center?.lat) != null && (el.lon ?? el.center?.lon) != null && el.tags)
           .map((el: any, i: number) => ({
-            id: `op_${el.id || i}`,
+            id: `op_${el.type ?? "node"}_${el.id || i}`,
             name: el.tags.name || el.tags['name:fr'] || POI_CATALOG[mapOsmType(el.tags)]?.label || 'Lieu',
             type: mapOsmType(el.tags),
-            latitude: el.lat,
-            longitude: el.lon,
+            latitude: el.lat ?? el.center?.lat,
+            longitude: el.lon ?? el.center?.lon,
           }))
           .filter((p: OverpassPOI) => p.type !== 'unknown')
           .slice(0, 25);
@@ -129,7 +135,7 @@ export function useOverpassPOI(lat: number | null, lon: number | null, enabled: 
             })
             .slice(0, 25)
             .map(p => ({ ...p }));
-          setPois(fallback);
+          setPois(realOnly ? [] : fallback);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -138,7 +144,7 @@ export function useOverpassPOI(lat: number | null, lon: number | null, enabled: 
 
     fetchPOIs();
     return () => { cancelled = true; };
-  }, [lat, lon, enabled]);
+  }, [lat, lon, enabled, realOnly]);
 
   return { pois, loading, error };
 }

@@ -1,3 +1,4 @@
+import { monthlyEquivalent } from '@/lib/pricing';
 /**
  * Smart matching utilities for natural-language search.
  * - Tolerance to typos (Levenshtein distance)
@@ -176,7 +177,7 @@ export function smartFilter(properties: Property[], query: string, allQuartiers:
     // 4) Surface min
     if (parsed.minSurface && (p.surface_area || 0) < parsed.minSurface) return false;
     // 5) Prix max
-    if (parsed.maxPrice && p.price > parsed.maxPrice) return false;
+    if (parsed.maxPrice && monthlyEquivalent(p) > parsed.maxPrice) return false;
 
     // 6) Tokens "libres" (mots non capturés) : doivent matcher quelque part
     //    On ne pénalise que les tokens qui ne sont pas des nombres/unités déjà utilisées.

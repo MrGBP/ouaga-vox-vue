@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useNavigate } from 'react-router-dom';
 import { goBack } from '@/lib/returnTo';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -290,7 +291,7 @@ export default function MonCompte() {
                     <div className="flex-1 min-w-0">
                       <h3 className="font-semibold text-sm text-foreground truncate">{p.title}</h3>
                       <p className="text-xs text-muted-foreground">{p.quartier}</p>
-                      <p className="text-sm font-bold text-primary mt-1">{p.price.toLocaleString('fr-FR')} FCFA</p>
+                      <p className="text-sm font-bold text-primary mt-1">{nightlyPrice(p).toLocaleString('fr-FR')} FCFA / nuit</p>
                       <button onClick={() => toggleFav(p.id)} className="text-xs text-red-600 hover:underline mt-1">
                         Retirer
                       </button>

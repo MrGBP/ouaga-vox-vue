@@ -1,9 +1,10 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Bed, Maximize, Eye, Camera, Heart, Map } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getTypeLabel, isTypeFurnished, pricePerNight } from '@/lib/mockData';
+import { getTypeLabel, isTypeFurnished } from '@/lib/mockData';
 import { resolveFeatures } from '@/lib/featureCatalog';
 import { useCountryConfig } from '@/hooks/useCountryConfig';
 import PropertyImage from '@/components/PropertyImage';
@@ -48,7 +49,7 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
   const { t } = useTranslation();
   const country = useCountryConfig();
   const isFurnished = isTypeFurnished(property.type) || property.furnished || false;
-  const nightPrice = isFurnished ? pricePerNight(property.price) : 0;
+  const nightPrice = nightlyPrice(property);
   const imgSrc = property.images?.[0];
 
   // Badge "Nouveau" — créé il y a moins de 7 jours
@@ -118,10 +119,10 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
         {/* Pricing: simple — one line, /nuit if furnished else /mois */}
         <div className="mb-3">
           <div className="text-lg font-bold text-primary">
-            {fmt(isFurnished && nightPrice > 0 ? nightPrice : property.price)}{' '}
+            {fmt(nightPrice)}{' '}
             {property.currency || country.currency_symbol}
             <span className="text-sm font-normal text-muted-foreground">
-              {' '}/{isFurnished ? t('bien.nuit') : t('bien.mois')}
+              {' '}/{t('bien.nuit')}
             </span>
           </div>
         </div>

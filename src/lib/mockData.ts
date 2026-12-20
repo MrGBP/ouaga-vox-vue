@@ -9,6 +9,8 @@ export interface AgentPOI {
 
 export interface Property {
   id: string;
+  ref_code?: string;
+  price_unit?: 'nuit' | 'mois';
   title: string;
   description: string;
   type: string;

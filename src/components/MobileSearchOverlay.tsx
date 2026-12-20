@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X } from 'lucide-react';
@@ -215,7 +216,7 @@ const MobileSearchOverlay = ({
                   <span className="text-base shrink-0">{getTypeEmoji(p.type)}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground truncate">{p.title}</p>
-                    <p className="text-xs text-muted-foreground">{p.quartier} · {fmt(p.price)} FCFA</p>
+                    <p className="text-xs text-muted-foreground">{p.quartier} · {fmt(nightlyPrice(p))} FCFA / nuit</p>
                   </div>
                 </button>
               ))}

@@ -3,6 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 export type OwnerPropertyRow = {
   id: string;
+  ref_code?: string | null;
+  features?: any;
   title: string;
   type: string;
   quartier: string;
@@ -25,7 +27,7 @@ export type OwnerPropertyRow = {
 export async function fetchMyProperties(userId: string): Promise<OwnerPropertyRow[]> {
   const { data, error } = await supabase
     .from('properties')
-    .select('id,title,type,quartier,address,price,images,admin_status,status,view_count,favorite_count,created_at,published_at,reviewed_at,owner_updated_at,last_correction_note,last_correction_at,correction_round')
+    .select('id,ref_code,features,title,type,quartier,address,price,images,admin_status,status,view_count,favorite_count,created_at,published_at,reviewed_at,owner_updated_at,last_correction_note,last_correction_at,correction_round')
     .eq('owner_id', userId)
     .order('created_at', { ascending: false });
   if (error) throw error;

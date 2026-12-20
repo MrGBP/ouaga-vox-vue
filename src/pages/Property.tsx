@@ -1,3 +1,4 @@
+import { storedPriceUnit, nightlyPrice } from '@/lib/pricing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -26,6 +27,8 @@ function rowToProperty(row: any): any {
   const features = row.features ?? {};
   return {
     id: row.id,
+    ref_code: row.ref_code ?? undefined,
+    price_unit: storedPriceUnit(row),
     title: row.title,
     description: row.description ?? '',
     type: row.type,
@@ -212,12 +215,12 @@ const PropertyPage = () => {
   const canonicalUrl = `https://sapsaphouse.com/bien/${property.id}`;
   const ogImage = (property.images && property.images[0])
     || 'https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/10261af2-3c8c-444e-b63b-bc7bf1db04b6/id-preview-1dd43985--2e44563b-3bfb-4360-8050-50bec092d760.lovable.app-1773369724341.png';
-  const priceText = property.price ? new Intl.NumberFormat('fr-FR').format(property.price) : '';
+  const priceText = property.price ? new Intl.NumberFormat('fr-FR').format(nightlyPrice(property)) : '';
   const ogTitle = `${property.title} · SapSapHouse`;
   const ogDescription = [
     property.quartier,
     property.bedrooms ? `${property.bedrooms} chambre(s)` : null,
-    priceText ? `${priceText} FCFA` : null,
+    priceText ? `${priceText} FCFA / nuit` : null,
   ].filter(Boolean).join(' · ').slice(0, 200);
 
   return (

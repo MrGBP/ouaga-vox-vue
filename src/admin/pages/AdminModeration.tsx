@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Loader2, Check, AlertTriangle, Eye, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
@@ -41,7 +42,7 @@ export default function AdminModeration() {
     try {
       const { data, error } = await supabase
         .from('properties')
-        .select('id,title,type,quartier,address,price,images,admin_status,created_at,owner_id,reviewed_at,reviewed_by,owner_updated_at,published_at')
+        .select('id,ref_code,features,title,type,quartier,address,price,images,admin_status,created_at,owner_id,reviewed_at,reviewed_by,owner_updated_at,published_at')
         .order('created_at', { ascending: false });
       if (error) throw error;
       setItems((data ?? []) as ModRow[]);
@@ -129,12 +130,13 @@ export default function AdminModeration() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-sm font-semibold truncate">{row.title}</h3>
+                      {row.ref_code && <span className="text-[11px] font-semibold text-primary select-all">#{row.ref_code}</span>}
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_BADGE[row.admin_status] ?? 'bg-muted'}`}>
                     {STATUS_LABEL[row.admin_status] ?? row.admin_status}
                   </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground truncate">{row.type} • {row.quartier} • {row.address}</p>
-                <p className="text-[11px] font-semibold text-primary mt-0.5">{Number(row.price).toLocaleString('fr-FR')} F</p>
+                <p className="text-[11px] font-semibold text-primary mt-0.5">{nightlyPrice(row).toLocaleString('fr-FR')} F</p>
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground">
                   <span>Proprio : {fmtDateTime(row.owner_updated_at) ?? fmtDateTime(row.created_at)}</span>
                   {row.reviewed_at && <span>Admin : {fmtDateTime(row.reviewed_at)}</span>}

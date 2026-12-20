@@ -1,7 +1,8 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { POI_CATALOG, isTypeFurnished, pricePerNight, getTypeEmoji, getTypeLabel, RAW_MOCK_QUARTIERS as mockQuartiers } from '@/lib/mockData';
+import { POI_CATALOG, isTypeFurnished, getTypeEmoji, getTypeLabel, RAW_MOCK_QUARTIERS as mockQuartiers } from '@/lib/mockData';
 import { useGeoCity } from '@/hooks/useGeoCity';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -182,9 +183,9 @@ const propertyPinHTML = (p: Property, focused: boolean, isFav?: boolean) => {
     `;
   }
   const isFurnished = isTypeFurnished(p.type) || p.furnished;
-  const effectivePrice = isFurnished ? pricePerNight(p.price) : p.price;
+  const effectivePrice = nightlyPrice(p);
   const priceText = effectivePrice >= 1000000 ? `${(effectivePrice/1000000).toFixed(1)}M` : `${Math.round(effectivePrice/1000)}k`;
-  const suffix = isFurnished ? '/n' : '';
+  const suffix = '/n';
   return `
     <div style="position:relative;display:inline-block;">
       <div style="
@@ -434,8 +435,8 @@ const InteractiveMap = ({
       const m = L.marker([q.latitude, q.longitude], { icon, zIndexOffset: 100 });
       const previews = qProps.slice(0, 3).map(p => {
         const isFurnished = isTypeFurnished(p.type) || p.furnished;
-        const price = isFurnished ? pricePerNight(p.price) : p.price;
-        const suffix = isFurnished ? '/n' : '/m';
+        const price = nightlyPrice(p);
+        const suffix = '/n';
         const ts = getTypeStyle(p.type);
         return { emoji: ts.emoji, label: getTypeLabel(p.type), price, currency: (p as any).currency || 'FCFA', suffix };
       });
@@ -539,8 +540,8 @@ const InteractiveMap = ({
         const icon = L.divIcon({ html: propertyPinHTML(prop, false, favoriteIds?.has(prop.id)), className: '', iconSize: [110, 28], iconAnchor: [55, 14] });
         const m = L.marker([lat, lng], { icon });
         const isFurnished = isTypeFurnished(prop.type) || prop.furnished;
-        const displayPrice = isFurnished ? pricePerNight(prop.price) : prop.price;
-        const suffix = isFurnished ? '/nuit' : '/mois';
+        const displayPrice = nightlyPrice(prop);
+        const suffix = '/nuit';
         const cur = (prop as any).currency || 'FCFA';
         m.bindTooltip(`<div style="font-family:system-ui;"><span style="font-size:11px;font-weight:700;color:#1a3560;">${new Intl.NumberFormat('fr-FR').format(displayPrice)} ${cur}${suffix}</span></div>`, { direction: 'top', offset: [0, -8] });
         m.on('click', (e) => { L.DomEvent.stopPropagation(e); onPropertyClickRef.current?.(prop.id); });

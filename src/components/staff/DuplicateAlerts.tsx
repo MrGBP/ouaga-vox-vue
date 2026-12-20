@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Check, Phone, X } from 'lucide-react';
@@ -54,9 +55,10 @@ export default function DuplicateAlerts({ onChanged }: { onChanged?: () => void 
           </div>
           <div className="min-w-0">
             <p className="text-sm font-semibold truncate">{p.title}</p>
+            {p.ref_code && <p className="text-[11px] text-primary select-all">#{p.ref_code}</p>}
             <p className="text-xs text-muted-foreground truncate">{p.type} · {p.quartier} · {p.address}</p>
             <p className="text-xs">
-              <span className="font-bold text-primary">{Number(p.price).toLocaleString('fr-FR')} FCFA</span>
+              <span className="font-bold text-primary">{nightlyPrice(p).toLocaleString('fr-FR')} FCFA / nuit</span>
               <span className="text-muted-foreground"> · {STATUS_LABEL[p.admin_status] ?? p.admin_status} · posté le {new Date(p.created_at).toLocaleDateString('fr-FR')}</span>
             </p>
           </div>

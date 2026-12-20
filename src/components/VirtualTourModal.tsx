@@ -1,3 +1,4 @@
+import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -213,8 +214,8 @@ const VirtualTourModal = ({ property, open, onOpenChange, pois = [] }: VirtualTo
               </div>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-2xl font-bold text-primary">{formatPrice(property.price)}</div>
-              <div className="text-xs text-muted-foreground">par mois</div>
+              <div className="text-2xl font-bold text-primary">{formatPrice(nightlyPrice(property))}</div>
+              <div className="text-xs text-muted-foreground">par nuit</div>
             </div>
           </div>
         </div>

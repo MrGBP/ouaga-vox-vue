@@ -1,9 +1,10 @@
+import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import PageSeo from '@/components/PageSeo';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search as SearchIcon, X, ArrowLeft, SlidersHorizontal, Clock, ChevronUp } from 'lucide-react';
-import { mockProperties, getTypeLabel, getTypeEmoji, isTypeFurnished, pricePerNight, type Property } from '@/lib/mockData';
+import { mockProperties, getTypeLabel, getTypeEmoji, isTypeFurnished, type Property } from '@/lib/mockData';
 import { fetchMergedProperties } from '@/lib/propertiesService';
 import { useGeoCity } from '@/hooks/useGeoCity';
 import FilterBar, { type FilterState, DEFAULT_FILTERS } from '@/components/FilterBar';
@@ -315,7 +316,7 @@ const SearchPage = () => {
             <div className="space-y-1.5">
               {fuzzy.map(p => {
                 const furnished = isTypeFurnished(p.type) || p.furnished;
-                const night = furnished ? pricePerNight(p.price) : 0;
+                const night = nightlyPrice(p);
                 return (
                   <button
                     key={p.id}
@@ -326,7 +327,7 @@ const SearchPage = () => {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground truncate">{p.title}</p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {p.quartier} · {furnished ? `${fmt(night)} FCFA/nuit` : `${fmt(p.price)} FCFA/mois`}
+                        {p.quartier} · {`${fmt(night)} FCFA/nuit`}
                       </p>
                     </div>
                   </button>
