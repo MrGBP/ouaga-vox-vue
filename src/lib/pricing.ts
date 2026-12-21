@@ -18,7 +18,7 @@ export function nightlyPrice(p: Priced): number {
   return storedPriceUnit(p) === 'nuit' ? Math.round(price) : legacyNight(price);
 }
 
-/** Monthly figure used by the price filters, whatever unit the listing was saved in. */
+/** Monthly equivalent used only for legacy summaries and stored recent-view entries. */
 export function monthlyEquivalent(p: Priced): number {
   const price = Number(p?.price) || 0;
   return storedPriceUnit(p) === 'nuit' ? price * 30 : price;

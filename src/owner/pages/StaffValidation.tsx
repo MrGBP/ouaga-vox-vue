@@ -12,7 +12,10 @@ import { REVIEWABLE_STATUSES } from '@/lib/agentAccess';
 import DuplicateAlerts from '@/components/staff/DuplicateAlerts';
 
 type Row = {
-  id: string; title: string; description: string | null; type: string; quartier: string; address: string;
+  id: string;
+  ref_code?: string | null;
+  price_unit?: string;
+  features?: any; title: string; description: string | null; type: string; quartier: string; address: string;
   price: number; bedrooms: number | null; bathrooms: number | null; images: string[] | null;
   admin_status: keyof typeof ADMIN_STATUS_LABEL; created_at: string; owner_updated_at: string | null;
   last_correction_note: string | null;

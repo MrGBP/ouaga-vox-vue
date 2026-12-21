@@ -52,7 +52,7 @@ interface FilterBarProps {
 export const DEFAULT_FILTERS: FilterState = {
   type: 'all',
   quartier: 'all',
-  minPrice: 20000,
+  minPrice: 0,
   maxPrice: 2000000,
   minBedrooms: 0,
   hasVirtualTour: false,
@@ -289,7 +289,7 @@ const FilterBar = ({
       </AccordionContent></AccordionItem>
       {/* PRIX */}
       <AccordionItem value="budget"><AccordionTrigger className="text-sm">Budget mensuel</AccordionTrigger><AccordionContent>
-        <h4 className="text-xs text-muted-foreground mb-1">Prix (FCFA/mois)</h4>
+        <h4 className="text-xs text-muted-foreground mb-1">Prix (FCFA/nuit)</h4>
         <p className="text-sm font-semibold text-foreground mb-3">
           {fmt(draft.minPrice)} — {fmt(draft.maxPrice)}
         </p>

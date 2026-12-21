@@ -22,6 +22,8 @@ export function addToRecentlyViewed(property: {
   title: string;
   quartier: string;
   price: number;
+  price_unit?: string;
+  features?: any;
   images?: string[];
   type: string;
 }) {

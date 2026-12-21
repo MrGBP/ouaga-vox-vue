@@ -44,6 +44,8 @@ const driveMin = (m: number) => Math.max(1, Math.round(m / (30000 / 60)));
 
 interface Property {
   id: string;
+  ref_code?: string;
+  price_unit?: string;
   title: string;
   description?: string;
   type: string;

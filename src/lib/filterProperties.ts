@@ -1,4 +1,4 @@
-import { monthlyEquivalent } from '@/lib/pricing';
+import { nightlyPrice } from '@/lib/pricing';
 import type { Property } from '@/lib/mockData';
 import { getTypeLabel, CHAR_CHECKS, RAW_MOCK_QUARTIERS as mockQuartiers } from '@/lib/mockData';
 import type { FilterState } from '@/components/FilterBar';
@@ -38,7 +38,7 @@ export function filterProperties(
 
   if (f.type !== 'all') result = result.filter(p => p.type === f.type);
   if (f.quartier !== 'all') result = result.filter(p => p.quartier === f.quartier);
-  result = result.filter(p => monthlyEquivalent(p) >= f.minPrice && monthlyEquivalent(p) <= f.maxPrice);
+  result = result.filter(p => nightlyPrice(p) >= f.minPrice && nightlyPrice(p) <= f.maxPrice);
   if (f.minBedrooms > 0) result = result.filter(p => (p.bedrooms || 0) >= f.minBedrooms);
   if (f.hasVirtualTour) result = result.filter(p => !!p.virtual_tour_url);
 

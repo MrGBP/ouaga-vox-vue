@@ -9,7 +9,10 @@ import PropertyReviewPanel from '@/admin/components/PropertyReviewPanel';
 import DuplicateAlerts from '@/components/staff/DuplicateAlerts';
 
 type ModRow = {
-  id: string; title: string; type: string; quartier: string; address: string;
+  id: string;
+  ref_code?: string | null;
+  price_unit?: string;
+  features?: any; title: string; type: string; quartier: string; address: string;
   price: number; images: string[] | null;
   admin_status: string; created_at: string; owner_id: string | null;
   reviewed_at?: string | null; reviewed_by?: string | null;

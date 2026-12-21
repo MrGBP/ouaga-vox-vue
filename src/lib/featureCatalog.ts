@@ -47,6 +47,7 @@ export const FEATURE_CATALOG: FeatureDef[] = [
   { key: 'frigo',             label: 'Frigo',              labelEn: 'Fridge',              emoji: '🧊', category: 'interieur', legacyFlag: 'has_fridge' },
   { key: 'cuisiniere',        label: 'Cuisinière',         labelEn: 'Stove',               emoji: '🔥', category: 'interieur', legacyFlag: 'has_stove' },
   { key: 'tv',                label: 'Télévision',         labelEn: 'TV',                  emoji: '📺', category: 'interieur', legacyFlag: 'has_tv' },
+  { key: 'lit', label: 'Lit', labelEn: 'Bed', emoji: '🛏️', category: 'interieur' },
   { key: 'meuble',            label: 'Meublé',             labelEn: 'Furnished',           emoji: '🛋️', category: 'interieur' },
   { key: 'machine_laver',     label: 'Machine à laver',    labelEn: 'Washing machine',     emoji: '🧺', category: 'interieur' },
 

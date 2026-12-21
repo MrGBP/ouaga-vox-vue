@@ -15,7 +15,7 @@ import { addBlockedRange, deleteBlockedRange, BLOCK_REASONS } from '@/lib/blocke
 import { subscribeCalendarChanges } from '@/lib/calendarLive';
 
 type View = 'month' | 'week' | 'day' | 'timeline';
-type Prop = { id: string; title: string; price: number };
+type Prop = { id: string; title: string; price: number; features?: any };
 type Rules = {
   check_in_time: string; check_out_time: string; cleaning_minutes: number;
   buffer_nights: number; same_day_turnover: boolean; early_late_policy: string | null;
