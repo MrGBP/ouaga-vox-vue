@@ -128,6 +128,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [city, setCity] = useState('');
   const autoPoiSeen = useRef(new Set<string>());
   const [locationReady, setLocationReady] = useState(false);
+  const [poiRevision, setPoiRevision] = useState(0);
   const [monthlyDiscount, setMonthlyDiscount] = useState(0);
   const [applyDiscountAll, setApplyDiscountAll] = useState(false);
   const [roomPrivate, setRoomPrivate] = useState<string[]>([]);
@@ -187,19 +188,21 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
   useEffect(() => {
     if (!overpassEnabled || osmLoading || osmError) return;
-    const picked = pickNearbyPois(osmSuggestions.filter(p => p.id.startsWith('op_')), lat, lng);
+    const picked = pickNearbyPois(osmSuggestions.filter(p => p.id.startsWith('op_')), lat, lng)
+      .filter(p => !autoPoiSeen.current.has(`osm_${p.id}`));
+    if (!picked.length) return;
+    // Mark candidates outside the state updater: React may evaluate an updater twice.
+    picked.forEach(p => autoPoiSeen.current.add(`osm_${p.id}`));
     setPoiChoices(prev => {
       const next = [...prev];
       for (const p of picked) {
         const key = `osm_${p.id}`;
-        if (autoPoiSeen.current.has(key)) continue;
-        autoPoiSeen.current.add(key);
         if (next.some(c => c.key === key || (c.name.trim().toLowerCase() === p.name.trim().toLowerCase() && c.type === p.type))) continue;
         next.push({ key, auto: true, name: p.name, type: p.type, emoji: p.emoji, label: p.label, latitude: p.latitude, longitude: p.longitude });
       }
       return next.length === prev.length ? prev : next;
     });
-  }, [overpassEnabled, osmLoading, osmError, osmSuggestions, lat, lng]);
+  }, [overpassEnabled, osmLoading, osmError, osmSuggestions, lat, lng, poiRevision]);
 
   const changeType = (next: string) => {
     if (isTypeFurnished(next) && !isTypeFurnished(type)) setFeatures(withFurnishedDefaults);
@@ -208,6 +211,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
   const resetAutoPois = () => {
     autoPoiSeen.current.clear();
+    setPoiRevision(r => r + 1);
     setPoiChoices(prev => prev.filter(p => !p.auto));
   };
 
@@ -412,7 +416,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
     setCustomInput('');
     setStep(1);
-    setTimeout(() => titleRef.current?.focus(), 100);
+    titleRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
