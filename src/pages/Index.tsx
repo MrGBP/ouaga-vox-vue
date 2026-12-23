@@ -25,6 +25,7 @@ import InteractiveMap from '@/components/InteractiveMap';
 import VirtualTourModal from '@/components/VirtualTourModal';
 import PropertyDetailPanel from '@/components/PropertyDetailPanel';
 import TestimonialsSection from '@/components/TestimonialsSection';
+import PartnersSection from '@/components/PartnersSection';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import { EngagementsSection, CommentCaMarcheSection } from '@/components/StorySections';
 import FeaturesShowcase from '@/components/FeaturesShowcase';
@@ -727,6 +728,7 @@ const Index = () => {
 
       <CommentCaMarcheSection />
       <TestimonialsSection />
+      <PartnersSection />
       <RecentlyViewed onViewProperty={handleRecentlyViewedClick} />
 
 

@@ -21,6 +21,7 @@ import PropertyDetailPanel from '@/components/PropertyDetailPanel';
 import PropertyCard from '@/components/PropertyCard';
 import VirtualTourModal from '@/components/VirtualTourModal';
 import TestimonialsSection from '@/components/TestimonialsSection';
+import PartnersSection from '@/components/PartnersSection';
 import RecentlyViewed, { addToRecentlyViewed } from '@/components/RecentlyViewed';
 import Footer from '@/components/Footer';
 import MobileOnboarding from '@/components/mobile/MobileOnboarding';
@@ -798,6 +799,7 @@ export default function MobileApp(props: MobileAppProps) {
             </section>
 
             <TestimonialsSection />
+            <PartnersSection />
             <RecentlyViewed onViewProperty={handleRecentlyViewedClick} />
 
 

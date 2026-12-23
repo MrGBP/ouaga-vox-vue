@@ -1,5 +1,6 @@
 # Homepage update
 ## Avis clients
+- [x] Ajouter « Nos partenaires » juste après les avis sur ordinateur et téléphone, sans noms ni logos fictifs (vérifié à l’écran).
 - [x] Remplacer tous les témoignages fictifs par le bloc vide et vérifier ordinateur/téléphone.
 - [x] Envoyer un avis connecté dans la boîte admin existante avec l’objet « Avis » ; vérifier le refus sans connexion (5 contrôles réussis, avis temporaire supprimé).
 ## Carte depuis la fiche — ordinateur
