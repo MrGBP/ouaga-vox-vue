@@ -1,17 +1,15 @@
-import { listingTitle, listingPlace } from '@/lib/listingTitle';
-import VerifiedBadge from '@/components/VerifiedBadge';
-import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
+import { useCardText } from '@/hooks/useCardText';
+import { nightlyPrice } from '@/lib/pricing';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Bed, Maximize, Eye, Camera, Heart, Map } from 'lucide-react';
+import { MapPin, Eye, Camera, Heart, Map } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getTypeLabel, isTypeFurnished } from '@/lib/mockData';
-import { resolveFeatures } from '@/lib/featureCatalog';
 import { useCountryConfig } from '@/hooks/useCountryConfig';
 import PropertyImage from '@/components/PropertyImage';
-import { cardHighlights } from '@/lib/cardHighlights';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
+import CardDescription from '@/components/listing/CardDescription';
+import { cardType } from '@/lib/cardText';
 
 interface Property {
   id: string;
@@ -20,6 +18,8 @@ interface Property {
   type: string;
   price: number;
   quartier: string;
+  city?: string;
+  country_code?: string;
   address?: string;
   latitude?: number;
   longitude?: number;
@@ -49,15 +49,10 @@ const fmt = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigit
 
 const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFavorite, onFocusOnMap }: PropertyCardProps) => {
   const { t } = useTranslation();
+  const { title, place } = useCardText();
   const country = useCountryConfig();
-  const isFurnished = isTypeFurnished(property.type) || property.furnished || false;
   const nightPrice = nightlyPrice(property);
   const imgSrc = property.images?.[0];
-
-  // Badge "Nouveau" — créé il y a moins de 7 jours
-  const isNew = property.created_at
-    ? (Date.now() - new Date(property.created_at).getTime()) < 7 * 86400000
-    : false;
 
   return (
     <motion.article
@@ -74,19 +69,16 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
 
         {/* Badges top-left */}
         <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
-          <Badge className="bg-primary text-primary-foreground text-xs px-2 py-0.5 font-semibold">
-            {getTypeLabel(property.type)}
-          </Badge>
+          <Badge className="hidden lg:inline-flex bg-card/95 text-foreground text-xs">{cardType(property.type)}</Badge>
           {property.virtual_tour_url && (
             <Badge className="bg-foreground/80 text-card text-xs px-2 py-0.5 gap-1">
               <Camera className="h-3 w-3" /> 360°
             </Badge>
           )}
-          {isNew && (
-            <Badge className="text-xs px-2 py-0.5 font-semibold" style={{ background: '#1a3560', color: '#fff', borderRadius: 6, fontSize: 10 }}>
-              {t('card.nouveau')}
-            </Badge>
-          )}
+
+        </div>
+        <div className="absolute bottom-3 right-3 hidden lg:block rounded-full bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground shadow-sm">
+          {fmt(nightPrice)} {property.currency || country.currency_symbol}<span className="font-normal opacity-90"> /nuit</span>
         </div>
 
         {/* Badge Zone approx. (mode quartier_only) */}
@@ -116,30 +108,13 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
 
       {/* Content */}
       <div className="p-4">
-        <h3 className="font-semibold text-base text-foreground line-clamp-1 mb-2">{listingTitle(property)}</h3>
-
-        {/* Pricing: simple — one line, /nuit if furnished else /mois */}
-        <div className="mb-3">
-          <div className="text-lg font-bold text-primary">
-            {fmt(nightPrice)}{' '}
-            {property.currency || country.currency_symbol}
-            <span className="text-sm font-normal text-muted-foreground">
-              {' '}/{t('bien.nuit')}
-            </span>
-          </div>
+        <h3 className="flex items-center gap-1.5 font-semibold text-base text-foreground mb-2"><PropertyTypeIcon type={property.type} size={16} className="hidden lg:inline-flex" /><span className="truncate">{title(property)}</span></h3>
+        <CardDescription description={property.description} />
+        <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+          <MapPin className="hidden lg:block h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate lg:whitespace-normal" title={place(property)}>{place(property)}</span>
         </div>
-
-        {/* Vignette épurée : les caractéristiques détaillées vivent dans la fiche du bien */}
-        <div className="flex items-center gap-1 text-sm text-muted-foreground">
-          <PropertyTypeIcon type={property.type} size={16} />
-          <span className="truncate">{listingPlace(property)}</span>
-          <VerifiedBadge className="ml-auto bg-primary/10 text-primary" />
-        </div>
-        {cardHighlights(property).length > 0 && (
-          <ul className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
-            {cardHighlights(property).map(h => <li key={h.key} className="after:content-['·'] after:ml-2 last:after:content-none">{h.label}</li>)}
-          </ul>
-        )}
+        <div className="lg:hidden text-lg font-bold text-primary">{fmt(nightPrice)} {property.currency || country.currency_symbol}<span className="text-sm font-normal text-muted-foreground"> /nuit</span></div>
       </div>
 
       {/* CTA */}

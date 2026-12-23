@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
+import { publishedHeroSlides } from '@/lib/publishedHeroSlides';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
 import AIDescribeSheet from '@/components/AIDescribeSheet';
@@ -28,7 +29,7 @@ const PREVIEW_SLIDES = [
   { name: 'Koulouba', image: koulouba },
   { name: 'Zogona', image: zogona },
 ];
-type HomeProperty = { id: string; title: string; type: string; price: number; quartier: string; city?: string; furnished?: boolean; currency?: string; images?: string[] };
+type HomeProperty = { id: string; title: string; type: string; price: number; quartier: string; city?: string; furnished?: boolean; currency?: string; images?: string[]; admin_status?: string; status?: string; available?: boolean };
 
 export default function HomeMockup({ properties = [], onOpenFilters }: { properties?: HomeProperty[]; onOpenFilters?: () => void }) {
   const navigate = useNavigate();
@@ -39,13 +40,21 @@ export default function HomeMockup({ properties = [], onOpenFilters }: { propert
   const [slideIndex, setSlideIndex] = useState(0);
   const [destinationIndex, setDestinationIndex] = useState(0);
   const placeholder = useHeroTypewriter(!focused && !query);
-  const slides = PREVIEW_SLIDES;
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const change = () => setDesktop(media.matches);
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, []);
+  const slides = useMemo(() => desktop ? publishedHeroSlides(properties) : PREVIEW_SLIDES, [desktop, properties]);
   useEffect(() => {
     if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = setInterval(() => setSlideIndex(i => (i + 1) % slides.length), 5000);
     return () => clearInterval(timer);
   }, [slides]);
   const current = slides[slideIndex % Math.max(1, slides.length)];
+  const dotStart = desktop ? Math.max(0, Math.min(slideIndex % Math.max(1, slides.length) - 2, slides.length - 5)) : 0;
   useEffect(() => { slides.forEach(item => { const img = new Image(); img.src = item.image; img.decode?.().catch(() => {}); }); }, [slides]);
   const go = (value: string) => navigate(`/resultats?q=${encodeURIComponent(value.trim())}`);
   const destinations = [...DESTINATIONS.slice(destinationIndex), ...DESTINATIONS.slice(0, destinationIndex)];
@@ -55,7 +64,7 @@ export default function HomeMockup({ properties = [], onOpenFilters }: { propert
       <AIDescribeSheet open={aiOpen} onClose={() => setAiOpen(false)} />
       <section className="reference-hero">
         {slides.map((item, index) => (
-          <img key={`bg-${item.image}-${index}`} src={item.image} alt={index === slideIndex % slides.length ? `Inspiration meublée — ${item.name}` : ''} aria-hidden={index !== slideIndex % slides.length} decoding="async" className="reference-backdrop transition-opacity duration-1000 ease-in-out" style={{ opacity: index === slideIndex % slides.length ? 1 : 0 }} />
+          <img key={`bg-${item.image}-${index}`} src={item.image} alt={index === slideIndex % slides.length ? `${desktop ? 'Logement publié' : 'Inspiration meublée'} — ${item.name}` : ''} aria-hidden={index !== slideIndex % slides.length} decoding="async" className="reference-backdrop transition-opacity duration-1000 ease-in-out" style={{ opacity: index === slideIndex % slides.length ? 1 : 0 }} />
         ))}
         <div className="reference-fade" />
         <header className="reference-header">
@@ -85,19 +94,19 @@ export default function HomeMockup({ properties = [], onOpenFilters }: { propert
           <p>Maisons, studios, appartements meublés<br />pour vos courts comme longs séjours.</p>
           <span className="reference-copy-rule" />
         </div>
-        {current && <div className="reference-carousel" aria-label="Inspirations de logements meublés">
+        {current && <div className="reference-carousel" aria-label={desktop ? 'Photos de logements publiés' : 'Inspirations de logements meublés'}>
           {[2, 3, 1].map((offset, index) => {
             const item = slides[(slideIndex + offset) % slides.length];
-            return <img key={index} src={item.image} alt="Inspiration de logement meublé" className={`reference-fan fan-${index}`} />;
+            return desktop ? <div key={index} className={`reference-fan fan-${index} overflow-hidden`}><img src={item.image} alt={`Logement publié — ${item.name}`} className="h-full w-full object-cover" /><span className="absolute inset-x-0 bottom-0 bg-foreground/60 px-2 py-2 text-[10px] text-primary-foreground">{item.name}</span></div> : <img key={index} src={item.image} alt="Inspiration de logement meublé" className={`reference-fan fan-${index}`} />;
           })}
-          <Button variant="ghost" onClick={() => go(current.name)} className="reference-main-slide">
+          <Button variant="ghost" onClick={() => desktop && 'propertyId' in current ? navigate(`/property/${current.propertyId}`) : go(current.name)} className="reference-main-slide">
             {slides.map((item, index) => (
-              <img key={`main-${item.image}-${index}`} src={item.image} alt={index === slideIndex % slides.length ? `Inspiration meublée — ${item.name}` : ''} aria-hidden={index !== slideIndex % slides.length} decoding="async" className="transition-opacity duration-700 ease-in-out" style={{ opacity: index === slideIndex % slides.length ? 1 : 0 }} />
+              <img key={`main-${item.image}-${index}`} src={item.image} alt={index === slideIndex % slides.length ? `${desktop ? 'Logement publié' : 'Inspiration meublée'} — ${item.name}` : ''} aria-hidden={index !== slideIndex % slides.length} decoding="async" className="transition-opacity duration-700 ease-in-out" style={{ opacity: index === slideIndex % slides.length ? 1 : 0 }} />
             ))}
-            <span className="reference-slide-label"><MapPin /><span><strong>{current.name}</strong></span><span className="reference-round-arrow"><ArrowRight /></span></span>
+            <span className="reference-slide-label"><MapPin /><span><strong className={desktop ? 'whitespace-normal leading-tight' : ''}>{current.name}</strong></span><span className="reference-round-arrow"><ArrowRight /></span></span>
           </Button>
           <div className="reference-slide-controls">
-            <div className="reference-dots">{slides.map((item, index) => <Button key={`${item.name}-${index}`} variant="ghost" aria-label={`Inspiration ${index + 1}`} aria-pressed={slideIndex % slides.length === index} onClick={() => setSlideIndex(index)} className={slideIndex % slides.length === index ? 'is-selected' : ''} />)}</div>
+            <div className="reference-dots">{slides.map((item, index) => (!desktop || (index >= dotStart && index < dotStart + 5)) && <Button key={`${item.name}-${index}`} variant="ghost" aria-label={`Inspiration ${index + 1}`} aria-pressed={slideIndex % slides.length === index} onClick={() => setSlideIndex(index)} className={slideIndex % slides.length === index ? 'is-selected' : ''} />)}</div>
             <Button variant="ghost" size="icon" aria-label="Inspiration suivante" onClick={() => setSlideIndex(i => (i + 1) % slides.length)}><ChevronRight /></Button>
           </div>
         </div>}

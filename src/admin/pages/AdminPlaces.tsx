@@ -54,16 +54,16 @@ export default function AdminPlaces() {
   const countryName = countries.find(c => c.code === country)?.name ?? inCountry[0]?.country_name ?? country;
 
   // ── Add forms ──
-  const [nq, setNq] = useState({ city: '', quartier: '', arrondissement: '', lat: '', lng: '' });
+  const [nq, setNq] = useState({ city: '', quartier: '', quartier_short_name: '', arrondissement: '', lat: '', lng: '' });
   const [np, setNp] = useState({ name: '', type: 'transport', quartier: '', lat: '', lng: '' });
   const addQuartier = (e: React.FormEvent) => {
     e.preventDefault();
     const cityName = (nq.city || city).trim();
     if (!cityName || !nq.quartier.trim()) { toast.error('Indiquez la ville et le nom du quartier.'); return; }
     run.mutate({
-      act: () => addOfficialQuartier({ country_code: country, country_name: countryName, city: cityName, quartier: nq.quartier, arrondissement: num(nq.arrondissement), lat: num(nq.lat), lng: num(nq.lng) }),
+      act: () => addOfficialQuartier({ country_code: country, country_name: countryName, city: cityName, quartier: nq.quartier, quartier_short_name: nq.quartier_short_name.trim(), arrondissement: num(nq.arrondissement), lat: num(nq.lat), lng: num(nq.lng) }),
       done: `Quartier « ${nq.quartier.trim()} » ajouté`,
-    }, { onSuccess: () => setNq({ city: nq.city, quartier: '', arrondissement: '', lat: '', lng: '' }) });
+    }, { onSuccess: () => setNq({ city: nq.city, quartier: '', quartier_short_name: '', arrondissement: '', lat: '', lng: '' }) });
   };
   const pickPoiQuartier = (name: string) => {
     const l = inCountry.find(x => x.quartier === name && (!city || x.city === city));
@@ -81,13 +81,14 @@ export default function AdminPlaces() {
   };
 
   // ── Inline edit ──
-  const [editQ, setEditQ] = useState<{ id: string; quartier: string; arrondissement: string; lat: string; lng: string } | null>(null);
+  const [editQ, setEditQ] = useState<{ id: string; quartier: string; quartier_short_name: string; arrondissement: string; lat: string; lng: string } | null>(null);
+  const [cityDrafts, setCityDrafts] = useState<Record<string, string>>({});
   const [editP, setEditP] = useState<{ id: string; name: string; type: string; lat: string; lng: string } | null>(null);
   const saveQuartier = () => {
     if (!editQ) return;
     if (!editQ.quartier.trim()) { toast.error('Le nom du quartier est obligatoire.'); return; }
     run.mutate({
-      act: () => updateOfficialQuartier(editQ.id, { quartier: editQ.quartier.trim(), arrondissement: num(editQ.arrondissement), lat: num(editQ.lat), lng: num(editQ.lng) }),
+      act: () => updateOfficialQuartier(editQ.id, { quartier: editQ.quartier.trim(), quartier_short_name: editQ.quartier_short_name.trim(), arrondissement: num(editQ.arrondissement), lat: num(editQ.lat), lng: num(editQ.lng) }),
       done: 'Quartier mis à jour',
     }, { onSuccess: () => setEditQ(null) });
   };
@@ -147,6 +148,18 @@ export default function AdminPlaces() {
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
       ) : tab === 'quartiers' ? (
         <>
+          <section aria-label="Noms courts des villes" className="rounded-xl border border-border bg-card p-3 space-y-3">
+            <h2 className="text-sm font-semibold">Noms courts des villes</h2>
+            <p className="text-xs text-muted-foreground">Facultatifs. Si le nom court est vide, les cartes affichent le nom complet. Aucune abréviation automatique.</p>
+            {cities.filter(c => !city || c === city).map(c => {
+              const row = inCountry.find(l => l.city === c)!;
+              return <div key={c} className="flex flex-wrap items-center gap-2">
+                <label htmlFor={`city-short-${row.id}`} className="min-w-32 text-xs font-medium">{c}</label>
+                <input id={`city-short-${row.id}`} aria-label={`Nom court de ${c}`} maxLength={80} value={cityDrafts[c] ?? row.city_short_name ?? ''} onChange={e => setCityDrafts(d => ({ ...d, [c]: e.target.value }))} className={input} placeholder="Nom complet par défaut" />
+                <button disabled={run.isPending} onClick={() => run.mutate({ act: () => updateOfficialQuartier(row.id, { city_short_name: (cityDrafts[c] ?? row.city_short_name ?? '').trim() }), done: 'Nom court de la ville enregistré' })} className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">Enregistrer {c}</button>
+              </div>;
+            })}
+          </section>
           <form onSubmit={addQuartier} className="rounded-xl border border-border bg-card p-3 flex flex-wrap items-end gap-2">
             <label className="text-[11px] font-semibold space-y-1">Ville
               <input list="official-cities" aria-label="Ville du nouveau quartier" value={nq.city || city} onChange={e => setNq({ ...nq, city: e.target.value })} placeholder="Ouagadougou" className={`${input} block w-40`} />
@@ -154,6 +167,9 @@ export default function AdminPlaces() {
             </label>
             <label className="text-[11px] font-semibold space-y-1">Quartier
               <input aria-label="Nom du nouveau quartier" value={nq.quartier} onChange={e => setNq({ ...nq, quartier: e.target.value })} placeholder="Nom du quartier" className={`${input} block w-44`} />
+            </label>
+            <label className="text-[11px] font-semibold space-y-1">Nom court du quartier
+              <input aria-label="Nom court du nouveau quartier" maxLength={80} value={nq.quartier_short_name} onChange={e => setNq({ ...nq, quartier_short_name: e.target.value })} placeholder="Facultatif" className={`${input} block w-40`} />
             </label>
             <label className="text-[11px] font-semibold space-y-1">Arrondissement
               <input aria-label="Arrondissement" inputMode="numeric" value={nq.arrondissement} onChange={e => setNq({ ...nq, arrondissement: e.target.value })} placeholder="—" className={`${input} block w-24`} />
@@ -191,14 +207,15 @@ export default function AdminPlaces() {
           <div className="rounded-xl border border-border bg-card overflow-x-auto">
             <table className="w-full text-xs">
               <thead className="bg-muted"><tr>
-                <th className="text-left p-2.5">Quartier</th><th className="text-left p-2.5">Ville</th><th className="text-left p-2.5">Arrond.</th>
+                <th className="text-left p-2.5">Quartier</th><th className="text-left p-2.5">Nom court</th><th className="text-left p-2.5">Ville</th><th className="text-left p-2.5">Arrond.</th>
                 <th className="text-left p-2.5">Position</th><th className="text-left p-2.5">Proposé</th><th className="text-right p-2.5">Actions</th>
               </tr></thead>
               <tbody>
-                {shownQuartiers.length === 0 && <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Aucun quartier ne correspond.</td></tr>}
+                {shownQuartiers.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-muted-foreground">Aucun quartier ne correspond.</td></tr>}
                 {shownQuartiers.map(l => editQ?.id === l.id ? (
                   <tr key={l.id} className="border-t border-border bg-muted/40">
                     <td className="p-2"><input aria-label="Nom du quartier" value={editQ.quartier} onChange={e => setEditQ({ ...editQ, quartier: e.target.value })} className={`${input} w-40`} /></td>
+                    <td className="p-2"><input aria-label="Nom court du quartier" maxLength={80} value={editQ.quartier_short_name} onChange={e => setEditQ({ ...editQ, quartier_short_name: e.target.value })} placeholder="Nom complet par défaut" className={`${input} w-40`} /></td>
                     <td className="p-2 text-muted-foreground">{l.city}</td>
                     <td className="p-2"><input aria-label="Arrondissement" value={editQ.arrondissement} onChange={e => setEditQ({ ...editQ, arrondissement: e.target.value })} className={`${input} w-16`} /></td>
                     <td className="p-2"><div className="flex gap-1">
@@ -214,6 +231,7 @@ export default function AdminPlaces() {
                 ) : (
                   <tr key={l.id} className="border-t border-border hover:bg-muted/40">
                     <td className="p-2.5 font-medium">{l.quartier}</td>
+                    <td className="p-2.5 text-muted-foreground">{l.quartier_short_name || '—'}</td>
                     <td className="p-2.5 text-muted-foreground">{l.city}</td>
                     <td className="p-2.5 text-muted-foreground">{l.arrondissement ?? '—'}</td>
                     <td className="p-2.5 text-muted-foreground">{l.lat != null && l.lng != null ? `${Number(l.lat).toFixed(4)}, ${Number(l.lng).toFixed(4)}` : 'À placer'}</td>
@@ -222,7 +240,7 @@ export default function AdminPlaces() {
                         className={`px-2 h-6 rounded-full text-[11px] font-semibold ${l.active ? 'bg-emerald-50 text-emerald-700' : 'bg-muted text-muted-foreground'}`}>{l.active ? 'Oui' : 'Masqué'}</button>
                     </td>
                     <td className="p-2.5 text-right"><div className="inline-flex gap-1">
-                      <button aria-label={`Modifier ${l.quartier}`} onClick={() => setEditQ({ id: l.id, quartier: l.quartier, arrondissement: l.arrondissement?.toString() ?? '', lat: l.lat?.toString() ?? '', lng: l.lng?.toString() ?? '' })} className="p-1.5 rounded hover:bg-muted"><Pencil size={13} /></button>
+                      <button aria-label={`Modifier ${l.quartier}`} onClick={() => setEditQ({ id: l.id, quartier: l.quartier, quartier_short_name: l.quartier_short_name || '', arrondissement: l.arrondissement?.toString() ?? '', lat: l.lat?.toString() ?? '', lng: l.lng?.toString() ?? '' })} className="p-1.5 rounded hover:bg-muted"><Pencil size={13} /></button>
                       <button aria-label={`Supprimer ${l.quartier}`} onClick={() => removeQuartier(l)} className="p-1.5 rounded hover:bg-red-50 text-red-600"><Trash2 size={13} /></button>
                     </div></td>
                   </tr>

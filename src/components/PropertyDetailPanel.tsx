@@ -1,3 +1,5 @@
+import { useCardText } from '@/hooks/useCardText';
+import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import { Link } from 'react-router-dom';
 import { listingTitle, listingPlace, listingShortName, listingShareUrl } from '@/lib/listingTitle';
 import RefBadge from '@/components/RefBadge';
@@ -147,6 +149,7 @@ const PropertyDetailPanel = ({
   property, onClose, pois, isFavorite = false, onToggleFavorite, onViewTour,
   similarProperties = [], onSelectProperty, onHighlightPoi, onExploreOnMap, isMobileOverride, hideHero = false, fullPage = false,
 }: PropertyDetailPanelProps) => {
+  const cardText = useCardText();
   const [mediaIdx, setMediaIdx] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const { showReservation, openReservation, closeReservation, setShowReservation } = usePropertyReservation(property?.id);
@@ -767,14 +770,14 @@ const PropertyDetailPanel = ({
                   >
                     <img
                       src={sp.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=300'}
-                      alt={listingTitle(sp)}
+                      alt={cardText.title(sp)}
                       className="w-full h-24 object-cover"
                     />
                     <div className="p-2.5">
                       <p className="text-xs font-semibold text-foreground line-clamp-2 leading-tight min-h-[2rem]">
-                        {listingTitle(sp)}
+                        <PropertyTypeIcon type={sp.type} size={14} className="hidden lg:inline-flex mr-1" />{cardText.title(sp)}
                       </p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{sp.quartier}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5 truncate"><MapPin className="hidden lg:inline h-3 w-3 mr-1" aria-hidden="true" />{cardText.place(sp)}</p>
                       {spFurnished && spNight > 0 ? (
                         <p className="text-sm font-bold text-primary mt-1 whitespace-nowrap">
                           {fmt(spNight)} <span className="text-[10px] font-medium text-muted-foreground">FCFA/nuit</span>

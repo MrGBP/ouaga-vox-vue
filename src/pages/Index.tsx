@@ -1,3 +1,5 @@
+import { useCardText } from '@/hooks/useCardText';
+import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import PageSeo from '@/components/PageSeo';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -119,6 +121,7 @@ const FILTERS_KEY = 'sapsap_filters_v1';
 const SEARCH_KEY = 'sapsap_search_query_v1';
 const ITEMS_PER_PAGE = 25;
 const Index = () => {
+  const cardText = useCardText();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [properties, setProperties] = useState<Property[]>([]);
@@ -658,8 +661,8 @@ const Index = () => {
               >
                 <img src={p.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400'} alt={p.title} className="w-full h-36 object-cover" loading="lazy" />
                 <div className="p-3">
-                  <p className="text-sm font-semibold text-foreground line-clamp-1">{p.title}</p>
-                  <p className="text-xs text-muted-foreground">{p.quartier}</p>
+                  <p className="text-sm font-semibold text-foreground line-clamp-1"><PropertyTypeIcon type={p.type} size={14} className="hidden lg:inline-flex mr-1" />{cardText.title(p)}</p>
+                  <p className="text-xs text-muted-foreground"><MapPin className="hidden lg:inline h-3 w-3 mr-1" aria-hidden="true" />{cardText.place(p)}</p>
                   <p className="text-sm font-bold text-primary mt-1">
                     {dp.nightPrice || dp.price} {p.currency || 'FCFA'}
                     <span className="text-xs font-normal text-muted-foreground">

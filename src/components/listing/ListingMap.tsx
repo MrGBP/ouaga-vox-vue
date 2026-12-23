@@ -1,3 +1,6 @@
+import { useCardText } from '@/hooks/useCardText';
+import PropertyTypeIcon from '@/components/PropertyTypeIcon';
+import { MapPin } from 'lucide-react';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { quartierPolygons } from '@/lib/ouagaGeoJSON';
 import { useEffect, useRef, useState } from 'react';
@@ -76,6 +79,7 @@ interface Props {
 }
 
 const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggleFavorite, mobile = false, visible = true, onSelect, centerId = null, overviewProperties, nearbyPois, showPreview = true }: Props) => {
+  const cardText = useCardText();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const base = useRef<L.TileLayer | null>(null);
@@ -269,8 +273,8 @@ const ListingMap = ({ properties, activeId, favorites, onHover, onOpen, onToggle
             >♥</button>
           </div>
           <button onClick={() => onOpen(active.id)} className="block w-full text-left p-3">
-            <p className="text-sm font-semibold text-foreground line-clamp-1">{active.title}</p>
-            <p className="text-xs text-muted-foreground">{active.quartier} · {getTypeLabel(active.type)}</p>
+            <p className="text-sm font-semibold text-foreground line-clamp-1"><PropertyTypeIcon type={active.type} size={14} className="mr-1" />{cardText.title(active)}</p>
+            <p className="text-xs text-muted-foreground"><MapPin className="inline h-3 w-3 mr-1" aria-hidden="true" />{cardText.place(active)}</p>
             <p className="text-sm font-bold text-secondary mt-1">
               {new Intl.NumberFormat('fr-FR').format(displayPrice(active).value)} FCFA<span className="text-xs font-normal text-muted-foreground"> / {displayPrice(active).mode}</span>
             </p>

@@ -162,6 +162,13 @@
       "when": 1797990806843,
       "tag": "0022_allow_authenticated_customer_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797991645952,
+      "tag": "0023_location_card_short_names",
+      "breakpoints": true
     }
   ]
 }

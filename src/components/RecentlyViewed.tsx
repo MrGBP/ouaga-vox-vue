@@ -1,3 +1,6 @@
+import { useCardText } from '@/hooks/useCardText';
+import PropertyTypeIcon from '@/components/PropertyTypeIcon';
+import { MapPin } from 'lucide-react';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
@@ -7,6 +10,10 @@ interface RecentItem {
   id: string;
   title: string;
   quartier: string;
+  city?: string;
+  country?: string;
+  bedrooms?: number;
+  bathrooms?: number;
   price: number;
   image: string;
   type: string;
@@ -21,6 +28,10 @@ export function addToRecentlyViewed(property: {
   id: string;
   title: string;
   quartier: string;
+  city?: string;
+  country?: string;
+  bedrooms?: number;
+  bathrooms?: number;
   price: number;
   price_unit?: string;
   features?: any;
@@ -34,6 +45,10 @@ export function addToRecentlyViewed(property: {
       id: property.id,
       title: property.title,
       quartier: property.quartier,
+      city: property.city,
+      country: property.country,
+      bedrooms: property.bedrooms,
+      bathrooms: property.bathrooms,
       price: monthlyEquivalent(property),
       image: property.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=400',
       type: property.type,
@@ -50,6 +65,7 @@ interface RecentlyViewedProps {
 }
 
 const RecentlyViewed = ({ onViewProperty }: RecentlyViewedProps) => {
+  const { title, place } = useCardText();
   const [items, setItems] = useState<RecentItem[]>([]);
 
   useEffect(() => {
@@ -83,8 +99,8 @@ const RecentlyViewed = ({ onViewProperty }: RecentlyViewedProps) => {
           >
             <img src={item.image} alt={item.title} className="w-full h-32 object-cover" loading="lazy" />
             <div className="p-3">
-              <p className="text-sm font-semibold text-foreground line-clamp-1">{item.title}</p>
-              <p className="text-xs text-muted-foreground">{item.quartier}</p>
+              <p className="text-sm font-semibold text-foreground line-clamp-1"><PropertyTypeIcon type={item.type} size={14} className="hidden lg:inline-flex mr-1" />{title(item)}</p>
+              <p className="text-xs text-muted-foreground"><MapPin className="hidden lg:inline h-3 w-3 mr-1" aria-hidden="true" />{place(item)}</p>
               <p className="text-sm font-bold text-primary mt-1">{fmt(nightlyPrice(item))} FCFA / nuit</p>
             </div>
           </motion.button>

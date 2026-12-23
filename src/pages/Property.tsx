@@ -318,9 +318,6 @@ const PropertyPage = () => {
                   <span className="inline-flex items-center gap-1 bg-primary/10 text-primary text-xs font-semibold px-2.5 py-1 rounded-full">
                     {getTypeLabel(property.type)}
                   </span>
-                  <span className="inline-flex items-center gap-1 bg-accent/10 text-accent text-xs font-semibold px-2.5 py-1 rounded-full">
-                    <ShieldCheck className="h-3 w-3" /> Vérifié
-                  </span>
                   {property.comfort_rating && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground">
                       <Star className="h-3.5 w-3.5 fill-secondary text-secondary" />

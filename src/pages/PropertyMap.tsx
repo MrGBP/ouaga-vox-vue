@@ -1,3 +1,4 @@
+import { useCardText } from '@/hooks/useCardText';
 import { nightlyPrice } from '@/lib/pricing';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -15,6 +16,7 @@ import { cardHighlights } from '@/lib/cardHighlights';
 
 /** Dedicated desktop exploration; results filters and phone navigation stay untouched. */
 export default function PropertyMapPage({ propertyId }: { propertyId: string }) {
+  const cardText = useCardText();
   const navigate = useNavigate();
   const location = useLocation();
   const [catalog, setCatalog] = useState<Property[]>([]);
@@ -76,9 +78,9 @@ export default function PropertyMapPage({ propertyId }: { propertyId: string }) 
               <div className="space-y-3">{similar.map(p => <Button key={p.id} variant="ghost" onClick={() => open(p.id)} className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-0 py-1 text-left">
                 <img src={p.images?.[0] || '/placeholder-property.svg'} alt="" className="h-20 w-24 shrink-0 rounded-lg object-cover" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="line-clamp-2 text-xs font-semibold text-foreground">{p.title}</span>
-                  <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><PropertyTypeIcon type={p.type} size={14} />{getTypeLabel(p.type)}</span>
-                  <span className="text-[11px] text-muted-foreground">{cardHighlights(p).map(s => s.label).join(' · ')}</span>
+                  <span className="line-clamp-2 text-xs font-semibold text-foreground"><PropertyTypeIcon type={p.type} size={14} className="mr-1" />{cardText.title(p)}</span>
+                  <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" />{cardText.place(p)}</span>
+                  <span className="text-[11px] text-muted-foreground">{new Intl.NumberFormat('fr-FR').format(nightlyPrice(p))} {p.currency || 'FCFA'} /nuit</span>
                 </span>
               </Button>)}</div>
             </section>}

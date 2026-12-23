@@ -295,6 +295,7 @@ export type Database = {
           active: boolean
           arrondissement: number | null
           city: string
+          city_short_name: string
           commune: string | null
           country_code: string
           country_name: string
@@ -303,12 +304,14 @@ export type Database = {
           lat: number | null
           lng: number | null
           quartier: string
+          quartier_short_name: string
         }
         ComputedFields: never
         Insert: {
           active?: boolean
           arrondissement?: number | null
           city: string
+          city_short_name?: string
           commune?: string | null
           country_code: string
           country_name: string
@@ -317,11 +320,13 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           quartier: string
+          quartier_short_name?: string
         }
         Update: {
           active?: boolean
           arrondissement?: number | null
           city?: string
+          city_short_name?: string
           commune?: string | null
           country_code?: string
           country_name?: string
@@ -330,6 +335,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           quartier?: string
+          quartier_short_name?: string
         }
         Relationships: []
       }

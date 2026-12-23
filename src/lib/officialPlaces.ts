@@ -8,6 +8,7 @@ import { AUTO_POI_RADIUS_M } from '@/lib/poiAutofill';
 export interface OfficialQuartier {
   id: string; country_code: string; country_name: string; city: string; quartier: string;
   commune: string | null; arrondissement: number | null; lat: number | null; lng: number | null; active: boolean;
+  city_short_name: string; quartier_short_name: string;
 }
 export interface OfficialPoi { id: string; name: string; type: string; quartier: string; latitude: number; longitude: number }
 export interface UnlistedQuartier { country_code: string; city: string; quartier: string; listings: number; lat: number; lng: number }
@@ -41,18 +42,18 @@ const same = (a?: string | null, b?: string | null) => (a ?? '').trim().toLowerC
 
 export function listOfficialQuartiers(): Promise<OfficialQuartier[]> {
   return readAll<OfficialQuartier>((from, to) => supabase.from('locations')
-    .select('id,country_code,country_name,city,quartier,commune,arrondissement,lat,lng,active')
+    .select('id,country_code,country_name,city,quartier,commune,arrondissement,lat,lng,active,city_short_name,quartier_short_name')
     .order('country_code').order('city').order('quartier').order('id').range(from, to));
 }
 
-export type QuartierInput = Pick<OfficialQuartier, 'country_code' | 'country_name' | 'city' | 'quartier' | 'arrondissement' | 'lat' | 'lng'>;
+export type QuartierInput = Pick<OfficialQuartier, 'country_code' | 'country_name' | 'city' | 'quartier' | 'arrondissement' | 'lat' | 'lng'> & { quartier_short_name?: string };
 
 export async function addOfficialQuartier(input: QuartierInput): Promise<void> {
   const { error } = await supabase.from('locations').insert({ ...input, city: input.city.trim(), quartier: input.quartier.trim(), active: true });
   clearLocationsCache();
   if (error) throw new Error(error.code === '23505' ? 'Ce quartier existe déjà dans cette ville.' : error.message);
 }
-export async function updateOfficialQuartier(id: string, patch: Partial<Pick<OfficialQuartier, 'quartier' | 'arrondissement' | 'lat' | 'lng' | 'active'>>): Promise<void> {
+export async function updateOfficialQuartier(id: string, patch: Partial<Pick<OfficialQuartier, 'quartier' | 'arrondissement' | 'lat' | 'lng' | 'active' | 'quartier_short_name' | 'city_short_name'>>): Promise<void> {
   const { error } = await supabase.from('locations').update(patch).eq('id', id);
   clearLocationsCache();
   if (error) throw new Error(error.code === '23505' ? 'Ce quartier existe déjà dans cette ville.' : error.message);

@@ -1,4 +1,9 @@
 # Homepage update
+## Cartes et photos d’accueil
+- [x] Raffiner les cartes : prix sur la photo, type et détails utiles, description courte cliquable avant le lieu (ordinateur seulement, choix confirmé ; accueil et résultats vérifiés).
+- [x] Uniformiser le texte compact des cartes, supprimer les badges et préserver la mise en page mobile (vérifié à l’écran).
+- [x] Ajouter les noms courts de villes et quartiers dans /admin/lieux, avec repli sur le nom complet ; saisie vérifiée avec un lieu temporaire supprimé, règles couvertes par les tests.
+- [x] Ordinateur seulement : défilement d’accueil avec vraies photos de biens publiés et « Ville · quartier » ; mobile et tablette préservés et vérifiés.
 ## Avis clients
 - [x] Ajouter « Nos partenaires » juste après les avis sur ordinateur et téléphone, sans noms ni logos fictifs (vérifié à l’écran).
 - [x] Remplacer tous les témoignages fictifs par le bloc vide et vérifier ordinateur/téléphone.

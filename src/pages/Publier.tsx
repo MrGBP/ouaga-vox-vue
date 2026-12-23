@@ -159,9 +159,7 @@ export default function Publier() {
                     >
                       {['🏡', '📸', '📍', '✅'][previewCard.img]}
                     </motion.div>
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur text-xs font-semibold text-foreground shadow">
-                      <BadgeCheck className="h-3.5 w-3.5 text-primary" /> Vérifié
-                    </span>
+
                   </div>
                   <div className="p-5">
                     <div className="flex items-start justify-between gap-3">
