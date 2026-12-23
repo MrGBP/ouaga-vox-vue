@@ -1,5 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
-import { DEFAULT_OPERATORS, type PaymentOperator, type PaymentStatus } from '@/lib/paymentLogic';
+import { DEFAULT_OPERATORS, type PaymentOperator, type PaymentStatus, type RefundTerms } from '@/lib/paymentLogic';
 
 const db = supabase as any;
 
@@ -19,13 +19,15 @@ export interface PaymentRow {
   otp_attempts: number;
   validated_at: string | null;
   refunded_at: string | null;
+  refund_amount: number | null;
+  refund_details: RefundTerms | null;
   created_at: string;
 }
 
 export interface ReceiptRow {
   id: string;
   receipt_number: string;
-  kind: 'payment_ack' | 'booking_confirmation';
+  kind: 'payment_ack' | 'booking_confirmation' | 'cancellation';
   version: number;
   supersedes_id: string | null;
   correction_reason: string | null;
@@ -75,6 +77,7 @@ export interface StayBundle extends StayRow {
 export const RECEIPT_KIND_LABEL: Record<ReceiptRow['kind'], string> = {
   payment_ack: 'Accusé de paiement',
   booking_confirmation: 'Confirmation de réservation',
+  cancellation: 'Avis d’annulation',
 };
 
 /** Opérateurs configurés par l'administration (repli sur les valeurs par défaut). */
@@ -105,6 +108,13 @@ export async function ownerDecideReservation(id: string, accept: boolean, reason
   const { data, error } = await db.rpc('owner_decide_reservation', { _id: id, _accept: accept, _reason: reason ?? null });
   if (error) throw new Error(error.message);
   return data as StayRow;
+}
+
+/** Remboursement prévu si le client annule maintenant (calculé par le serveur). */
+export async function getCancellationQuote(id: string): Promise<RefundTerms> {
+  const { data, error } = await db.rpc('cancellation_quote', { _id: id });
+  if (error) throw new Error(error.message);
+  return data as RefundTerms;
 }
 
 export async function cancelMyStay(id: string) {

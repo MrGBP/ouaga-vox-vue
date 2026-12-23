@@ -1,4 +1,6 @@
 # Homepage update
+## Paiements simulés — règles
+- [x] Appliquer le barème de remboursement à l’annulation, afficher le montant avant de confirmer et délivrer un avis d’annulation (écran + PDF) ; règles serveur vérifiées par un essai annulé, écrans vérifiés avec des données fictives.
 ## Ajustements de présentation
 - [x] Restaurer les cartes mobiles antérieures, sans réintroduire les badges interdits (liste et aperçu carte vérifiés).
 - [x] Afficher les prix ordinateur dans une pastille dépolie et rendre « Lire la suite » discret (accueil et résultats vérifiés).

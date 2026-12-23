@@ -169,6 +169,13 @@
       "when": 1797991645952,
       "tag": "0023_location_card_short_names",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797993730844,
+      "tag": "0024_cancellation_refund_policy_and_notice",
+      "breakpoints": true
     }
   ]
 }

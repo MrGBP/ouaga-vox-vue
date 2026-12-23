@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CANCELLATION_SUMMARY } from '@/lib/siteContent';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Loader2, X } from 'lucide-react';
@@ -104,7 +105,7 @@ export default function HourlyBookingDialog({ propertyTitle, packages, initialId
               <span className="text-muted-foreground">Total</span><span className="font-bold text-foreground">{fmt(pkg.price)} FCFA</span>
             </div>
             <Button onClick={submit} disabled={busy} className="w-full h-11">{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Continuer vers le paiement</Button>
-            <p className="text-center text-[11px] text-muted-foreground"><Link to="/remboursement-annulation" className="underline">Remboursement et annulation</Link></p>
+            <p className="text-center text-[11px] text-muted-foreground">{CANCELLATION_SUMMARY} <Link to="/remboursement-annulation" className="underline">Remboursement et annulation</Link></p>
           </div>
         )}
       </div>

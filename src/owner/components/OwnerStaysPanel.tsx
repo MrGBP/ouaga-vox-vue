@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { listOwnerStays, ownerDecideReservation, runBookingMaintenance, subscribeStays, RECEIPT_KIND_LABEL, type StayBundle } from '@/lib/paymentsService';
-import { StayStatusBadge, PaymentStatusBadge, fmtStayDate } from '@/components/payment/StayBadges';
+import { StayStatusBadge, PaymentStatusBadge, RefundNote, fmtStayDate } from '@/components/payment/StayBadges';
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
 
@@ -114,6 +114,7 @@ export default function OwnerStaysPanel() {
                   <PaymentStatusBadge status={s.payments[0]?.status} />
                 </div>
               </div>
+              <RefundNote payment={s.payments[0]} />
               {s.receipts.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {s.receipts.map(r => (

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import PageSeo from '@/components/PageSeo';
 import { useAuth } from '@/hooks/useAuth';
 import { getReceipt, getReceiptVersions, RECEIPT_KIND_LABEL, type ReceiptRow } from '@/lib/paymentsService';
-import { PAYMENT_STATUS_LABEL, type PaymentStatus } from '@/lib/paymentLogic';
+import { PAYMENT_STATUS_LABEL, refundExplanation, type PaymentStatus } from '@/lib/paymentLogic';
 import logo from '@/assets/sapsap-logo-full.png';
 import { Helmet } from 'react-helmet-async';
 import { buildReceiptPdf } from '@/lib/receiptPdf';
@@ -177,6 +177,23 @@ export default function ReceiptPage() {
                     {receipt.kind === 'booking_confirmation' && <Field label="Confirmé par SapSapHouse" value={dt(c.owner_confirmed_at)} />}
                   </div>
                 </Section>
+
+                {receipt.kind === 'cancellation' && (
+                  <Section title="Annulation et remboursement (simulation)">
+                    {c.refund && <p className="text-xs text-muted-foreground mb-2">{refundExplanation(c.refund)}</p>}
+                    <div className="space-y-1">
+                      <Line label="Montant payé" value={`${fmt(c.refund?.paid ?? c.total)} FCFA`} />
+                      {Number(c.refund?.retained) > 0 && <Line label="Montant conservé" value={`${fmt(c.refund.retained)} FCFA`} />}
+                      <div className="flex justify-between text-base font-bold pt-1">
+                        <span>Montant remboursé</span><span className="text-primary">{fmt(c.refund_amount)} FCFA</span>
+                      </div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      <Field label="Annulation enregistrée le" value={dt(c.refund?.decided_at)} />
+                      <Field label="Remboursement simulé le" value={c.refunded_at ? dt(c.refunded_at) : 'Sans objet'} />
+                    </div>
+                  </Section>
+                )}
 
                 {receipt.kind === 'payment_ack' && (
                   <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">

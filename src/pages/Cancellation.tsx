@@ -28,6 +28,8 @@ export default function Cancellation() {
           <li>Vous annulez depuis « Mes séjours », dans votre compte, ou en écrivant à SapSapHouse.</li>
           <li>Le délai est calculé entre le moment de votre annulation et le jour d'arrivée prévu.</li>
           <li>Au-delà de 48 h, le montant du séjour est remboursé en totalité ; les frais de service ne sont pas remboursés.</li>
+          <li>Tant que votre réservation n'est pas encore confirmée, ou si elle ne peut pas l'être, le remboursement est intégral.</li>
+          <li>Après chaque annulation payée, un avis d'annulation indiquant le montant remboursé est disponible dans « Mes séjours ».</li>
           <li>En cas de non-présentation le jour de l'arrivée, aucun remboursement n'est dû.</li>
           <li>Le remboursement est versé sur le compte Mobile Money qui a servi au paiement.</li>
         </ul>

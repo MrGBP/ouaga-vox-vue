@@ -5,10 +5,10 @@ import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { canPayStay } from '@/lib/paymentLogic';
-import { cancelMyStay, listMyStays, runBookingMaintenance, subscribeStays, RECEIPT_KIND_LABEL, type StayBundle } from '@/lib/paymentsService';
+import { canPayStay, refundExplanation, type RefundTerms } from '@/lib/paymentLogic';
+import { cancelMyStay, getCancellationQuote, listMyStays, runBookingMaintenance, subscribeStays, RECEIPT_KIND_LABEL, type StayBundle } from '@/lib/paymentsService';
 import SimulatedPaymentPanel from './SimulatedPaymentPanel';
-import { StayStatusBadge, PaymentStatusBadge, fmtStayDate } from './StayBadges';
+import { StayStatusBadge, PaymentStatusBadge, RefundNote, fmtStayDate } from './StayBadges';
 import OccupantFields from './OccupantFields';
 import { canChangeOccupant, setReservationOccupant, todayKey, validateOccupant, type Occupant } from '@/lib/occupant';
 
@@ -53,11 +53,21 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
     return off;
   }, [load, userId]);
 
-  const cancel = async (s: StayBundle) => {
-    const paid = s.payments.some(p => p.status === 'simulated_validated');
-    if (!confirm(paid ? 'Annuler ce séjour ? Le paiement simulé sera marqué « remboursement simulé ».' : 'Annuler cette réservation ?')) return;
-    try { await cancelMyStay(s.id); toast.success('Réservation annulée'); load(); }
+  const [cancelling, setCancelling] = useState<StayBundle | null>(null);
+  const [terms, setTerms] = useState<RefundTerms | null>(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+
+  const openCancel = async (s: StayBundle) => {
+    setTerms(null); setCancelling(s);
+    try { setTerms(await getCancellationQuote(s.id)); }
+    catch (e: any) { toast.error(e.message); setCancelling(null); }
+  };
+  const confirmCancel = async () => {
+    if (!cancelling) return;
+    setCancelBusy(true);
+    try { await cancelMyStay(cancelling.id); toast.success('Réservation annulée'); setCancelling(null); load(); }
     catch (e: any) { toast.error(e.message); }
+    finally { setCancelBusy(false); }
   };
 
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>;
@@ -94,6 +104,7 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
             {s.status === 'paid_awaiting_owner' && (
               <p className="mt-2 text-xs text-muted-foreground">SapSapHouse vérifie la disponibilité. Vous serez notifié dès la confirmation.</p>
             )}
+            {['cancelled', 'refused'].includes(s.status) && <div className="mt-2"><RefundNote payment={s.payments.find(p => p.refund_amount != null)} /></div>}
             {s.status === 'refused' && s.refusal_reason && <p className="mt-2 text-xs text-destructive">Motif : {s.refusal_reason}</p>}
             {payable && s.hold_expires_at && (
               <p className="mt-2 flex items-center gap-1 text-xs text-secondary font-semibold">
@@ -108,7 +119,7 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
                 </Link>
               ))}
               {canChangeOccupant(s, todayKey()) && <Button size="sm" variant="outline" onClick={() => openOccupant(s)}>Modifier la personne qui séjourne</Button>}
-              {cancellable && <Button size="sm" variant="ghost" className="text-destructive ml-auto" onClick={() => cancel(s)}>Annuler</Button>}
+              {cancellable && <Button size="sm" variant="ghost" className="text-destructive ml-auto" onClick={() => openCancel(s)}>Annuler</Button>}
             </div>
           </Card>
         );
@@ -128,6 +139,32 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
               onValidated={() => load()}
               onRestartBooking={() => { setPaying(null); load(); }}
             />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!cancelling} onOpenChange={o => { if (!o && !cancelBusy) setCancelling(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Annuler cette réservation ?</DialogTitle>
+            <DialogDescription>{cancelling?.property_title} · {cancelling && fmtStayDate(cancelling.check_in)} → {cancelling && fmtStayDate(cancelling.check_out)}</DialogDescription>
+          </DialogHeader>
+          {!terms ? <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div> : (
+            <div className="min-w-0 space-y-3 text-sm">
+              <p className="text-foreground">{refundExplanation(terms)}</p>
+              {terms.paid > 0 && (
+                <dl className="space-y-1 rounded-xl border border-border bg-muted/40 p-3">
+                  <div className="flex justify-between"><dt className="text-muted-foreground">Montant payé (simulation)</dt><dd className="tabular-nums">{fmt(terms.paid)} FCFA</dd></div>
+                  {terms.retained > 0 && <div className="flex justify-between"><dt className="text-muted-foreground">Montant conservé</dt><dd className="tabular-nums">{fmt(terms.retained)} FCFA</dd></div>}
+                  <div className="flex justify-between font-bold"><dt>Remboursement simulé</dt><dd className="tabular-nums text-primary">{fmt(terms.refund_amount)} FCFA</dd></div>
+                </dl>
+              )}
+              <p className="text-xs text-muted-foreground">Mode test : aucun argent réel n'est transféré. <Link to="/remboursement-annulation" target="_blank" className="underline">Voir le barème</Link></p>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                <Button variant="outline" className="flex-1" onClick={() => setCancelling(null)} disabled={cancelBusy}>Garder ma réservation</Button>
+                <Button variant="destructive" className="flex-1" onClick={confirmCancel} disabled={cancelBusy}>{cancelBusy ? 'Annulation…' : 'Confirmer l’annulation'}</Button>
+              </div>
+            </div>
           )}
         </DialogContent>
       </Dialog>

@@ -108,6 +108,9 @@ export const CANCELLATION_TIERS = [
   { when: 'Moins de 24 h avant l’arrivée, ou non-présentation', refund: 'Aucun remboursement', note: '' },
 ];
 
+/** Résumé du barème, affiché avant le paiement. */
+export const CANCELLATION_SUMMARY = 'Annulation : 100 % remboursé à 48 h ou plus de l’arrivée, 50 % entre 48 h et 24 h, aucun remboursement ensuite.';
+
 // ── Demandes de contact ──
 export const CONTACT_SUBJECTS = ['Réservation', 'Paiement', 'Remboursement ou annulation', 'Publier un bien', 'Problème technique', 'Autre', 'Avis'] as const;
 export interface ContactInput { name: string; phone: string; email: string; subject: string; propertyRef: string; message: string; website: string }

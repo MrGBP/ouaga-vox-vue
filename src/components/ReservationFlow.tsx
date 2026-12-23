@@ -1,4 +1,5 @@
 import { listingTitle, listingPlace } from '@/lib/listingTitle';
+import { CANCELLATION_SUMMARY } from '@/lib/siteContent';
 import OccupantFields from '@/components/payment/OccupantFields';
 import { ID_REMINDER, validateOccupant, setReservationOccupant, type Occupant } from '@/lib/occupant';
 import { nightlyPrice as listingNightlyPrice } from '@/lib/pricing';
@@ -729,6 +730,7 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                 </Button>
                 <p className="text-xs text-center text-foreground">{ID_REMINDER}</p>
                 <p className="text-[11px] text-center text-muted-foreground">
+                  {CANCELLATION_SUMMARY}{' '}
                   <Link to="/remboursement-annulation" target="_blank" className="underline hover:text-foreground">Remboursement et annulation</Link>
                 </p>
                 <p className="text-[11px] text-center text-muted-foreground">

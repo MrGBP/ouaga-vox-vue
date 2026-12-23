@@ -17,7 +17,7 @@ import {
   type ReceiptRow, type StayBundle,
 } from '@/lib/paymentsService';
 import { getCalendarOccupancy, OCCUPANCY_LEGEND, occupancyByNight, type OccupancyState } from '@/lib/reservationsPublicService';
-import { StayStatusBadge, PaymentStatusBadge, fmtStayDate } from '@/components/payment/StayBadges';
+import { StayStatusBadge, PaymentStatusBadge, RefundNote, fmtStayDate } from '@/components/payment/StayBadges';
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
 const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -127,11 +127,11 @@ function StaysTable() {
                     <td className="p-2.5 whitespace-nowrap">{fmtStayDate(r.check_in)}<br />→ {fmtStayDate(r.check_out)}</td>
                     <td className="p-2.5 text-right font-semibold whitespace-nowrap">{fmt(r.total_price)} F</td>
                     <td className="p-2.5"><StayStatusBadge status={r.status} />{r.owner_respond_by && r.status === 'paid_awaiting_owner' && <div className="mt-1 text-[10px] text-muted-foreground">avant {new Date(r.owner_respond_by).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>}</td>
-                    <td className="p-2.5"><PaymentStatusBadge status={p?.status} />{p && <div className="mt-1 text-[10px] text-muted-foreground font-mono">{p.transaction_ref}<br />{p.operator === 'orange_money' ? 'Orange Money' : 'Moov Money'} · {p.receiver_number}</div>}</td>
+                    <td className="p-2.5"><PaymentStatusBadge status={p?.status} /><RefundNote payment={p} />{p && <div className="mt-1 text-[10px] text-muted-foreground font-mono">{p.transaction_ref}<br />{p.operator === 'orange_money' ? 'Orange Money' : 'Moov Money'} · {p.receiver_number}</div>}</td>
                     <td className="p-2.5 space-y-1">
                       {r.receipts.map(rc => (
                         <div key={rc.id} className="flex items-center gap-1">
-                          <Link to={`/recu/${rc.id}`} target="_blank" className="inline-flex items-center gap-1 text-primary hover:underline"><FileText className="h-3 w-3" />{rc.kind === 'payment_ack' ? 'Accusé' : 'Confirmation'}{rc.version > 1 ? ` v${rc.version}` : ''}</Link>
+                          <Link to={`/recu/${rc.id}`} target="_blank" className="inline-flex items-center gap-1 text-primary hover:underline"><FileText className="h-3 w-3" />{rc.kind === 'payment_ack' ? 'Accusé' : rc.kind === 'cancellation' ? 'Annulation' : 'Confirmation'}{rc.version > 1 ? ` v${rc.version}` : ''}</Link>
                           {canWrite && <button type="button" className="text-[10px] text-muted-foreground hover:text-foreground underline" onClick={() => setReissue(rc)}>corriger</button>}
                         </div>
                       ))}

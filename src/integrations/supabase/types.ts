@@ -510,6 +510,8 @@ export type Database = {
           payer_phone: string
           property_id: string
           receiver_number: string
+          refund_amount: number | null
+          refund_details: Json | null
           refunded_at: string | null
           reservation_id: string
           status: string
@@ -534,6 +536,8 @@ export type Database = {
           payer_phone: string
           property_id: string
           receiver_number: string
+          refund_amount?: number | null
+          refund_details?: Json | null
           refunded_at?: string | null
           reservation_id: string
           status?: string
@@ -557,6 +561,8 @@ export type Database = {
           payer_phone?: string
           property_id?: string
           receiver_number?: string
+          refund_amount?: number | null
+          refund_details?: Json | null
           refunded_at?: string | null
           reservation_id?: string
           status?: string
@@ -1652,6 +1658,7 @@ export type Database = {
         Returns: string[]
       }
       cancel_my_reservation: { Args: { _id: string }; Returns: undefined }
+      cancellation_quote: { Args: { _id: string }; Returns: Json }
       check_availability: {
         Args: {
           _check_in: string
@@ -1867,6 +1874,8 @@ export type Database = {
           payer_phone: string
           property_id: string
           receiver_number: string
+          refund_amount: number | null
+          refund_details: Json | null
           refunded_at: string | null
           reservation_id: string
           status: string

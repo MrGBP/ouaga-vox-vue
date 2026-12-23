@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import type { ReceiptRow } from '@/lib/paymentsService';
+import { refundExplanation } from '@/lib/paymentLogic';
 
 const safe = (value: unknown) => String(value ?? '—').replace(/[\u202f\u00a0]/g, ' ').replace(/[^\x20-\x7e\xa0-\xff]/g, '-');
 const money = (value: unknown) => `${new Intl.NumberFormat('fr-FR').format(Number(value) || 0)} FCFA`;
@@ -56,7 +57,16 @@ export async function buildReceiptPdf(receipt: ReceiptRow): Promise<Uint8Array> 
   line(`Numéro de réception : ${c.receiver_number || '—'}`);
   line(`Référence de transaction : ${c.transaction_ref || '—'}`);
   line(`Simulation validée le : ${c.payment_validated_at || '—'}`);
-  if (receipt.kind === 'payment_ack') line('Cet accusé ne confirme pas le séjour. Confirmation de SapSapHouse encore nécessaire.');
+  if (receipt.kind === 'cancellation') {
+    y -= 10;
+    line('Annulation et remboursement (simulation)', true);
+    if (c.refund) line(refundExplanation(c.refund));
+    line(`Montant payé : ${money(c.refund?.paid ?? c.total)}`);
+    if (Number(c.refund?.retained) > 0) line(`Montant conservé : ${money(c.refund.retained)}`);
+    line(`Montant remboursé : ${money(c.refund_amount)}`, true);
+    line(`Annulation enregistrée le : ${c.refund?.decided_at || '—'}`);
+    line(`Remboursement simulé le : ${c.refunded_at || 'Sans objet'}`);
+  } else if (receipt.kind === 'payment_ack') line('Cet accusé ne confirme pas le séjour. Confirmation de SapSapHouse encore nécessaire.');
   else line(`Confirmé par SapSapHouse le : ${c.owner_confirmed_at || '—'}`);
   y -= 10;
   line('SapSapHouse - sapsaphouse.com - Document non modifiable');
