@@ -56,6 +56,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
+        // Keep the complete app shell available offline as the main bundle grows.
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // Pages are never served from an old copy: always ask the server first,
         // fall back to the saved page only when the device is really offline.
         globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
