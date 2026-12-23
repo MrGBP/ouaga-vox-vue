@@ -34,4 +34,6 @@
 - The person staying is written only through set_reservation_occupant (payer only, until the day before arrival, owner notified); occupant.ts helpers are display/validation only.
 - Footer pages, company details and contact requests go through siteContent.ts: footerLinks lists fixed screens plus published site_pages only, contact requests are created only by submit_contact_request (honeypot + rate limit), and legal/contact values come from site_info, never hardcoded.
 - Optional tracking (audience, ads) runs only behind hasConsent from cookieConsent.ts; add any new tracker behind that check.
-
+- A room is a `properties` row with `parent_id`; triggers inherit owner/address, give the `-A` reference, keep `listed` in sync with the home's `rental_mode`, and review home and rooms together — read/write rooms only through rooms.ts and filter public lists on `listed`, staff/owner lists on `parent_id IS NULL`.
+- Availability, calendar occupancy and owner closures all resolve the home+rooms family (private.property_family) and lock on the home (private.property_root); change them together so a room and its home can never be booked for the same dates.
+- Stay rules come from get_stay_rules (property's own rules when custom_rules, else the host profile defaults) and hourly packages from get_hourly_packages/create_hourly_hold; hostService.ts is the only client entry, and hourly_enabled is set only by admin_set_host_hourly.

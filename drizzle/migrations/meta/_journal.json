@@ -148,6 +148,13 @@
       "when": 1797988910816,
       "tag": "0020_rooms_host_profiles_hourly_packages",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797990110278,
+      "tag": "0021_host_rules_alert_link_and_policy_tuning",
+      "breakpoints": true
     }
   ]
 }

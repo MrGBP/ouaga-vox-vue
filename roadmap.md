@@ -87,14 +87,15 @@
 
 
 ## Lot 3 — Chambres ou logement entier
-- [x] Base : mode de location par bien, chambres rattachées (#BN-1024-A), disponibilités croisées, validation groupée.
-- [ ] Propriétaire : choix du mode, chambres (nom, lit, salle de bain, clim/ventilateur, photos, prix), dupliquer, prix du logement proposé.
-- [ ] Public : titres « Chambre dans une maison de N chambres », filtre Logement entier / Chambre, liens logement ↔ chambres.
-- [ ] Admin / validation : chambres masquées des listes, visibles dans l'examen du bien.
+- [x] Mode de location par bien (logement entier, chambres seules, les deux) ; chambres rattachées avec référence #BN-1024-A.
+- [x] Propriétaire : chambres (nom, lit, salle de bain, clim/ventilateur, photos, prix), « Dupliquer cette chambre », somme des chambres proposée pour le logement.
+- [x] Disponibilités croisées côté serveur (réservations et fermetures) ; validation groupée du logement et de ses chambres.
+- [x] Public : « Chambre dans une maison de N chambres », filtre Logement entier / Chambre, liens logement ↔ chambres.
+- [ ] Choix du mode et des chambres directement dans le formulaire de création (aujourd'hui : bouton « Chambres » sur le bien, après sa création).
 
 ## Lot 5 — Espace propriétaire
-- [x] Base : profil hôte, règles par défaut et propres au bien, minimum de nuits contrôlé, forfaits à l'heure activés par l'admin.
-- [ ] Page « Mon profil hôte » avec confirmation des biens concernés ; règles propres à un bien dans le calendrier.
-- [ ] Forfaits à l'heure : gestion propriétaire, activation admin, réservation depuis la fiche.
-- [ ] Tableau de bord : À faire, Mes biens (actions rapides), Prochaines arrivées, Ce mois-ci ; navigation basse sur mobile.
-- [ ] Vérifier les deux lots à l'écran et supprimer les données de test.
+- [x] Page « Mon profil hôte » : coordonnées, qualité, numéro Mobile Money, biens par statut, règles par défaut avec confirmation des biens concernés.
+- [x] « Règles propres à ce bien » dans le calendrier ; minimum de nuits contrôlé à la réservation ; règles affichées sur la fiche.
+- [x] Forfaits à l'heure : activation par l'admin (Utilisateurs), gestion par bien, réservation depuis la fiche, journée bloquée.
+- [x] Tableau de bord : À faire, Mes biens (actions rapides), Prochaines arrivées, Ce mois-ci ; navigation en bas sur téléphone.
+- [x] Vérifier les deux lots à l'écran avec un compte client de test (7 contrôles, données de test supprimées).

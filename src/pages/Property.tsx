@@ -29,6 +29,10 @@ function rowToProperty(row: any): any {
   return {
     id: row.id,
     ref_code: row.ref_code ?? undefined,
+    parent_id: row.parent_id ?? null,
+    rental_mode: row.rental_mode ?? 'entire',
+    home_type: features.__home_type ?? undefined,
+    home_bedrooms: features.__home_bedrooms ?? undefined,
     price_unit: storedPriceUnit(row),
     title: row.title,
     description: row.description ?? '',
