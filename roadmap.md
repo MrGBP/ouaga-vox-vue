@@ -85,3 +85,16 @@
 - [ ] Textes des pages du pied de page (en attente des textes), RCCM, IFU, hébergeur et e-mail de contact (en attente).
 - [ ] Brancher le Pixel Meta derrière l'accord « Publicité » (en attente de l'identifiant du Pixel).
 
+
+## Lot 3 — Chambres ou logement entier
+- [x] Base : mode de location par bien, chambres rattachées (#BN-1024-A), disponibilités croisées, validation groupée.
+- [ ] Propriétaire : choix du mode, chambres (nom, lit, salle de bain, clim/ventilateur, photos, prix), dupliquer, prix du logement proposé.
+- [ ] Public : titres « Chambre dans une maison de N chambres », filtre Logement entier / Chambre, liens logement ↔ chambres.
+- [ ] Admin / validation : chambres masquées des listes, visibles dans l'examen du bien.
+
+## Lot 5 — Espace propriétaire
+- [x] Base : profil hôte, règles par défaut et propres au bien, minimum de nuits contrôlé, forfaits à l'heure activés par l'admin.
+- [ ] Page « Mon profil hôte » avec confirmation des biens concernés ; règles propres à un bien dans le calendrier.
+- [ ] Forfaits à l'heure : gestion propriétaire, activation admin, réservation depuis la fiche.
+- [ ] Tableau de bord : À faire, Mes biens (actions rapides), Prochaines arrivées, Ce mois-ci ; navigation basse sur mobile.
+- [ ] Vérifier les deux lots à l'écran et supprimer les données de test.

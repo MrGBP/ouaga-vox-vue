@@ -98,6 +98,7 @@ const PropertyPage = () => {
           .select('*')
           .eq('id', id)
           .eq('admin_status', 'published')
+          .eq('listed', true)
           .neq('status', 'rented')
           .maybeSingle();
         if (!alive) return;

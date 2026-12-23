@@ -1,3 +1,6 @@
+import { toast } from 'sonner';
+import { Switch } from '@/components/ui/switch';
+import { adminListHourlyHosts, adminSetHostHourly } from '@/lib/hostService';
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Search, Shield, Home, User as UserIcon, RefreshCw } from 'lucide-react';
@@ -20,6 +23,7 @@ interface UserAggregate {
   createdAt: string;
   isAdmin: boolean;
   isOwner: boolean;
+  hourly: boolean;
   propertyCount: number;
   reservationCount: number;
   favoriteCount: number;
@@ -58,6 +62,7 @@ export default function AdminUsersLive() {
         propsByOwner.set(p.owner_id, cur);
       });
 
+      const hourlyHosts = await adminListHourlyHosts();
       const resByUser = new Map<string, number>();
       (reservations ?? []).forEach((r: any) => {
         if (!r.user_id) return;
@@ -80,6 +85,7 @@ export default function AdminUsersLive() {
           createdAt: p.created_at,
           isAdmin: rs.has('admin'),
           isOwner: rs.has('owner'),
+          hourly: hourlyHosts.has(p.id),
           propertyCount: op.count,
           totalViews: op.views,
           reservationCount: resByUser.get(p.id) ?? 0,
@@ -168,14 +174,15 @@ export default function AdminUsersLive() {
               <th className="px-4 py-3">Vues</th>
               <th className="px-4 py-3">Réservations</th>
               <th className="px-4 py-3">Favoris</th>
+              <th className="px-4 py-3">Forfaits à l'heure</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
-              <tr><td colSpan={8} className="py-12 text-center text-sm text-muted-foreground">Chargement…</td></tr>
+              <tr><td colSpan={9} className="py-12 text-center text-sm text-muted-foreground">Chargement…</td></tr>
             )}
             {!loading && filtered.length === 0 && (
-              <tr><td colSpan={8} className="py-12 text-center text-sm text-muted-foreground">Aucun utilisateur</td></tr>
+              <tr><td colSpan={9} className="py-12 text-center text-sm text-muted-foreground">Aucun utilisateur</td></tr>
             )}
             {filtered.map(u => (
               <tr key={u.id} className="border-b border-border hover:bg-muted/50">
@@ -200,6 +207,15 @@ export default function AdminUsersLive() {
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{u.totalViews}</td>
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{u.reservationCount}</td>
                 <td className="px-4 py-2.5 text-xs text-muted-foreground">{u.favoriteCount}</td>
+                <td className="px-4 py-2.5">
+                  {u.isOwner ? (
+                    <Switch aria-label={`Forfaits à l'heure pour ${u.name}`} checked={u.hourly}
+                      onCheckedChange={async v => {
+                        try { await adminSetHostHourly(u.id, v); setUsers(list => list.map(x => x.id === u.id ? { ...x, hourly: v } : x)); toast.success(v ? 'Forfaits à l’heure activés pour ce propriétaire' : 'Forfaits à l’heure désactivés'); }
+                        catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
+                      }} />
+                  ) : <span className="text-xs text-muted-foreground">—</span>}
+                </td>
               </tr>
             ))}
           </tbody>

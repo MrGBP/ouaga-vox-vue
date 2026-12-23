@@ -10,6 +10,7 @@ import { Loader2, X, Check, MapPin, ImageIcon, Video, Globe, User, Phone, Mail, 
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { adminSetStatus, listPropertyMedia } from '@/lib/propertiesService';
+import ReviewRoomsSection from './ReviewRoomsSection';
 import { listPoisForProperty, POI_TYPES, type PropertyPoi } from '@/lib/propertyPoisService';
 import { FEATURE_CATALOG } from '@/lib/featureCatalog';
 import { getTypeLabel } from '@/lib/mockData';
@@ -156,6 +157,8 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
                 </div>
               )}
             </section>
+
+            <ReviewRoomsSection property={property} />
 
             {/* Description */}
             <section>

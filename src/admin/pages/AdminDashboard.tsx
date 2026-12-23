@@ -50,6 +50,7 @@ export default function AdminDashboard() {
         supabase.from('properties')
           .select('id, title, type, quartier, price, created_at, owner_id')
           .eq('admin_status', 'pending')
+          .is('parent_id' as any, null)
           .order('created_at', { ascending: false })
           .limit(10),
         supabase.from('reservations')

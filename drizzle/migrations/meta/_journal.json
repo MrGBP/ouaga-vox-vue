@@ -141,6 +141,13 @@
       "when": 1797987222467,
       "tag": "0019_tidy_site_pages_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797988910816,
+      "tag": "0020_rooms_host_profiles_hourly_packages",
+      "breakpoints": true
     }
   ]
 }

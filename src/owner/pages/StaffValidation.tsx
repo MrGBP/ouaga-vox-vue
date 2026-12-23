@@ -42,6 +42,7 @@ export default function StaffValidation() {
     const { data, error } = await supabase.from('properties')
       .select('id,ref_code,features,title,description,type,quartier,address,price,bedrooms,bathrooms,images,admin_status,updated_at,created_at,owner_updated_at,last_correction_note')
       .in('admin_status', [...REVIEWABLE_STATUSES])
+      .is('parent_id' as any, null)
       .order('created_at', { ascending: true });
     if (error) toast.error(error.message);
     const rows = (data ?? []) as Row[];

@@ -6,6 +6,7 @@ import { smartFilter } from '@/lib/smartMatch';
 import { prioritizeCity } from '@/lib/cityDiscovery';
 
 const OR_GROUPS = [
+  ['unit_entire', 'unit_room'],
   ['bed_1', 'bed_2', 'bed_3', 'bed_4plus'],
   ['bath_1', 'bath_2plus'],
 ];

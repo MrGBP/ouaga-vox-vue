@@ -247,6 +247,49 @@ export type Database = {
         }
         Relationships: []
       }
+      host_profiles: {
+        Row: {
+          created_at: string
+          default_check_in: string
+          default_check_out: string
+          default_min_nights: number
+          hourly_enabled: boolean
+          house_rules: string | null
+          momo_number: string | null
+          momo_operator: string | null
+          quality: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          default_check_in?: string
+          default_check_out?: string
+          default_min_nights?: number
+          hourly_enabled?: boolean
+          house_rules?: string | null
+          momo_number?: string | null
+          momo_operator?: string | null
+          quality?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          default_check_in?: string
+          default_check_out?: string
+          default_min_nights?: number
+          hourly_enabled?: boolean
+          house_rules?: string | null
+          momo_number?: string | null
+          momo_operator?: string | null
+          quality?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           active: boolean
@@ -649,14 +692,17 @@ export type Database = {
           last_correction_at: string | null
           last_correction_note: string | null
           latitude: number
+          listed: boolean
           longitude: number
           monthly_discount_pct: number
           owner_id: string | null
           owner_updated_at: string | null
+          parent_id: string | null
           price: number
           published_at: string | null
           quartier: string
           ref_code: string | null
+          rental_mode: string
           reviewed_at: string | null
           reviewed_by: string | null
           security_rating: number | null
@@ -697,14 +743,17 @@ export type Database = {
           last_correction_at?: string | null
           last_correction_note?: string | null
           latitude: number
+          listed?: boolean
           longitude: number
           monthly_discount_pct?: number
           owner_id?: string | null
           owner_updated_at?: string | null
+          parent_id?: string | null
           price: number
           published_at?: string | null
           quartier: string
           ref_code?: string | null
+          rental_mode?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
           security_rating?: number | null
@@ -744,14 +793,17 @@ export type Database = {
           last_correction_at?: string | null
           last_correction_note?: string | null
           latitude?: number
+          listed?: boolean
           longitude?: number
           monthly_discount_pct?: number
           owner_id?: string | null
           owner_updated_at?: string | null
+          parent_id?: string | null
           price?: number
           published_at?: string | null
           quartier?: string
           ref_code?: string | null
+          rental_mode?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
           security_rating?: number | null
@@ -766,7 +818,15 @@ export type Database = {
           whatsapp_phone?: string | null
           year_built?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "properties_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       property_calendar_rules: {
         Row: {
@@ -774,7 +834,10 @@ export type Database = {
           check_in_time: string
           check_out_time: string
           cleaning_minutes: number
+          custom_rules: boolean
           early_late_policy: string | null
+          house_rules: string | null
+          min_nights: number
           property_id: string
           same_day_turnover: boolean
           updated_at: string
@@ -786,7 +849,10 @@ export type Database = {
           check_in_time?: string
           check_out_time?: string
           cleaning_minutes?: number
+          custom_rules?: boolean
           early_late_policy?: string | null
+          house_rules?: string | null
+          min_nights?: number
           property_id: string
           same_day_turnover?: boolean
           updated_at?: string
@@ -797,7 +863,10 @@ export type Database = {
           check_in_time?: string
           check_out_time?: string
           cleaning_minutes?: number
+          custom_rules?: boolean
           early_late_policy?: string | null
+          house_rules?: string | null
+          min_nights?: number
           property_id?: string
           same_day_turnover?: boolean
           updated_at?: string
@@ -864,6 +933,45 @@ export type Database = {
           },
           {
             foreignKeyName: "property_duplicate_alerts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_hourly_packages: {
+        Row: {
+          active: boolean
+          created_at: string
+          hours: number
+          id: string
+          price: number
+          property_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          hours: number
+          id?: string
+          price: number
+          property_id: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          hours?: number
+          id?: string
+          price?: number
+          property_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_hourly_packages_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
@@ -1529,6 +1637,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      admin_set_host_hourly: {
+        Args: { _enabled: boolean; _user: string }
+        Returns: undefined
+      }
       available_property_ids: {
         Args: { _check_in: string; _check_out: string }
         Returns: string[]
@@ -1546,6 +1658,54 @@ export type Database = {
       confirm_simulated_payment: {
         Args: { _otp: string; _payment_id: string }
         Returns: Json
+      }
+      create_hourly_hold: {
+        Args: {
+          _arrival: string
+          _day: string
+          _message?: string
+          _name: string
+          _package_id: string
+          _phone: string
+        }
+        Returns: {
+          arrival_reminder_at: string | null
+          check_in: string
+          check_out: string
+          confirmation_number: string
+          created_at: string
+          guests_count: number
+          hold_expires_at: string | null
+          id: string
+          message: string | null
+          nights: number
+          occupant_name: string | null
+          occupant_phone: string | null
+          occupant_relation: string | null
+          occupant_updated_at: string | null
+          owner_decision_at: string | null
+          owner_reminder_at: string | null
+          owner_respond_by: string | null
+          price_per_night: number
+          price_snapshot: Json | null
+          property_id: string
+          property_quartier: string
+          property_title: string
+          refusal_reason: string | null
+          status: string
+          total_price: number
+          updated_at: string
+          user_email: string
+          user_id: string | null
+          user_name: string
+          user_phone: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "public_reservations"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       create_reservation_hold: {
         Args: {
@@ -1650,11 +1810,29 @@ export type Database = {
         }[]
       }
       get_dashboard_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_hourly_packages: {
+        Args: { _property_id: string }
+        Returns: {
+          hours: number
+          id: string
+          price: number
+        }[]
+      }
       get_reserved_dates: {
         Args: { _property_id: string }
         Returns: {
           check_in: string
           check_out: string
+        }[]
+      }
+      get_stay_rules: {
+        Args: { _property_id: string }
+        Returns: {
+          check_in_time: string
+          check_out_time: string
+          custom: boolean
+          house_rules: string
+          min_nights: number
         }[]
       }
       has_role: {

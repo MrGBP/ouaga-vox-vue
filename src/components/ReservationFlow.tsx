@@ -28,6 +28,7 @@ import { useCountryConfig } from '@/hooks/useCountryConfig';
 import { LifeBuoy } from 'lucide-react';
 import { useLockBackdrop } from '@/hooks/useLockBackdrop';
 import SimulatedPaymentPanel from '@/components/payment/SimulatedPaymentPanel';
+import { getStayRules } from '@/lib/hostService';
 import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { subscribeCalendarChanges } from '@/lib/calendarLive';
@@ -225,6 +226,8 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<(PublicReservationRow & { hold_expires_at?: string }) | null>(null);
   const [quote, setQuote] = useState<StayQuote | null>(null);
+  const [minNights, setMinNights] = useState(1);
+  useEffect(() => { getStayRules(property.id).then(r => setMinNights(r?.min_nights ?? 1)); }, [property.id]);
   const [alternatives, setAlternatives] = useState<Array<{ id: string; title: string; quartier: string; price: number; image: string | null }>>([]);
 
   // Window viewport (responsive : 2 mois desktop, 1 mobile)
@@ -629,9 +632,12 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                 <p className="text-[11px] text-muted-foreground">Un compte SapSapHouse est nécessaire pour réserver — la connexion vous sera demandée.</p>
               )}
 
+              {minNights > 1 && (
+                <p className={`text-xs ${nights > 0 && nights < minNights ? 'font-semibold text-destructive' : 'text-muted-foreground'}`}>Séjour minimum pour ce logement : {minNights} nuits.</p>
+              )}
               <Button
                 onClick={() => setStep(2)}
-                disabled={!checkIn || !checkOut || calendarLoading || calendarError || !!(checkIn && checkOut && rangeHasBooked(checkIn, checkOut))}
+                disabled={!checkIn || !checkOut || nights < minNights || calendarLoading || calendarError || !!(checkIn && checkOut && rangeHasBooked(checkIn, checkOut))}
                 className="w-full bg-primary text-primary-foreground h-11"
               >
                 {t('reservation.continuer')}

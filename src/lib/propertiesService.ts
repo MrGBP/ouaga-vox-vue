@@ -17,6 +17,10 @@ function rowToProperty(row: any): Property {
   return {
     id: row.id,
     ref_code: row.ref_code ?? undefined,
+    parent_id: row.parent_id ?? null,
+    rental_mode: row.rental_mode ?? 'entire',
+    home_type: features.__home_type ?? undefined,
+    home_bedrooms: features.__home_bedrooms ?? undefined,
     price_unit: storedPriceUnit(row),
     admin_status: row.admin_status,
     features: Object.keys(features).filter(k => features[k] === true),
@@ -59,6 +63,7 @@ export async function fetchPublishedProperties(countryCode?: string): Promise<Pr
     .from('properties')
     .select('*')
     .eq('admin_status', 'published')
+    .eq('listed', true)
     .neq('status', 'rented');
   const q = countryCode ? base.eq('country_code', countryCode) : base;
   const { data, error } = await q.order('published_at', { ascending: false, nullsFirst: false });
@@ -80,6 +85,7 @@ export async function fetchMergedProperties(countryCode?: string): Promise<Prope
       .from('properties')
       .select('*')
       .eq('admin_status', 'published')
+    .eq('listed', true)
       .neq('status', 'rented')
       .eq('country_code', cc);
     const { data } = await builder.order('published_at', { ascending: false, nullsFirst: false });
@@ -102,7 +108,7 @@ export async function fetchMergedProperties(countryCode?: string): Promise<Prope
 
 
 export async function fetchAllPropertiesAdmin(): Promise<Property[]> {
-  const { data, error } = await supabase.from('properties').select('*').order('created_at', { ascending: false });
+  const { data, error } = await supabase.from('properties').select('*').is('parent_id', null).order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []).map(rowToProperty);
 }

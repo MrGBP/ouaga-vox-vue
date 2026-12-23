@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Eye, Heart, Loader2, Plus, ExternalLink, Trash2, Pencil, Pause, Play, CalendarOff, AlertTriangle, RefreshCcw } from 'lucide-react';
+import { Eye, Heart, Loader2, Plus, ExternalLink, Trash2, Pencil, Pause, Play, CalendarOff, AlertTriangle, RefreshCcw, BedDouble, Clock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchMyProperties, ADMIN_STATUS_LABEL, ownerSetPause, ownerResubmitForReview, type OwnerPropertyRow } from '../lib/ownerService';
 import { toast } from 'sonner';
@@ -12,6 +12,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import OwnerPropertyFormModal from '../components/OwnerPropertyFormModal';
 import BlockedDatesModal from '../components/BlockedDatesModal';
+import RoomsManagerModal from '../components/RoomsManagerModal';
+import HourlyPackagesModal from '../components/HourlyPackagesModal';
+import { getHostProfile } from '@/lib/hostService';
+import { RENTAL_MODES } from '@/lib/rooms';
 import PropertyImage from '@/components/PropertyImage';
 import { isTypeFurnished } from '@/lib/mockData';
 import { useOwnerActivity } from '@/hooks/useOwnerActivity';
@@ -26,6 +30,10 @@ export default function OwnerProperties() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<OwnerPropertyRow | null>(null);
   const [blockedFor, setBlockedFor] = useState<OwnerPropertyRow | null>(null);
+  const [roomsFor, setRoomsFor] = useState<OwnerPropertyRow | null>(null);
+  const [hourlyFor, setHourlyFor] = useState<OwnerPropertyRow | null>(null);
+  const [hourlyEnabled, setHourlyEnabled] = useState(false);
+  useEffect(() => { if (user) getHostProfile(user.id).then(h => setHourlyEnabled(h.hourly_enabled)).catch(() => undefined); }, [user]);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const reload = () => {
@@ -48,6 +56,15 @@ export default function OwnerProperties() {
       setSearchParams(searchParams, { replace: true });
     }
   }, [searchParams, setSearchParams]);
+
+  // « Modifier » depuis le tableau de bord : ?modifier=<id>
+  useEffect(() => {
+    const id = searchParams.get('modifier');
+    if (!id || !items.length) return;
+    const target = items.find(p => p.id === id);
+    if (target) { setEditing(target); setModalOpen(true); }
+    setSearchParams(prev => { const next = new URLSearchParams(prev); next.delete('modifier'); return next; }, { replace: true });
+  }, [searchParams, items, setSearchParams]);
 
   const onDelete = async (p: OwnerPropertyRow) => {
     if (!confirm(`Supprimer définitivement « ${p.title} » ?`)) return;
@@ -120,6 +137,11 @@ export default function OwnerProperties() {
                 <h3 className="font-semibold text-sm truncate">{p.title}</h3>
                 <div><RefBadge refCode={p.ref_code} /></div>
                 <p className="text-xs text-muted-foreground truncate">{p.quartier} · {p.type}</p>
+                {isTypeFurnished(p.type) && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1"><BedDouble className="h-3 w-3" />
+                    {RENTAL_MODES.find(m => m.value === (p.rental_mode ?? 'entire'))?.label}{p.room_count ? ` · ${p.room_count} chambre${p.room_count > 1 ? 's' : ''}` : ''}
+                  </p>
+                )}
                 <p className="text-sm font-bold text-primary mt-1">{nightlyPrice(p).toLocaleString('fr-FR')} FCFA / nuit</p>
                 <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1"><Eye className="h-3 w-3" /> {p.view_count ?? 0}</span>
@@ -181,6 +203,16 @@ export default function OwnerProperties() {
                       <CalendarOff className="h-3 w-3" /> Calendrier
                     </Button>
                   )}
+                  {isTypeFurnished(p.type) && p.type !== 'chambre_meublee' && (
+                    <Button size="sm" variant="outline" className="flex-1 min-w-[90px] text-xs gap-1.5" onClick={() => setRoomsFor(p)}>
+                      <BedDouble className="h-3 w-3" /> Chambres
+                    </Button>
+                  )}
+                  {hourlyEnabled && isTypeFurnished(p.type) && (
+                    <Button size="sm" variant="outline" className="flex-1 min-w-[90px] text-xs gap-1.5" onClick={() => setHourlyFor(p)}>
+                      <Clock className="h-3 w-3" /> Forfaits à l'heure
+                    </Button>
+                  )}
                   <Button size="sm" variant="outline" className="flex-1 min-w-[90px] text-xs gap-1.5" onClick={() => openEdit(p)}>
                     <Pencil className="h-3 w-3" /> Modifier
                   </Button>
@@ -209,6 +241,8 @@ export default function OwnerProperties() {
           }}
         />
       )}
+      {roomsFor && <RoomsManagerModal open homeId={roomsFor.id} onClose={changed => { setRoomsFor(null); if (changed) reload(); }} />}
+      {hourlyFor && <HourlyPackagesModal open propertyId={hourlyFor.id} propertyTitle={hourlyFor.title} onClose={changed => { setHourlyFor(null); if (changed) reload(); }} />}
       {user && blockedFor && (
         <BlockedDatesModal
           open={!!blockedFor}

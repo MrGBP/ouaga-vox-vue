@@ -28,4 +28,10 @@ describe('listing title', () => {
     expect(normalizeRefCode('#BN1024')).toBe('BN-1024');
     expect(normalizeRefCode('hello')).toBe(null);
   });
+  it('nomme une chambre d’après son logement et accepte sa référence', () => {
+    expect(listingTitle({ parent_id: 'x', home_type: 'maison_villa_meublee', home_bedrooms: 3, type: 'chambre_meublee', quartier: 'Koulouba' })).toBe('Chambre dans une maison de 3 chambres · Koulouba');
+    expect(listingTitle({ parent_id: 'x', home_type: 'appartement_meuble', home_bedrooms: 2, quartier: 'Zogona' })).toBe('Chambre dans un appartement de 2 chambres · Zogona');
+    expect(normalizeRefCode('bn-1024-a')).toBe('BN-1024-A');
+    expect(normalizeRefCode('#BN1024B')).toBe('BN-1024-B');
+  });
 });

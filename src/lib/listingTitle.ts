@@ -4,10 +4,17 @@ import { getTypeLabel } from '@/lib/mockData';
 
 export const SHORT_NAME_MAX = 40;
 
-type TitleSource = { type?: string | null; bedrooms?: number | null; quartier?: string | null; city?: string | null; title?: string | null; ref_code?: string | null; id?: string };
+type TitleSource = { parent_id?: string | null; home_type?: string | null; home_bedrooms?: number | null; type?: string | null; bedrooms?: number | null; quartier?: string | null; city?: string | null; title?: string | null; ref_code?: string | null; id?: string };
 
 /** « Villa meublée · 3 chambres · Koulouba » */
 export function listingTitle(p: TitleSource): string {
+  if (p.parent_id) {
+    // Chambre d'un logement loué par chambre : « Chambre dans une maison de 3 chambres · Koulouba »
+    const n = Number(p.home_bedrooms);
+    const home = /appart|studio|duplex/.test(p.home_type || '') ? 'un appartement' : 'une maison';
+    const head = Number.isFinite(n) && n > 1 ? `Chambre dans ${home} de ${n} chambres` : `Chambre dans ${home}`;
+    return [head, (p.quartier || '').trim()].filter(Boolean).join(' · ');
+  }
   const parts = [getTypeLabel(p.type || '') || 'Logement'];
   const beds = Number(p.bedrooms);
   if (Number.isFinite(beds) && beds > 0 && p.type !== 'chambre_meublee') parts.push(`${beds} chambre${beds > 1 ? 's' : ''}`);
@@ -39,6 +46,6 @@ export function listingShareUrl(p: TitleSource, origin: string): string {
 
 /** « bn-1024 », « #BN1024 » → « BN-1024 » ; null si ce n'est pas une référence. */
 export function normalizeRefCode(raw: string | undefined): string | null {
-  const m = (raw || '').trim().toUpperCase().replace(/^#/, '').match(/^([A-Z]{2})-?(\d{3,8})$/);
-  return m ? `${m[1]}-${m[2]}` : null;
+  const m = (raw || '').trim().toUpperCase().replace(/^#/, '').match(/^([A-Z]{2})-?(\d{3,8})(?:-?([A-Z]))?$/);
+  return m ? `${m[1]}-${m[2]}${m[3] ? `-${m[3]}` : ''}` : null;
 }

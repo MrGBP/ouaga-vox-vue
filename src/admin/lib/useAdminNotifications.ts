@@ -20,7 +20,7 @@ export function useAdminNotifications(enabled: boolean) {
     if (!enabled) return;
     try {
       const [props, res, msgs] = await Promise.all([
-        supabase.from('properties').select('id', { count: 'exact', head: true }).eq('admin_status', 'pending'),
+        supabase.from('properties').select('id', { count: 'exact', head: true }).eq('admin_status', 'pending').is('parent_id' as any, null),
         supabase.from('reservations').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
         supabase.from('messages').select('id', { count: 'exact', head: true })
           .in('sender_role', ['client', 'owner']).eq('read_by_admin', false),

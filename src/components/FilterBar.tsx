@@ -74,11 +74,19 @@ const fmt = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigit
 
 // Keys that should use OR logic within their group (mutually exclusive choices)
 const OR_GROUPS = [
+  ['unit_entire', 'unit_room'],
   ['bed_1', 'bed_2', 'bed_3', 'bed_4plus'],
   ['bath_1', 'bath_2plus'],
 ];
 
 const CHAR_GROUPS = [
+  {
+    title: 'Type de location',
+    items: [
+      { key: 'unit_entire', label: 'Logement entier' },
+      { key: 'unit_room', label: 'Chambre' },
+    ],
+  },
   {
     title: 'Pièces & Surface',
     items: [

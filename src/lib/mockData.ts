@@ -10,6 +10,11 @@ export interface AgentPOI {
 export interface Property {
   id: string;
   ref_code?: string;
+  /** Chambre d'un logement : identifiant du logement, son type et son nombre de chambres. */
+  parent_id?: string | null;
+  home_type?: string;
+  home_bedrooms?: number;
+  rental_mode?: 'entire' | 'rooms' | 'both';
   price_unit?: 'nuit' | 'mois';
   title: string;
   description: string;
@@ -161,6 +166,8 @@ export const pricePerNight = (monthlyPrice: number): number =>
 
 // ─── CHARACTERISTIC CHECKS for filter logic ─────────────────────────────────
 export const CHAR_CHECKS: Record<string, (p: Property) => boolean> = {
+  unit_entire: p => !p.parent_id && p.type !== 'chambre_meublee',
+  unit_room: p => !!p.parent_id || p.type === 'chambre_meublee',
   bed_1: p => p.bedrooms === 1,
   bed_2: p => p.bedrooms === 2,
   bed_3: p => p.bedrooms === 3,

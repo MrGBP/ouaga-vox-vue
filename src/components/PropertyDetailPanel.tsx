@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { listingTitle, listingPlace, listingShortName, listingShareUrl } from '@/lib/listingTitle';
 import RefBadge from '@/components/RefBadge';
+import StayInfoBlock from '@/components/listing/StayInfoBlock';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import RoomAmenitiesDisplay from '@/components/RoomAmenitiesDisplay';
 import MediaLightbox from '@/components/media/MediaLightbox';
@@ -643,6 +644,9 @@ const PropertyDetailPanel = ({
             )}
           </div>
         )}
+
+        {/* Chambres, règles du séjour et forfaits à l'heure */}
+        <StayInfoBlock property={property as any} />
 
         {/* Description */}
         {property.description && (

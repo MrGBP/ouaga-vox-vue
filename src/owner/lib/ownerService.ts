@@ -22,16 +22,31 @@ export type OwnerPropertyRow = {
   last_correction_note: string | null;
   last_correction_at: string | null;
   correction_round: number;
+  bedrooms?: number | null;
+  /** Mode de location et nombre de chambres louées séparément. */
+  rental_mode?: 'entire' | 'rooms' | 'both';
+  room_count?: number;
 };
 
+/** Biens du propriétaire. Les chambres d'un logement ne sont pas listées à part : elles sont comptées sur leur logement. */
 export async function fetchMyProperties(userId: string): Promise<OwnerPropertyRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await (supabase as any)
     .from('properties')
-    .select('id,ref_code,features,title,type,quartier,address,price,images,admin_status,status,view_count,favorite_count,created_at,published_at,reviewed_at,owner_updated_at,last_correction_note,last_correction_at,correction_round')
+    .select('id,parent_id,rental_mode,bedrooms,ref_code,features,title,type,quartier,address,price,images,admin_status,status,view_count,favorite_count,created_at,published_at,reviewed_at,owner_updated_at,last_correction_note,last_correction_at,correction_round')
     .eq('owner_id', userId)
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return (data ?? []) as OwnerPropertyRow[];
+  const rows = (data ?? []) as any[];
+  const rooms = new Map<string, number>();
+  rows.forEach(r => { if (r.parent_id) rooms.set(r.parent_id, (rooms.get(r.parent_id) ?? 0) + 1); });
+  return rows.filter(r => !r.parent_id).map(r => ({ ...r, room_count: rooms.get(r.id) ?? 0 })) as OwnerPropertyRow[];
+}
+
+/** Tous les identifiants du propriétaire, chambres comprises (séjours, calendrier). */
+export async function fetchMyPropertyIds(userId: string): Promise<string[]> {
+  const { data, error } = await supabase.from('properties').select('id').eq('owner_id', userId);
+  if (error) throw error;
+  return (data ?? []).map(p => p.id);
 }
 
 export async function fetchMyPropertyReservations(userId: string) {

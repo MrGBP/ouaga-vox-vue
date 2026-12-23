@@ -236,6 +236,7 @@ const Index = () => {
           .from('properties')
           .select('*')
           .eq('admin_status', 'published')
+          .eq('listed', true)
           .neq('status', 'rented')
           .eq('country_code', cc);
         const { data } = await builder.order('published_at', { ascending: false, nullsFirst: false });
@@ -254,6 +255,8 @@ const Index = () => {
               has_video: !!r.video_url,
               country: r.country_code,
               ...(r.features ?? {}),
+              home_type: r.features?.__home_type,
+              home_bedrooms: r.features?.__home_bedrooms,
             })) as unknown as Property[];
         }
       } catch (e) { console.warn('Supabase properties merge failed:', e); }

@@ -13,16 +13,20 @@ import {
 } from '@/lib/reservationsPublicService';
 import { addBlockedRange, deleteBlockedRange, BLOCK_REASONS } from '@/lib/blockedDatesService';
 import { subscribeCalendarChanges } from '@/lib/calendarLive';
+import { getStayRules, rulesSummary, type StayRules } from '@/lib/hostService';
+import { Link } from 'react-router-dom';
 
 type View = 'month' | 'week' | 'day' | 'timeline';
-type Prop = { id: string; title: string; price: number; features?: any };
+type Prop = { id: string; title: string; price: number; features?: any; ref_code?: string | null; parent_id?: string | null };
 type Rules = {
   check_in_time: string; check_out_time: string; cleaning_minutes: number;
   buffer_nights: number; same_day_turnover: boolean; early_late_policy: string | null;
+  /** « Règles propres à ce bien » : sinon le bien suit les règles par défaut du profil hôte. */
+  custom_rules: boolean; min_nights: number; house_rules: string | null;
 };
 type PriceRule = { id: string; kind: string; label: string | null; date_from: string; date_to: string; price_per_night: number | null; discount_pct: number | null };
 
-const DEFAULT_RULES: Rules = { check_in_time: '14:00', check_out_time: '11:00', cleaning_minutes: 120, buffer_nights: 0, same_day_turnover: true, early_late_policy: '' };
+const DEFAULT_RULES: Rules = { check_in_time: '14:00', check_out_time: '11:00', cleaning_minutes: 120, buffer_nights: 0, same_day_turnover: true, early_late_policy: '', custom_rules: false, min_nights: 1, house_rules: '' };
 const KIND_LABEL: Record<string, string> = { day: 'Jour spécifique', period: 'Période', promotion: 'Promotion', exceptional: 'Tarif exceptionnel', last_minute: 'Dernière minute' };
 const STATE_CLASS = Object.fromEntries(OCCUPANCY_LEGEND.map(l => [l.state, l.className])) as Record<string, string>;
 const STATE_LABEL = Object.fromEntries(OCCUPANCY_LEGEND.map(l => [l.state, l.label])) as Record<string, string>;
@@ -47,6 +51,7 @@ export default function OwnerCalendar() {
   const { user } = useAuth();
   const [props, setProps] = useState<Prop[]>([]);
   const [pid, setPid] = useState<string>('');
+  const [effective, setEffective] = useState<StayRules | null>(null);
   const [view, setView] = useState<View>('month');
   const [cursor, setCursor] = useState(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; });
   const [occ, setOcc] = useState<OccupancyRange[]>([]);
@@ -58,12 +63,13 @@ export default function OwnerCalendar() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from('properties').select('id,title,price,features').eq('owner_id', user.id).order('created_at', { ascending: false })
-      .then(({ data }) => { const list = (data ?? []) as Prop[]; setProps(list); if (list[0]) setPid(list[0].id); setLoading(false); });
+    (supabase as any).from('properties').select('id,title,price,features,ref_code,parent_id').eq('owner_id', user.id).order('ref_code')
+      .then(({ data }: any) => { const list = (data ?? []) as Prop[]; setProps(list); const wanted = new URLSearchParams(window.location.search).get('bien'); const first = list.find(p => p.id === wanted) ?? list[0]; if (first) setPid(first.id); setLoading(false); });
   }, [user]);
 
   const reload = useCallback(async () => {
     if (!pid) return;
+    getStayRules(pid).then(setEffective);
     const [o, r, p] = await Promise.all([
       getCalendarOccupancy(pid),
       supabase.from('property_calendar_rules').select('*').eq('property_id', pid).maybeSingle(),
@@ -106,6 +112,7 @@ export default function OwnerCalendar() {
   const saveRules = async () => {
     const { error } = await supabase.from('property_calendar_rules').upsert({ property_id: pid, ...rules, updated_by: user?.id, updated_at: new Date().toISOString() } as any);
     error ? toast.error(error.message) : toast.success('Règles enregistrées');
+    getStayRules(pid).then(setEffective);
   };
   const addBlock = async () => {
     if (!user) return;
@@ -141,7 +148,7 @@ export default function OwnerCalendar() {
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <h1 className="text-xl font-bold text-foreground flex items-center gap-2"><CalendarDays className="h-5 w-5 text-primary" /> Calendrier</h1>
         <select value={pid} onChange={e => setPid(e.target.value)} className="h-9 rounded-lg border border-border bg-card px-2 text-sm max-w-[260px]">
-          {props.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+          {props.map(p => <option key={p.id} value={p.id}>{p.parent_id ? '— ' : ''}{p.title}{p.ref_code ? ` (#${p.ref_code})` : ''}</option>)}
         </select>
       </div>
 
@@ -184,7 +191,7 @@ export default function OwnerCalendar() {
           <div className="rounded-xl border border-border p-4 space-y-2 text-sm">
             <p><span className="text-muted-foreground">État : </span><strong>{STATE_LABEL[nights.get(dayKey) ?? 'available']}</strong></p>
             {!nights.get(dayKey) && <p><span className="text-muted-foreground">Tarif de la nuit : </span><strong>{fmt(nightPrice(dayKey, base, prices))} FCFA</strong></p>}
-            <p className="text-muted-foreground">Arrivée à partir de {rules.check_in_time} · départ avant {rules.check_out_time} · nettoyage {rules.cleaning_minutes} min</p>
+            <p className="text-muted-foreground">Arrivée à partir de {effective?.check_in_time ?? rules.check_in_time} · départ avant {effective?.check_out_time ?? rules.check_out_time} · nettoyage {rules.cleaning_minutes} min</p>
           </div>
         )}
 
@@ -230,9 +237,24 @@ export default function OwnerCalendar() {
 
         <Card className="p-4 space-y-3">
           <h2 className="font-semibold text-sm">Règles d'arrivée et de départ</h2>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={rules.custom_rules} onChange={e => setRules({ ...rules, custom_rules: e.target.checked })} />
+            Règles propres à ce bien
+          </label>
+          {!rules.custom_rules && (
+            <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+              Ce bien suit vos règles par défaut{effective && !effective.custom ? ` : ${rulesSummary(effective).toLowerCase()}` : ''}. <Link to="/proprietaire/profil" className="underline">Modifier dans mon profil hôte</Link>
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2">
-            <label className="text-xs">Arrivée dès<Input type="time" value={rules.check_in_time} onChange={e => setRules({ ...rules, check_in_time: e.target.value })} /></label>
-            <label className="text-xs">Départ avant<Input type="time" value={rules.check_out_time} onChange={e => setRules({ ...rules, check_out_time: e.target.value })} /></label>
+            {rules.custom_rules && <>
+              <label className="text-xs">Arrivée dès<Input type="time" value={rules.check_in_time} onChange={e => setRules({ ...rules, check_in_time: e.target.value })} /></label>
+              <label className="text-xs">Départ avant<Input type="time" value={rules.check_out_time} onChange={e => setRules({ ...rules, check_out_time: e.target.value })} /></label>
+              <label className="text-xs col-span-2">Minimum de nuits<Input type="number" min={1} max={90} value={rules.min_nights} onChange={e => setRules({ ...rules, min_nights: Math.max(1, Number(e.target.value)) })} /></label>
+              <label className="text-xs col-span-2">Règlement de la maison
+                <textarea rows={3} maxLength={2000} value={rules.house_rules ?? ''} onChange={e => setRules({ ...rules, house_rules: e.target.value })} className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+              </label>
+            </>}
             <label className="text-xs">Nettoyage (min)<Input type="number" min={0} value={rules.cleaning_minutes} onChange={e => setRules({ ...rules, cleaning_minutes: Number(e.target.value) })} /></label>
             <label className="text-xs">Nuits de transition<Input type="number" min={0} max={7} value={rules.buffer_nights} onChange={e => setRules({ ...rules, buffer_nights: Number(e.target.value) })} /></label>
           </div>
