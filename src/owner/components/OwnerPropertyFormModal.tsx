@@ -1377,10 +1377,10 @@ function StepReview(props: {
       {/* Le bien */}
       <Section title="🏠 Le bien">
         <div className="grid grid-cols-3 gap-3">
-          <div className="col-span-3 sm:col-span-1 aspect-video rounded-lg bg-muted overflow-hidden">
+          <div className="col-span-3 sm:col-span-1 lg:col-span-3 aspect-video rounded-lg bg-muted overflow-hidden">
             {firstImageUrl ? <img src={firstImageUrl} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-muted-foreground"><ImageIcon size={24} /></div>}
           </div>
-          <div className="col-span-3 sm:col-span-2 space-y-1.5 text-xs">
+          <div className="col-span-3 sm:col-span-2 lg:col-span-3 space-y-1.5 text-xs">
             <p className="font-bold text-sm">{props.title || '—'}</p>
             <p className="text-muted-foreground">{typeLabel?.emoji} {typeLabel?.label ?? props.type}</p>
             <p className="text-primary font-bold text-sm">{props.price > 0 ? `${props.price.toLocaleString('fr-FR')} ${props.cur}${priceUnit}` : '—'}</p>
