@@ -151,7 +151,7 @@ export default function AdminBiens() {
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-1.5">
                     <div className="w-16 h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full rounded-full" style={{ width: `${p.qualityScore}%`, background: p.qualityScore < 40 ? '#dc2626' : p.qualityScore < 70 ? '#d97706' : '#059669' }} />
+                      <div className="h-full rounded-full" style={{ width: `${p.qualityScore}%`, background: p.qualityScore < 40 ? '#dc2626' : p.qualityScore < 70 ? '#d97706' : '#1a3560' }} />
                     </div>
                     <span className="text-[11px] text-muted-foreground">{p.qualityScore}</span>
                   </div>
@@ -161,7 +161,7 @@ export default function AdminBiens() {
                   <div className="flex gap-1" onClick={e => e.stopPropagation()}>
                     {(p.adminStatus === 'pending' || p.adminStatus === 'reviewing') && (
                       <>
-                        <button onClick={() => handleStatusChange(p.id, 'published', 'Bien publié')} title="Publier" className="w-8 h-8 rounded-md flex items-center justify-center bg-emerald-100 text-emerald-700 hover:bg-emerald-200"><Check size={14} /></button>
+                        <button onClick={() => handleStatusChange(p.id, 'published', 'Bien publié')} title="Publier" className="w-8 h-8 rounded-md flex items-center justify-center bg-primary/10 text-primary hover:bg-primary/20"><Check size={14} /></button>
                         <button onClick={() => handleStatusChange(p.id, 'inactive', 'Bien rejeté')} title="Rejeter" className="w-8 h-8 rounded-md flex items-center justify-center bg-red-100 text-red-700 hover:bg-red-200"><X size={14} /></button>
                       </>
                     )}

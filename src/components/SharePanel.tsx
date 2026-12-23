@@ -57,7 +57,7 @@ const SharePanel = ({ shareUrl, shareText, onClose }: SharePanelProps) => {
             onClick={handleCopy}
             className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-muted text-foreground font-semibold text-sm active:scale-[0.98] transition-transform"
           >
-            {copied ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
             {copied ? t('partage.copie') : t('partage.copier')}
           </button>
           <button

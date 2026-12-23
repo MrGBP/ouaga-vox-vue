@@ -140,9 +140,9 @@ export default function AdminDashboard() {
           </button>
         </div>
       ) : (
-        <div className="rounded-md border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs px-3 py-2 flex items-center justify-between gap-3">
+        <div className="rounded-md border border-primary/30 bg-primary/5 text-primary text-xs px-3 py-2 flex items-center justify-between gap-3">
           <span>✅ <strong>Mode MVP production</strong> — seules les données réelles (Lovable Cloud) sont affichées.</span>
-          <button onClick={() => { setMockEnabled(true); location.reload(); }} className="px-2 py-1 rounded border border-emerald-400 hover:bg-emerald-100 font-medium">
+          <button onClick={() => { setMockEnabled(true); location.reload(); }} className="px-2 py-1 rounded border border-primary/30 hover:bg-primary/10 font-medium">
             Activer démo (données mock)
           </button>
         </div>
@@ -150,7 +150,7 @@ export default function AdminDashboard() {
 
       {/* KPIs principaux */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <AdminKPICard title="Biens publiés" value={s.published} icon={Home} iconBg="#dcfce7" iconColor="#15803d" delta={`${s.total_properties} au total`} deltaColor="green" />
+        <AdminKPICard title="Biens publiés" value={s.published} icon={Home} iconBg="#eef1f6" iconColor="#1a3560" delta={`${s.total_properties} au total`} deltaColor="green" />
         <AdminKPICard title="À valider" value={s.pending} icon={Clock} iconBg={s.pending > 0 ? '#fef3c7' : '#f1f5f9'} iconColor={s.pending > 0 ? '#d97706' : '#64748b'} />
         <AdminKPICard title="Réservations actives" value={s.total_reservations} icon={Calendar} iconBg="#dbeafe" iconColor="#1d4ed8" delta={`${s.pending_reservations} en attente`} deltaColor="orange" />
         <AdminKPICard title="Utilisateurs" value={s.total_users} icon={Users} iconBg="#fce7f3" iconColor="#be185d" delta={`+${s.new_users_this_week} cette semaine`} deltaColor="green" />
@@ -158,7 +158,7 @@ export default function AdminDashboard() {
 
       {/* KPIs secondaires */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <AdminKPICard title="Confirmées ce mois" value={s.confirmed_this_month} icon={Check} iconBg="#dcfce7" iconColor="#15803d" />
+        <AdminKPICard title="Confirmées ce mois" value={s.confirmed_this_month} icon={Check} iconBg="#eef1f6" iconColor="#1a3560" />
         <AdminKPICard title="En pause" value={s.paused} icon={AlertTriangle} iconBg="#f1f5f9" iconColor="#64748b" />
         <AdminKPICard title="Messages" value={0} icon={MessageSquare} iconBg="#dbeafe" iconColor="#2563eb" />
         <AdminKPICard title="Activité live" value={feed.length} icon={TrendingUp} iconBg="#fef3c7" iconColor="#d97706" />
@@ -208,7 +208,7 @@ export default function AdminDashboard() {
                     <p className="text-xs text-gray-400">{p.quartier ?? '—'}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button disabled={busyId === p.id} onClick={() => decide(p.id, 'published')} title="Publier" className="h-7 w-7 flex items-center justify-center rounded-md bg-green-50 text-green-600 hover:bg-green-100 disabled:opacity-50"><Check size={14} /></button>
+                    <button disabled={busyId === p.id} onClick={() => decide(p.id, 'published')} title="Publier" className="h-7 w-7 flex items-center justify-center rounded-md bg-primary/5 text-primary hover:bg-primary/10 disabled:opacity-50"><Check size={14} /></button>
                     <button disabled={busyId === p.id} onClick={() => decide(p.id, 'corrections')} title="Demander corrections" className="h-7 w-7 flex items-center justify-center rounded-md bg-amber-50 text-amber-600 hover:bg-amber-100 disabled:opacity-50"><AlertTriangle size={14} /></button>
                     <button disabled={busyId === p.id} onClick={() => decide(p.id, 'rejected')} title="Rejeter" className="h-7 w-7 flex items-center justify-center rounded-md bg-red-50 text-red-600 hover:bg-red-100 disabled:opacity-50"><X size={14} /></button>
                   </div>

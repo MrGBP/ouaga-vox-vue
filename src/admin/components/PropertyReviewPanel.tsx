@@ -21,7 +21,7 @@ type MediaRow = { id: string; url: string; kind: 'image'|'video'|'video_360' };
 type OwnerInfo = { id: string; full_name: string | null; phone: string | null; email?: string | null };
 
 const STATUS_OPTIONS = [
-  { value: 'published', label: 'Valider et publier', color: 'bg-green-600' },
+  { value: 'published', label: 'Valider et publier', color: 'bg-primary' },
   { value: 'rejected', label: 'Refuser', color: 'bg-red-600' },
   { value: 'paused', label: 'Masquer', color: 'bg-zinc-500' },
 ] as const;

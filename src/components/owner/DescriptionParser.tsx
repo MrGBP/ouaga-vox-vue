@@ -193,7 +193,7 @@ export default function DescriptionParser({ onConfirm, onCancel }: Props) {
         <h3 className="text-sm font-bold">{T.understood}</h3>
         {result.confidence && (
           <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-            result.confidence === 'high' ? 'bg-emerald-100 text-emerald-800' :
+            result.confidence === 'high' ? 'bg-primary/10 text-primary' :
             result.confidence === 'medium' ? 'bg-amber-100 text-amber-800' :
             'bg-red-100 text-red-800'
           }`}>{T.confidence(result.confidence)}</span>
@@ -258,7 +258,7 @@ export default function DescriptionParser({ onConfirm, onCancel }: Props) {
           {filled.length === 0 && <span className="text-xs text-muted-foreground italic">{T.none}</span>}
           {filled.map(([k]) => (
             <button key={k} type="button" onClick={() => toggleAmenity(k)}
-              className="text-[11px] px-2 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+              className="text-[11px] px-2 py-1 rounded-full bg-primary/5 text-primary border border-primary/30 flex items-center gap-1">
               <Check size={10} /> {AMENITY_LABELS[k] ?? k}
             </button>
           ))}

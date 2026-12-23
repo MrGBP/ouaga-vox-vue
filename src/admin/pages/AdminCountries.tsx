@@ -52,7 +52,7 @@ function CountryCard({ country, onSaved }: { country: CountryConfig; onSaved: ()
         <button
           onClick={() => set('enabled', !form.enabled)}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-            form.enabled ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'
+            form.enabled ? 'bg-primary/5 text-primary' : 'bg-slate-100 text-slate-500'
           }`}
         >
           <Power size={12} />

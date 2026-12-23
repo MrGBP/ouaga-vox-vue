@@ -10,6 +10,7 @@ import PropertyImage from '@/components/PropertyImage';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import CardDescription from '@/components/listing/CardDescription';
 import { cardType } from '@/lib/cardText';
+import { cardHighlights } from '@/lib/cardHighlights';
 
 interface Property {
   id: string;
@@ -77,7 +78,7 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
           )}
 
         </div>
-        <div className="absolute bottom-3 right-3 hidden lg:block rounded-full bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground shadow-sm">
+        <div className="absolute bottom-3 right-3 hidden lg:block rounded-full bg-foreground/35 backdrop-blur-md border border-primary-foreground/20 px-3.5 py-1.5 text-sm font-bold text-primary-foreground">
           {fmt(nightPrice)} {property.currency || country.currency_symbol}<span className="font-normal opacity-90"> /nuit</span>
         </div>
 
@@ -109,12 +110,16 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
       {/* Content */}
       <div className="p-4">
         <h3 className="flex items-center gap-1.5 font-semibold text-base text-foreground mb-2"><PropertyTypeIcon type={property.type} size={16} className="hidden lg:inline-flex" /><span className="truncate">{title(property)}</span></h3>
+        <div className="lg:hidden mb-3 text-lg font-bold text-primary">{fmt(nightPrice)} {property.currency || country.currency_symbol}<span className="text-sm font-normal text-muted-foreground"> /nuit</span></div>
         <CardDescription description={property.description} />
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+          <PropertyTypeIcon type={property.type} size={16} className="lg:hidden" />
           <MapPin className="hidden lg:block h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="truncate lg:whitespace-normal" title={place(property)}>{place(property)}</span>
         </div>
-        <div className="lg:hidden text-lg font-bold text-primary">{fmt(nightPrice)} {property.currency || country.currency_symbol}<span className="text-sm font-normal text-muted-foreground"> /nuit</span></div>
+        <ul className="lg:hidden mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+          {cardHighlights(property).map(h => <li key={h.key} className="after:content-['·'] after:ml-2 last:after:content-none">{h.label}</li>)}
+        </ul>
       </div>
 
       {/* CTA */}

@@ -95,8 +95,8 @@ export default function AdminUsers() {
                   <>
                     <td className="px-4 py-2.5 text-xs font-semibold text-foreground">{u.propertyCount}</td>
                     <td className="px-4 py-2.5 text-xs text-muted-foreground">{u.totalViews}</td>
-                    <td className="px-4 py-2.5 text-xs font-semibold text-emerald-600">{(u.totalRevenue || 0).toLocaleString('fr-FR')}</td>
-                    <td className="px-4 py-2.5 text-xs font-semibold text-emerald-600">{(u.totalCommission || 0).toLocaleString('fr-FR')}</td>
+                    <td className="px-4 py-2.5 text-xs font-semibold text-primary">{(u.totalRevenue || 0).toLocaleString('fr-FR')}</td>
+                    <td className="px-4 py-2.5 text-xs font-semibold text-primary">{(u.totalCommission || 0).toLocaleString('fr-FR')}</td>
                   </>
                 )}
                 <td className="px-4 py-2.5">
@@ -122,8 +122,8 @@ export default function AdminUsers() {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded-lg bg-muted p-3"><span className="text-muted-foreground">Biens</span><p className="text-lg font-bold text-foreground">{ownerBiens.length}</p></div>
               <div className="rounded-lg bg-muted p-3"><span className="text-muted-foreground">Vues</span><p className="text-lg font-bold text-foreground">{ownerBiens.reduce((s, p) => s + (p.viewCount || 0), 0)}</p></div>
-              <div className="rounded-lg bg-muted p-3"><span className="text-muted-foreground">Revenus</span><p className="text-lg font-bold text-emerald-600">{(owner.totalRevenue || 0).toLocaleString('fr-FR')}</p></div>
-              <div className="rounded-lg bg-muted p-3"><span className="text-muted-foreground">Commission</span><p className="text-lg font-bold text-emerald-600">{(owner.totalCommission || 0).toLocaleString('fr-FR')}</p></div>
+              <div className="rounded-lg bg-muted p-3"><span className="text-muted-foreground">Revenus</span><p className="text-lg font-bold text-primary">{(owner.totalRevenue || 0).toLocaleString('fr-FR')}</p></div>
+              <div className="rounded-lg bg-muted p-3"><span className="text-muted-foreground">Commission</span><p className="text-lg font-bold text-primary">{(owner.totalCommission || 0).toLocaleString('fr-FR')}</p></div>
             </div>
             <h4 className="text-xs font-semibold text-foreground">Ses biens</h4>
             <div className="space-y-2">

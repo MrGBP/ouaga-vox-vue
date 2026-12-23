@@ -14,7 +14,7 @@ const PLANS: Array<{ key: Boost['type']; name: string; price: number; periodDays
   { key: 'starter', name: 'Starter', price: 2500, periodDays: 7, periodLabel: '/sem', features: ['7 jours de visibilité', 'Badge "Mis en avant"', '~50 vues supplémentaires'], color: '#64748b' },
   { key: 'standard', name: 'Standard', price: 7500, periodDays: 30, periodLabel: '/mois', features: ['30 jours de visibilité', 'Position prioritaire', '~150 vues supplémentaires', 'Badge Premium'], color: '#2563eb' },
   { key: 'premium', name: 'Premium', price: 15000, periodDays: 30, periodLabel: '/mois', features: ['30 jours top position', 'Photo agrandie', '~300 vues supplémentaires', 'Notification push'], color: '#d97706', popular: true },
-  { key: 'annual', name: 'Annuel', price: 25000, periodDays: 90, periodLabel: '/trim', features: ['90 jours de visibilité', 'Toutes les features Premium', 'Analytics détaillés', 'Support prioritaire'], color: '#059669' },
+  { key: 'annual', name: 'Annuel', price: 25000, periodDays: 90, periodLabel: '/trim', features: ['90 jours de visibilité', 'Toutes les features Premium', 'Analytics détaillés', 'Support prioritaire'], color: '#1a3560' },
 ];
 
 export default function AdminBoosts() {
@@ -73,7 +73,7 @@ export default function AdminBoosts() {
             <p className="text-xs font-semibold" style={{ color: plan.color }}>{plan.name}</p>
             <p className="text-xl font-bold text-foreground mt-1">{plan.price.toLocaleString('fr-FR')} <span className="text-xs font-normal text-muted-foreground">FCFA{plan.periodLabel}</span></p>
             <ul className="mt-3 space-y-1.5 flex-1">
-              {plan.features.map((f, i) => <li key={i} className="text-[11px] text-muted-foreground flex items-start gap-1.5"><span className="text-emerald-500 mt-0.5">✓</span>{f}</li>)}
+              {plan.features.map((f, i) => <li key={i} className="text-[11px] text-muted-foreground flex items-start gap-1.5"><span className="text-primary mt-0.5">✓</span>{f}</li>)}
             </ul>
             <button onClick={() => { setPlanForCreate(plan.key); setPropertyChoice(''); }} className="mt-4 h-9 rounded-lg text-xs font-semibold text-white flex items-center justify-center gap-1.5 hover:opacity-90" style={{ background: plan.color }}>
               <Plus size={12} /> Souscrire

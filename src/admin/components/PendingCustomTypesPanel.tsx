@@ -146,7 +146,7 @@ export default function PendingCustomTypesPanel() {
                   <button
                     disabled={busyId === r.id}
                     onClick={() => approve(r)}
-                    className="flex-1 h-8 rounded-md bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-50"
+                    className="flex-1 h-8 rounded-md bg-primary text-white text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-50"
                   >
                     <Check size={12} /> Approuver
                   </button>

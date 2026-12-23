@@ -31,7 +31,7 @@ export interface TrustBadge {
 const BADGES: Record<TrustLevel, TrustBadge> = {
   new:      { level: 'new',      label: 'Nouveau',         emoji: '🆕', color: '#64748b', description: 'Compte récent, pas encore de réservations confirmées.' },
   verified: { level: 'verified', label: 'Vérifié',         emoji: '✅', color: '#0ea5e9', description: 'Identité et téléphone vérifiés.' },
-  trusted:  { level: 'trusted',  label: 'Propriétaire de confiance', emoji: '🛡️', color: '#16a34a', description: 'Plusieurs réservations réussies et bonne réactivité.' },
+  trusted:  { level: 'trusted',  label: 'Propriétaire de confiance', emoji: '🛡️', color: '#1a3560', description: 'Plusieurs réservations réussies et bonne réactivité.' },
   premium:  { level: 'premium',  label: 'Premium SapSap',  emoji: '⭐', color: '#f59e0b', description: 'Propriétaire d\'élite : excellente réputation et historique exemplaire.' },
 };
 

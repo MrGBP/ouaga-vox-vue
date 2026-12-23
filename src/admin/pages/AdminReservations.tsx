@@ -46,7 +46,7 @@ export default function AdminReservations() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <AdminKPICard title="Ce mois" value={reservations.length} icon={CalendarDays} iconBg="#dbeafe" iconColor="#2563eb" />
-        <AdminKPICard title="Revenus bruts" value={`${totalRevenue.toLocaleString('fr-FR')} FCFA`} icon={TrendingUp} iconBg="#dcfce7" iconColor="#15803d" />
+        <AdminKPICard title="Revenus bruts" value={`${totalRevenue.toLocaleString('fr-FR')} FCFA`} icon={TrendingUp} iconBg="#eef1f6" iconColor="#1a3560" />
         <AdminKPICard title="Commissions" value={`${totalCommission.toLocaleString('fr-FR')} FCFA`} icon={DollarSign} iconBg="#fce7f3" iconColor="#be185d" />
         <AdminKPICard title="Taux confirmation" value={`${confirmRate}%`} icon={Percent} iconBg="#fef3c7" iconColor="#d97706" />
       </div>
@@ -92,7 +92,7 @@ export default function AdminReservations() {
                       <div className="flex gap-1">
                         {r.status === 'pending' && (
                           <>
-                            <button onClick={() => setStatus(r.id, 'confirmed', 'Réservation confirmée')} className="flex-1 h-7 rounded-md bg-emerald-600 text-white text-[11px] font-semibold">✓ Confirmer</button>
+                            <button onClick={() => setStatus(r.id, 'confirmed', 'Réservation confirmée')} className="flex-1 h-7 rounded-md bg-primary text-white text-[11px] font-semibold">✓ Confirmer</button>
                             <button onClick={() => setStatus(r.id, 'cancelled', 'Réservation annulée')} className="flex-1 h-7 rounded-md bg-red-600 text-white text-[11px] font-semibold">✗ Annuler</button>
                           </>
                         )}
@@ -135,7 +135,7 @@ export default function AdminReservations() {
                   <td className="px-4 py-2.5"><AdminBadge variant={r.status} /></td>
                   <td className="px-4 py-2.5">
                     <div className="flex gap-1">
-                      {r.status === 'pending' && <button onClick={() => setStatus(r.id, 'confirmed', 'Confirmée')} className="w-7 h-7 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center"><Check size={13} /></button>}
+                      {r.status === 'pending' && <button onClick={() => setStatus(r.id, 'confirmed', 'Confirmée')} className="w-7 h-7 rounded-md bg-primary/10 text-primary flex items-center justify-center"><Check size={13} /></button>}
                       {r.status === 'pending' && <button onClick={() => setStatus(r.id, 'cancelled', 'Annulée')} className="w-7 h-7 rounded-md bg-red-100 text-red-700 flex items-center justify-center"><X size={13} /></button>}
                       <button onClick={() => setDetailId(r.id)} title="Détails" className="w-7 h-7 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center hover:bg-slate-200"><FileText size={13} /></button>
                       <button onClick={() => setDeleteId(r.id)} className="w-7 h-7 rounded-md bg-red-50 text-red-600 flex items-center justify-center"><Trash2 size={13} /></button>
@@ -180,7 +180,7 @@ export default function AdminReservations() {
                 <span className="text-muted-foreground">Montant</span>
                 <span className="text-base font-bold">{detail.amount.toLocaleString('fr-FR')} FCFA</span>
               </div>
-              <div className="flex items-center justify-between text-emerald-700">
+              <div className="flex items-center justify-between text-primary">
                 <span>Commission</span><span className="font-semibold">{detail.commission.toLocaleString('fr-FR')} FCFA</span>
               </div>
             </div>

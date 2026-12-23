@@ -106,7 +106,7 @@ export default function DuplicateAlerts({ onChanged }: { onChanged?: () => void 
                 onChange={e => setNotes(n => ({ ...n, [alert.id]: e.target.value }))}
                 placeholder="Motif (facultatif)" className="form-input flex-1 text-sm" />
               <Button size="sm" disabled={busy} onClick={() => decide(alert, 'distinct')}
-                className="gap-1.5 bg-green-600 hover:bg-green-700 text-white">
+                className="gap-1.5 bg-primary hover:bg-primary/90 text-white">
                 <Check className="h-4 w-4" /> Valider : biens différents
               </Button>
             </div>

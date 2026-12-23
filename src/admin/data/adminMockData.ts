@@ -59,7 +59,7 @@ export const typeDistribution = PROPERTY_TYPES.map(t => ({
     maison_villa_meublee: '#1a3560',
     maison_villa_simple: '#2563eb',
     appartement_meuble: '#7c3aed',
-    appartement_simple: '#059669',
+    appartement_simple: '#1a3560',
     studio_meuble: '#d97706',
     bureau: '#dc2626',
     local_commercial: '#db2777',
@@ -171,14 +171,14 @@ export const mockBoosts: Boost[] = adminProperties
 export const activityFeed = [
   { type: 'favorite', text: 'Kofi D. a ajouté Villa Tampouy en favori', time: 'Il y a 23 min', icon: 'Heart', color: '#db2777' },
   { type: 'reservation', text: 'Nouvelle réservation · Studio Koulouba · 3 nuits', time: 'Il y a 1h', icon: 'Calendar', color: '#2563eb' },
-  { type: 'published', text: 'Appartement Ouaga 2000 publié après validation', time: 'Il y a 2h', icon: 'Home', color: '#059669' },
+  { type: 'published', text: 'Appartement Ouaga 2000 publié après validation', time: 'Il y a 2h', icon: 'Home', color: '#1a3560' },
   { type: 'view', text: 'Villa Pissy a atteint 100 vues', time: 'Il y a 3h', icon: 'Eye', color: '#64748b' },
   { type: 'boost', text: 'Boost Premium activé · Bureau Zogona', time: 'Il y a 5h', icon: 'Zap', color: '#d97706' },
   { type: 'alert', text: 'Bien en attente depuis 48h · Action requise', time: 'Il y a 6h', icon: 'AlertTriangle', color: '#dc2626' },
   { type: 'favorite', text: 'Awa T. a ajouté Appt Ouaga 2000 en favori', time: 'Il y a 7h', icon: 'Heart', color: '#db2777' },
   { type: 'reservation', text: 'Réservation confirmée · Villa Tampouy · 5 nuits', time: 'Il y a 9h', icon: 'Calendar', color: '#2563eb' },
-  { type: 'published', text: "Studio meublé Patte d'Oie publié", time: 'Il y a 12h', icon: 'Home', color: '#059669' },
-  { type: 'alert', text: 'Paiement Orange Money reçu · RES-008', time: 'Il y a 14h', icon: 'CheckCircle', color: '#059669' },
+  { type: 'published', text: "Studio meublé Patte d'Oie publié", time: 'Il y a 12h', icon: 'Home', color: '#1a3560' },
+  { type: 'alert', text: 'Paiement Orange Money reçu · RES-008', time: 'Il y a 14h', icon: 'CheckCircle', color: '#1a3560' },
 ];
 
 const MONTHS = ['Oct', 'Nov', 'Déc', 'Jan', 'Fév', 'Mar'];

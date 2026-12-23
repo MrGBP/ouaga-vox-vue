@@ -150,7 +150,7 @@ export default function OwnerProperties() {
                 <div className="mt-1.5 text-[10px] text-muted-foreground space-y-0.5">
                   <div>Soumis : {new Date(p.owner_updated_at ?? p.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                   {p.reviewed_at && (
-                    <div className={p.admin_status === 'published' ? 'text-green-700' : p.admin_status === 'rejected' ? 'text-red-700' : ''}>
+                    <div className={p.admin_status === 'published' ? 'text-primary' : p.admin_status === 'rejected' ? 'text-red-700' : ''}>
                       Examiné par l'admin : {new Date(p.reviewed_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}
                     </div>
                   )}

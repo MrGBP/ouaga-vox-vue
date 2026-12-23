@@ -16,7 +16,7 @@ import {
 const COLUMNS: { status: ReservationStatus; label: string; bg: string; ring: string }[] = [
   { status: 'pending',   label: 'En attente', bg: '#fef3c7', ring: '#f59e0b' },
   { status: 'confirmed', label: 'Confirmée',  bg: '#dbeafe', ring: '#3b82f6' },
-  { status: 'completed', label: 'Terminée',   bg: '#dcfce7', ring: '#16a34a' },
+  { status: 'completed', label: 'Terminée',   bg: '#eef1f6', ring: '#1a3560' },
   { status: 'cancelled', label: 'Annulée',    bg: '#fee2e2', ring: '#dc2626' },
 ];
 
@@ -236,7 +236,7 @@ export default function AdminReservationsLive() {
                         <button
                           disabled={busyId === r.id}
                           onClick={() => setStatus(r.id, 'completed')}
-                          className="flex-1 h-7 rounded-md bg-emerald-600 text-white text-[11px] font-semibold flex items-center justify-center gap-1 disabled:opacity-50"
+                          className="flex-1 h-7 rounded-md bg-primary text-white text-[11px] font-semibold flex items-center justify-center gap-1 disabled:opacity-50"
                         >
                           <Check size={12} /> Marquer terminée
                         </button>
@@ -253,7 +253,7 @@ export default function AdminReservationsLive() {
                         target="_blank"
                         rel="noopener noreferrer"
                         title="WhatsApp"
-                        className="h-7 px-2 rounded-md bg-emerald-50 text-emerald-700 hover:bg-emerald-100 flex items-center"
+                        className="h-7 px-2 rounded-md bg-primary/5 text-primary hover:bg-primary/10 flex items-center"
                       >
                         <MessageSquare size={12} />
                       </a>

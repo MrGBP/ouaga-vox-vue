@@ -61,7 +61,7 @@ export function generateConfirmationEmail(
       <tr><td style="padding:28px 28px 8px;">
         <p style="margin:0 0 12px;font-size:16px;">Bonjour <strong>${firstName}</strong>,</p>
         <p style="margin:0;font-size:15px;line-height:1.5;color:#334155;">
-          Votre réservation est <strong style="color:#16a34a;">confirmée ✅</strong>
+          Votre réservation est <strong style="color:#1a3560;">confirmée ✅</strong>
         </p>
         <p style="margin:8px 0 0;font-size:13px;color:#64748b;">
           Numéro de réservation : <strong style="color:#1a3560;">${reservation.confirmation_number}</strong>
@@ -104,7 +104,7 @@ export function generateConfirmationEmail(
         <p style="margin:12px 0 4px;font-size:13px;"><strong>🔑 Récupération des clés :</strong></p>
         <p style="margin:0 0 8px;font-size:13px;color:#475569;">${property.keys_instructions || 'Les instructions de récupération vous seront communiquées 24h avant votre arrivée.'}</p>
         ${property.agent_name ? `<p style="margin:8px 0 0;font-size:13px;">Contact sur place : <strong>${property.agent_name}</strong></p>` : ''}
-        ${waAgent ? `<p style="margin:4px 0 0;font-size:13px;">📱 <a href="${waAgent}" style="color:#16a34a;">WhatsApp : ${property.agent_phone}</a></p>` : ''}
+        ${waAgent ? `<p style="margin:4px 0 0;font-size:13px;">📱 <a href="${waAgent}" style="color:#1a3560;">WhatsApp : ${property.agent_phone}</a></p>` : ''}
       </td></tr>
 
       <!-- Règlement -->
@@ -123,7 +123,7 @@ export function generateConfirmationEmail(
       <tr><td style="padding:8px 28px 24px;border-top:1px solid #e2e8f0;">
         <h2 style="margin:16px 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#64748b;">Besoin d'aide ?</h2>
         <p style="margin:0;font-size:13px;">📧 <a href="mailto:${SUPPORT.email}" style="color:#1a3560;">${SUPPORT.email}</a></p>
-        <p style="margin:6px 0 0;font-size:13px;">📱 <a href="${waSupport}" style="color:#16a34a;">WhatsApp SapSapHouse : ${SUPPORT.whatsapp}</a></p>
+        <p style="margin:6px 0 0;font-size:13px;">📱 <a href="${waSupport}" style="color:#1a3560;">WhatsApp SapSapHouse : ${SUPPORT.whatsapp}</a></p>
       </td></tr>
 
       <!-- Footer -->

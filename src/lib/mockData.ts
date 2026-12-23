@@ -138,7 +138,7 @@ export const PROPERTY_TYPE_CONFIG: Record<string, { emoji: string; label: string
   appartement_simple:   { emoji: '🏢', label: 'Appartement',         labelEn: 'Apartment',           color: '#2563eb' },
   appartement_meuble:   { emoji: '🏢', label: 'Appartement meublé',  labelEn: 'Furnished apartment', color: '#2563eb' },
   studio_meuble:        { emoji: '🛋️', label: 'Studio meublé',       labelEn: 'Furnished studio',    color: '#7c3aed' },
-  maison:               { emoji: '🏠', label: 'Maison',              labelEn: 'House',               color: '#059669' },
+  maison:               { emoji: '🏠', label: 'Maison',              labelEn: 'House',               color: '#1a3560' },
   bureau:               { emoji: '💼', label: 'Bureau',              labelEn: 'Office',              color: '#d97706' },
   local_commercial:     { emoji: '🏪', label: 'Local commercial',    labelEn: 'Commercial space',    color: '#dc2626' },
   chambre_meublee:      { emoji: '🛏️', label: 'Chambre meublée',     labelEn: 'Furnished room',      color: '#0891b2' },

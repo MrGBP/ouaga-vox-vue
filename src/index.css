@@ -31,9 +31,9 @@
     --muted: 220 14% 94%;
     --muted-foreground: 220 10% 48%;
 
-    /* === VERT SUCCESS === */
-    --accent: 152 55% 40%;
-    --accent-foreground: 0 0% 100%;
+    /* === ACCENT NEUTRE — Charte blanc / bleu === */
+    --accent: 220 25% 94%;
+    --accent-foreground: var(--primary);
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
@@ -93,8 +93,8 @@
     --muted: 220 15% 18%;
     --muted-foreground: 220 10% 58%;
 
-    --accent: 152 50% 48%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 220 25% 20%;
+    --accent-foreground: var(--primary);
 
     --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;

@@ -12,7 +12,7 @@ interface AdminKPICardProps {
 
 export default function AdminKPICard({ title, value, delta, deltaColor = 'green', icon: Icon, iconBg, iconColor }: AdminKPICardProps) {
   const deltaColors = {
-    green: 'text-emerald-600',
+    green: 'text-primary',
     red: 'text-red-600',
     orange: 'text-amber-600',
   };

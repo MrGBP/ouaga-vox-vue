@@ -1,4 +1,5 @@
 import { useCardText } from '@/hooks/useCardText';
+import { cardHighlights } from '@/lib/cardHighlights';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import CardDescription from './CardDescription';
 import { cardType } from '@/lib/cardText';
@@ -33,7 +34,7 @@ const ListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, active, fa
           <span className="rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium">{cardType(p.type, !!p.parent_id)}</span>
           {p.virtual_tour_url && <span className="flex items-center gap-1 rounded-full bg-card/95 px-2 py-1 text-[10px]"><Camera size={12} />360°</span>}
         </div>
-        <span className="hidden lg:block absolute bottom-2 left-2 rounded-full bg-primary px-2.5 py-1.5 text-xs font-bold text-primary-foreground">{new Intl.NumberFormat('fr-FR').format(value)} {p.currency || 'FCFA'} /nuit</span>
+        <span className="hidden lg:block absolute bottom-2 left-2 rounded-full bg-foreground/35 backdrop-blur-md border border-primary-foreground/20 px-2.5 py-1.5 text-xs font-bold text-primary-foreground">{new Intl.NumberFormat('fr-FR').format(value)} {p.currency || 'FCFA'} /nuit</span>
       </div>
       <div className="flex-1 min-w-0 flex flex-col py-1">
         <div className="flex items-start gap-2">
@@ -48,6 +49,9 @@ const ListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, active, fa
         </div>
         <CardDescription description={p.description} />
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5"><MapPin className="hidden lg:block h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{place(p)}</span></p>
+        <ul className="lg:hidden mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+          {cardHighlights(p).map(h => <li key={h.key} className="after:content-['·'] after:ml-2 last:after:content-none">{h.label}</li>)}
+        </ul>
         <div className="lg:hidden mt-auto flex items-end justify-between pt-3">
           <span className="text-base font-bold text-secondary">
             {new Intl.NumberFormat('fr-FR').format(value)} FCFA<span className="text-xs font-medium text-muted-foreground"> / {mode}</span>

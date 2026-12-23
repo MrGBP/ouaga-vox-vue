@@ -1,6 +1,7 @@
 import { useCardText } from '@/hooks/useCardText';
+import { cardHighlights } from '@/lib/cardHighlights';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
-import { Heart, ArrowUpRight, MapPin } from 'lucide-react';
+import { Heart, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { type Property } from '@/lib/mockData';
 import { displayPrice } from './ListingMap';
@@ -21,10 +22,15 @@ export default function MobileDiscoveryCard({ property, favorite, onOpen, onTogg
         <img src={property.images?.[0] || '/placeholder-property.svg'} alt={property.title} loading="lazy" className="h-full w-full object-cover" />
       </Button>
       <div className="min-w-0 flex-1 flex flex-col justify-center pr-8">
+        <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><PropertyTypeIcon type={property.type} size={14} /><span className="truncate">{place(property)}</span></p>
         <Button variant="ghost" onClick={() => onOpen(property.id)} className="h-auto p-0 justify-start whitespace-normal text-left text-sm font-semibold text-foreground hover:bg-transparent">
-          <PropertyTypeIcon type={property.type} size={14} className="mr-1.5" /><span className="line-clamp-1">{title(property)}</span>
+          <span className="line-clamp-1">{title(property)}</span>
         </Button>
-        <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground"><MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{place(property)}</span></p>
+        {cardHighlights(property).length > 0 && (
+          <ul className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+            {cardHighlights(property).map(h => <li key={h.key} className="after:content-['·'] after:ml-2 last:after:content-none">{h.label}</li>)}
+          </ul>
+        )}
         <p className="mt-1.5 text-sm font-bold text-primary">{new Intl.NumberFormat('fr-FR').format(value)} {property.currency || 'FCFA'}<span className="text-[11px] font-normal text-muted-foreground"> /{mode}</span></p>
         <Button variant="ghost" onClick={() => onOpen(property.id)} className="h-7 w-fit px-0 text-xs text-muted-foreground">Voir le bien <ArrowUpRight className="ml-1 h-3 w-3" /></Button>
       </div>

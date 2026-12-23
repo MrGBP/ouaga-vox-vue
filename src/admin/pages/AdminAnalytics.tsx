@@ -109,7 +109,7 @@ export default function AdminAnalytics() {
           <ResponsiveContainer width="100%" height={280}>
             <PieChart>
               <Pie data={quartierDistribution.slice(0, 10)} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={50} outerRadius={90} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                {quartierDistribution.slice(0, 10).map((_, i) => <Cell key={i} fill={['#1a3560', '#2563eb', '#7c3aed', '#059669', '#d97706', '#dc2626', '#db2777', '#64748b', '#0891b2', '#ea580c'][i]} />)}
+                {quartierDistribution.slice(0, 10).map((_, i) => <Cell key={i} fill={['#1a3560', '#2563eb', '#7c3aed', '#1a3560', '#d97706', '#dc2626', '#db2777', '#64748b', '#0891b2', '#ea580c'][i]} />)}
               </Pie>
               <Tooltip />
             </PieChart>
@@ -127,7 +127,7 @@ export default function AdminAnalytics() {
               <Legend />
               <Area type="monotone" dataKey="commissions" stroke="#1a3560" fill="#1a3560" fillOpacity={0.15} name="Commissions" />
               <Area type="monotone" dataKey="boosts" stroke="#d97706" fill="#d97706" fillOpacity={0.15} name="Boosts" />
-              <Area type="monotone" dataKey="contenu" stroke="#059669" fill="#059669" fillOpacity={0.15} name="Contenu" />
+              <Area type="monotone" dataKey="contenu" stroke="#1a3560" fill="#1a3560" fillOpacity={0.15} name="Contenu" />
             </AreaChart>
           </ResponsiveContainer>
         </AdminCard>

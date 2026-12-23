@@ -30,7 +30,7 @@ const STATUS_BADGE: Record<string, string> = {
   pending: 'bg-amber-500/10 text-amber-700 border-amber-500/30',
   reviewing: 'bg-blue-500/10 text-blue-700 border-blue-500/30',
   corrections: 'bg-orange-500/10 text-orange-700 border-orange-500/30',
-  published: 'bg-green-500/10 text-green-700 border-green-500/30',
+  published: 'bg-primary/10 text-primary border-primary/30',
   rejected: 'bg-red-500/10 text-red-700 border-red-500/30',
 };
 const STATUS_LABEL: Record<string, string> = {
@@ -153,7 +153,7 @@ export default function AdminModeration() {
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted-foreground">
                   <span>Proprio : {fmtDateTime(row.owner_updated_at) ?? fmtDateTime(row.created_at)}</span>
                   {row.reviewed_at && <span>Admin : {fmtDateTime(row.reviewed_at)}</span>}
-                  {row.published_at && <span className="text-green-700">Publié : {fmtDateTime(row.published_at)}</span>}
+                  {row.published_at && <span className="text-primary">Publié : {fmtDateTime(row.published_at)}</span>}
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">

@@ -3,10 +3,13 @@ import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import CardDescription from './CardDescription';
 import { cardType } from '@/lib/cardText';
 import { forwardRef } from 'react';
-import { Heart, MapPin, Camera, Map as MapIcon, Eye } from 'lucide-react';
+import { Heart, MapPin, Camera, Map as MapIcon, Eye, BedDouble, Snowflake, Wifi, Zap, Car, Waves, Maximize } from 'lucide-react';
+import { cardHighlights } from '@/lib/cardHighlights';
 import { type Property } from '@/lib/mockData';
 import { displayPrice } from './ListingMap';
 import { Button } from '@/components/ui/button';
+
+const ICONS: Record<string, typeof BedDouble> = { bedrooms: BedDouble, ac: Snowflake, wifi: Wifi, generator: Zap, parking: Car, pool: Waves, surface: Maximize };
 
 interface Props {
   property: Property;
@@ -39,7 +42,7 @@ const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, f
           <span className="rounded-full bg-card/95 px-2.5 py-1 text-xs font-medium text-foreground">{cardType(p.type, !!p.parent_id)}</span>
           {p.virtual_tour_url && <span className="flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-xs text-foreground"><Camera size={12} />360°</span>}
         </div>
-        <span className="absolute bottom-3 left-3 hidden lg:block rounded-full bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground shadow-sm">{new Intl.NumberFormat('fr-FR').format(value)} {p.currency || 'FCFA'}<span className="font-normal opacity-90"> /nuit</span></span>
+        <span className="absolute bottom-3 left-3 hidden lg:block rounded-full bg-foreground/35 backdrop-blur-md border border-primary-foreground/20 px-3.5 py-1.5 text-sm font-bold text-primary-foreground">{new Intl.NumberFormat('fr-FR').format(value)} {p.currency || 'FCFA'}<span className="font-normal opacity-90"> /nuit</span></span>
       </div>
 
       <span className="lg:hidden absolute top-3 left-3 rounded-full bg-foreground/35 backdrop-blur-md border border-primary-foreground/20 px-3.5 py-1.5 text-sm font-bold text-primary-foreground">
@@ -64,7 +67,9 @@ const ImmersiveListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, f
           <CardDescription description={p.description} />
           <p className="mt-1 flex items-center gap-1.5 text-xs sm:text-sm opacity-90"><MapPin className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{place(p)}</span></p>
           {/* Hauteur réservée même sans caractéristique : toutes les cartes font la même taille. */}
-          <p className="lg:hidden mt-2 h-5 text-sm font-bold">{new Intl.NumberFormat('fr-FR').format(value)} {p.currency || 'FCFA'}<span className="font-medium opacity-80"> /nuit</span></p>
+          <ul className="lg:hidden mt-2 flex h-5 flex-nowrap gap-x-4 overflow-hidden text-xs sm:text-sm">
+            {cardHighlights(p).map(s => { const I = ICONS[s.key] || Maximize; return <li key={s.key} className="flex shrink-0 items-center gap-1.5"><I className="h-4 w-4 opacity-90" strokeWidth={1.6} />{s.label}</li>; })}
+          </ul>
           <div className="mt-3 flex gap-2">
             {onShowOnMap && (
               <button

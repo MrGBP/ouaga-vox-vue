@@ -161,7 +161,7 @@ function ResaCard({ r, title, onAccept, onReject }: { r: ReservationRow; title?:
   const [chatOpen, setChatOpen] = useState(false);
   const { user } = useAuth();
   const statusColor =
-    r.status === 'confirmed' ? 'bg-green-500/10 text-green-700 border-green-500/30' :
+    r.status === 'confirmed' ? 'bg-primary/10 text-primary border-primary/30' :
     r.status === 'cancelled' ? 'bg-red-500/10 text-red-700 border-red-500/30' :
     r.status === 'completed' ? 'bg-blue-500/10 text-blue-700 border-blue-500/30' :
     'bg-amber-500/10 text-amber-700 border-amber-500/30';
@@ -236,7 +236,7 @@ function SynthesisCard({ reservations }: { reservations: ReservationRow[] }) {
 
   const Trend = ({ value, suffix = '%' }: { value: number; suffix?: string }) => {
     const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus;
-    const color = value > 0 ? 'text-green-600' : value < 0 ? 'text-red-600' : 'text-muted-foreground';
+    const color = value > 0 ? 'text-primary' : value < 0 ? 'text-red-600' : 'text-muted-foreground';
     return <span className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${color}`}><Icon className="h-3 w-3" />{value > 0 ? '+' : ''}{value}{suffix}</span>;
   };
 

@@ -32,7 +32,7 @@ type Reservation = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  published: '#16a34a',
+  published: '#1a3560',
   pending: '#f59e0b',
   reviewing: '#3b82f6',
   corrections: '#f97316',
@@ -43,7 +43,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const RES_STATUS_COLORS: Record<string, string> = {
-  confirmed: '#16a34a',
+  confirmed: '#1a3560',
   pending: '#f59e0b',
   in_progress: '#3b82f6',
   completed: '#0ea5e9',
@@ -285,7 +285,7 @@ export default function OwnerAnalytics() {
                       }
                     />
                     <Line yAxisId="left" type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} dot={false} />
-                    <Line yAxisId="right" type="monotone" dataKey="revenue" stroke="#16a34a" strokeWidth={2} dot={false} />
+                    <Line yAxisId="right" type="monotone" dataKey="revenue" stroke="#1a3560" strokeWidth={2} dot={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>

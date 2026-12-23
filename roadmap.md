@@ -1,4 +1,8 @@
 # Homepage update
+## Ajustements de présentation
+- [x] Restaurer les cartes mobiles antérieures, sans réintroduire les badges interdits (liste et aperçu carte vérifiés).
+- [x] Afficher les prix ordinateur dans une pastille dépolie et rendre « Lire la suite » discret (accueil et résultats vérifiés).
+- [x] Supprimer le vert des styles et vérifier les boutons, leurs états et les cartes à l’écran (survol, focus et appui vérifiés ; 94 tests réussis).
 ## Cartes et photos d’accueil
 - [x] Raffiner les cartes : prix sur la photo, type et détails utiles, description courte cliquable avant le lieu (ordinateur seulement, choix confirmé ; accueil et résultats vérifiés).
 - [x] Uniformiser le texte compact des cartes, supprimer les badges et préserver la mise en page mobile (vérifié à l’écran).

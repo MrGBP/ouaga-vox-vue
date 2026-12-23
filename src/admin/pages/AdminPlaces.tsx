@@ -237,7 +237,7 @@ export default function AdminPlaces() {
                     <td className="p-2.5 text-muted-foreground">{l.lat != null && l.lng != null ? `${Number(l.lat).toFixed(4)}, ${Number(l.lng).toFixed(4)}` : 'À placer'}</td>
                     <td className="p-2.5">
                       <button disabled={run.isPending} aria-pressed={l.active} onClick={() => run.mutate({ act: () => updateOfficialQuartier(l.id, { active: !l.active }), done: l.active ? 'Quartier masqué du formulaire' : 'Quartier proposé dans le formulaire' })}
-                        className={`px-2 h-6 rounded-full text-[11px] font-semibold ${l.active ? 'bg-emerald-50 text-emerald-700' : 'bg-muted text-muted-foreground'}`}>{l.active ? 'Oui' : 'Masqué'}</button>
+                        className={`px-2 h-6 rounded-full text-[11px] font-semibold ${l.active ? 'bg-primary/5 text-primary' : 'bg-muted text-muted-foreground'}`}>{l.active ? 'Oui' : 'Masqué'}</button>
                     </td>
                     <td className="p-2.5 text-right"><div className="inline-flex gap-1">
                       <button aria-label={`Modifier ${l.quartier}`} onClick={() => setEditQ({ id: l.id, quartier: l.quartier, quartier_short_name: l.quartier_short_name || '', arrondissement: l.arrondissement?.toString() ?? '', lat: l.lat?.toString() ?? '', lng: l.lng?.toString() ?? '' })} className="p-1.5 rounded hover:bg-muted"><Pencil size={13} /></button>

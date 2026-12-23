@@ -145,7 +145,7 @@ export default function StaffValidation() {
                     <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} maxLength={1000}
                       aria-label="Motif" placeholder="Motif (obligatoire pour des corrections ou un refus)" className="form-input w-full text-sm" />
                     <div className="flex flex-wrap gap-2">
-                      <Button size="sm" disabled={busy} className="gap-1.5 bg-green-600 hover:bg-green-700 text-white" onClick={() => decide(row, 'published')}>
+                      <Button size="sm" disabled={busy} className="gap-1.5 bg-primary hover:bg-primary/90 text-white" onClick={() => decide(row, 'published')}>
                         <Check className="h-4 w-4" /> Valider et publier
                       </Button>
                       <Button size="sm" variant="ghost" disabled={busy} className="gap-1.5 text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => decide(row, 'rejected')}>
