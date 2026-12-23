@@ -1,3 +1,4 @@
+import { useListingReviewRefresh } from '@/hooks/useListingReviewRefresh';
 import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Check, ChevronDown, Loader2, Phone, RefreshCcw, X } from 'lucide-react';
@@ -17,11 +18,11 @@ type Row = {
   price_unit?: string;
   features?: any; title: string; description: string | null; type: string; quartier: string; address: string;
   price: number; bedrooms: number | null; bathrooms: number | null; images: string[] | null;
-  admin_status: keyof typeof ADMIN_STATUS_LABEL; created_at: string; owner_updated_at: string | null;
+  updated_at: string; admin_status: keyof typeof ADMIN_STATUS_LABEL; created_at: string; owner_updated_at: string | null;
   last_correction_note: string | null;
 };
 type Contact = { owner_name: string | null; whatsapp: string | null; phone: string | null };
-type Decision = 'published' | 'corrections' | 'rejected';
+type Decision = 'published' | 'rejected';
 
 /** Validation queue for collaborators: decisions go through staff_review_property only. */
 export default function StaffValidation() {
@@ -35,7 +36,7 @@ export default function StaffValidation() {
   const reload = async () => {
     setLoading(true);
     const { data, error } = await supabase.from('properties')
-      .select('id,ref_code,features,title,description,type,quartier,address,price,bedrooms,bathrooms,images,admin_status,created_at,owner_updated_at,last_correction_note')
+      .select('id,ref_code,features,title,description,type,quartier,address,price,bedrooms,bathrooms,images,admin_status,updated_at,created_at,owner_updated_at,last_correction_note')
       .in('admin_status', [...REVIEWABLE_STATUSES])
       .order('created_at', { ascending: true });
     if (error) toast.error(error.message);
@@ -48,12 +49,13 @@ export default function StaffValidation() {
     }
     setLoading(false);
   };
+  useListingReviewRefresh(reload);
   useEffect(() => { void reload(); }, []);
 
   const decide = async (row: Row, decision: Decision) => {
     if (decision !== 'published' && !note.trim()) { toast.error('Indiquez le motif avant de continuer.'); return; }
     setBusy(true);
-    const { error } = await supabase.rpc('staff_review_property', { _id: row.id, _decision: decision, _note: note.trim() || null });
+    const { error } = await supabase.rpc('review_listing_version', { _id: row.id, _decision: decision, _note: note.trim() || null, _expected_updated_at: row.updated_at });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success(decision === 'published' ? 'Bien publié' : decision === 'rejected' ? 'Bien refusé' : 'Corrections demandées');
@@ -135,10 +137,7 @@ export default function StaffValidation() {
                       aria-label="Motif" placeholder="Motif (obligatoire pour des corrections ou un refus)" className="form-input w-full text-sm" />
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" disabled={busy} className="gap-1.5 bg-green-600 hover:bg-green-700 text-white" onClick={() => decide(row, 'published')}>
-                        <Check className="h-4 w-4" /> Publier
-                      </Button>
-                      <Button size="sm" variant="outline" disabled={busy} className="gap-1.5" onClick={() => decide(row, 'corrections')}>
-                        <RefreshCcw className="h-4 w-4" /> Demander des corrections
+                        <Check className="h-4 w-4" /> Valider et publier
                       </Button>
                       <Button size="sm" variant="ghost" disabled={busy} className="gap-1.5 text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => decide(row, 'rejected')}>
                         <X className="h-4 w-4" /> Refuser

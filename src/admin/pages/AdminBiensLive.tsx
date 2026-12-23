@@ -1,3 +1,7 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useListingReviewRefresh } from '@/hooks/useListingReviewRefresh';
+import { ADMIN_STATUS_LABEL } from '@/owner/lib/ownerService';
 import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, Edit, Check, Database, Eye } from 'lucide-react';
@@ -11,41 +15,15 @@ import OwnerPropertyFormModal from '@/owner/components/OwnerPropertyFormModal';
 import type { OwnerPropertyRow } from '@/owner/lib/ownerService';
 import { useAuth } from '@/hooks/useAuth';
 
-const STATUS_OPTIONS = [
-  { value: 'pending', label: 'En attente' },
-  { value: 'reviewing', label: 'En révision' },
-  { value: 'corrections', label: 'À corriger' },
-  { value: 'published', label: 'Publié' },
-  { value: 'rejected', label: 'Refusé' },
-  { value: 'paused', label: 'Suspendu' },
-  { value: 'rented', label: 'Loué' },
-  { value: 'inactive', label: 'Archivé' },
-];
-
-/**
- * Page admin "Biens (production)" — utilise désormais le formulaire complet du
- * propriétaire (wizard 4 étapes, médias, POI, OSM, IA…) en mode `adminMode` :
- *   • sélecteur du pays de publication (BF, GH, ML…)
- *   • statut initial direct (publié / en révision / en attente)
- *   • bypass de la case "informations exactes" (cocher reste possible)
- *   • le bien est rattaché au compte SapSapHouse connecté (owner_id = admin)
- */
 export default function AdminBiensLive() {
   const { user } = useAuth();
-  const [items, setItems] = useState<Property[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { data: items = [], isLoading: loading, error } = useQuery({ queryKey: ['admin-production-properties'], queryFn: fetchAllPropertiesAdmin });
   const [editing, setEditing] = useState<OwnerPropertyRow | null>(null);
   const [creating, setCreating] = useState(false);
   const [reviewId, setReviewId] = useState<string | null>(null);
-  const [pendingStatus, setPendingStatus] = useState<Record<string, string>>({});
-
-  const reload = async () => {
-    setLoading(true);
-    try { setItems(await fetchAllPropertiesAdmin()); }
-    catch (e: any) { toast.error(e.message); }
-    finally { setLoading(false); }
-  };
-  useEffect(() => { reload(); }, []);
+  const reload = () => queryClient.invalidateQueries({ queryKey: ['admin-production-properties'] });
+  const live = useListingReviewRefresh(reload);
 
   const startEdit = (p: Property) => {
     // OwnerPropertyFormModal recharge la fiche complète via supabase à l'ouverture.
@@ -78,23 +56,14 @@ export default function AdminBiensLive() {
     catch (e: any) { toast.error(e.message); }
   };
 
-  const applyStatus = async (p: Property) => {
-    const target = pendingStatus[p.id] ?? ((p as any).admin_status ?? 'pending');
-    try {
-      await adminSetStatus(p.id, target as any);
-      toast.success(`Statut → ${STATUS_OPTIONS.find(s => s.value === target)?.label ?? target}`);
-      setPendingStatus(prev => { const n = { ...prev }; delete n[p.id]; return n; });
-      await reload();
-    } catch (e: any) { toast.error(e.message); }
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold flex items-center gap-2"><Database size={20} /> Biens (production)</h1>
           <p className="text-xs text-muted-foreground">
-            Formulaire complet propriétaire + super-pouvoirs admin : publication directe dans n'importe quel pays.
+            Toute création ou modification doit être examinée avant publication.
+            {live && <span className="block">Mise à jour en direct</span>}
           </p>
         </div>
         <button
@@ -108,7 +77,7 @@ export default function AdminBiensLive() {
         </button>
       </div>
 
-      {loading ? <p className="text-xs text-muted-foreground">Chargement…</p> : (
+      {error ? <div role="alert">Impossible de charger les biens. <button onClick={() => void reload()}>Réessayer</button></div> : loading ? <p className="text-xs text-muted-foreground">Chargement…</p> : (
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <table className="w-full text-xs">
             <thead className="bg-muted">
@@ -117,7 +86,7 @@ export default function AdminBiensLive() {
                 <th className="text-left p-2.5">Pays</th>
                 <th className="text-left p-2.5">Quartier</th>
                 <th className="text-right p-2.5">Prix</th>
-                <th className="text-left p-2.5 min-w-[260px]">Statut → Appliquer</th>
+                <th className="text-left p-2.5 min-w-[260px]">Statut</th>
                 <th className="text-right p-2.5">Actions</th>
               </tr>
             </thead>
@@ -127,8 +96,6 @@ export default function AdminBiensLive() {
               )}
               {items.map(p => {
                 const current = (p as any).admin_status ?? 'pending';
-                const selected = pendingStatus[p.id] ?? current;
-                const dirty = selected !== current;
                 const cc = ((p as any).country_code || (p as any).country || '—').toString().toUpperCase();
                 return (
                   <tr key={p.id} className="border-t border-border hover:bg-muted/40">
@@ -137,19 +104,7 @@ export default function AdminBiensLive() {
                     <td className="p-2.5 text-muted-foreground">{p.quartier}</td>
                     <td className="p-2.5 text-right">{nightlyPrice(p).toLocaleString('fr-FR')} / nuit</td>
                     <td className="p-2.5">
-                      <div className="flex items-center gap-1.5">
-                        <select value={selected}
-                          onChange={e => setPendingStatus(prev => ({ ...prev, [p.id]: e.target.value }))}
-                          className="rounded border border-border bg-background px-1.5 py-1 text-[11px] flex-1">
-                          {STATUS_OPTIONS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
-                        </select>
-                        <button onClick={() => applyStatus(p)} disabled={!dirty}
-                          className={`px-2 h-7 rounded text-[11px] font-semibold flex items-center gap-1 transition ${
-                            dirty ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-muted text-muted-foreground cursor-not-allowed'
-                          }`}>
-                          <Check size={11} /> Appliquer
-                        </button>
-                      </div>
+                      <span>{ADMIN_STATUS_LABEL[current]?.label ?? current}</span>
                     </td>
                     <td className="p-2.5 text-right">
                       <div className="inline-flex gap-1">

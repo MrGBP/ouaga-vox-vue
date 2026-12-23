@@ -1,3 +1,4 @@
+import { useListingReviewRefresh } from '@/hooks/useListingReviewRefresh';
 import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Loader2, Check, AlertTriangle, Eye, Image as ImageIcon } from 'lucide-react';
@@ -31,13 +32,13 @@ const STATUS_BADGE: Record<string, string> = {
 };
 const STATUS_LABEL: Record<string, string> = {
   pending: 'En attente', reviewing: 'En revue', corrections: 'À corriger',
-  published: 'Publié', rejected: 'Refusé', rented: 'Loué', inactive: 'Inactif',
+  published: 'Publié', rejected: 'Refusé', rented: 'Loué', inactive: 'Brouillon', paused: 'Masqué',
 };
 
 export default function AdminModeration() {
   const [items, setItems] = useState<ModRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'pending' | 'corrections' | 'published' | 'rejected'>('pending');
+  const [filter, setFilter] = useState<'all' | 'pending' | 'inactive' | 'paused' | 'published' | 'rejected'>('pending');
   const [selected, setSelected] = useState<ModRow | null>(null);
 
   const reload = async () => {
@@ -52,6 +53,7 @@ export default function AdminModeration() {
     } catch (e: any) { toast.error(e.message); }
     finally { setLoading(false); }
   };
+  useListingReviewRefresh(reload);
   useEffect(() => { reload(); }, []);
 
   // Status-based queue priority: pending / corrections / reviewing remain on top.
@@ -104,7 +106,7 @@ export default function AdminModeration() {
       <DuplicateAlerts onChanged={reload} />
 
       <div className="flex gap-1.5 flex-wrap">
-        {(['pending', 'corrections', 'published', 'rejected', 'all'] as const).map(f => (
+        {(['inactive', 'pending', 'published', 'paused', 'rejected', 'all'] as const).map(f => (
           <button key={f} onClick={() => setFilter(f)}
             className={`px-3 h-8 rounded-full text-xs font-medium border ${
               filter === f ? 'bg-primary text-primary-foreground border-primary' : 'bg-card border-border hover:bg-muted'
@@ -151,12 +153,7 @@ export default function AdminModeration() {
                   className="px-2.5 h-7 rounded text-[11px] font-semibold border border-primary text-primary bg-primary/5 hover:bg-primary/10 flex items-center gap-1">
                   <Eye size={12} /> Examiner
                 </button>
-                {row.admin_status !== 'published' && (
-                  <button onClick={() => decide(row, 'published')}
-                    className="px-2.5 h-7 rounded text-[11px] font-semibold bg-green-600 text-white hover:bg-green-700 flex items-center gap-1">
-                    <Check size={12} /> Publier
-                  </button>
-                )}
+
               </div>
             </div>
           ))}

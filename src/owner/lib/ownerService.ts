@@ -84,22 +84,22 @@ export async function fetchOwnerStats(userId: string): Promise<OwnerStats> {
 
 export const ADMIN_STATUS_LABEL: Record<OwnerPropertyRow['admin_status'], { label: string; color: string }> = {
   pending: { label: 'En attente', color: 'bg-amber-500/10 text-amber-700 border-amber-500/30' },
-  reviewing: { label: 'En revue', color: 'bg-blue-500/10 text-blue-700 border-blue-500/30' },
-  corrections: { label: 'À corriger', color: 'bg-orange-500/10 text-orange-700 border-orange-500/30' },
+  reviewing: { label: 'En attente', color: 'bg-blue-500/10 text-blue-700 border-blue-500/30' },
+  corrections: { label: 'Refusé', color: 'bg-orange-500/10 text-orange-700 border-orange-500/30' },
   published: { label: 'Publié', color: 'bg-green-500/10 text-green-700 border-green-500/30' },
   rejected: { label: 'Refusé', color: 'bg-red-500/10 text-red-700 border-red-500/30' },
   rented: { label: 'Loué', color: 'bg-slate-500/10 text-slate-700 border-slate-500/30' },
-  inactive: { label: 'Inactif', color: 'bg-slate-500/10 text-slate-700 border-slate-500/30' },
-  paused: { label: 'En pause', color: 'bg-zinc-500/10 text-zinc-700 border-zinc-500/30' },
+  inactive: { label: 'Brouillon', color: 'bg-slate-500/10 text-slate-700 border-slate-500/30' },
+  paused: { label: 'Masqué', color: 'bg-zinc-500/10 text-zinc-700 border-zinc-500/30' },
 };
 
 /**
  * Met en pause ou réactive un bien (RLS : seul le propriétaire peut le faire).
  * 'paused'    → bien masqué des recherches publiques sans repasser en modération
- * 'published' → réactive un bien précédemment en pause
+ * 'pending' → soumet un bien masqué à une nouvelle validation
  */
 export async function ownerSetPause(propertyId: string, ownerId: string, paused: boolean) {
-  const target = paused ? 'paused' : 'published';
+  const target = paused ? 'paused' : 'pending';
   const { data, error } = await supabase
     .from('properties')
     .update({ admin_status: target, owner_updated_at: new Date().toISOString() })

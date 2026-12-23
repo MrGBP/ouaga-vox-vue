@@ -96,6 +96,8 @@ const PropertyPage = () => {
           .from('properties')
           .select('*')
           .eq('id', id)
+          .eq('admin_status', 'published')
+          .neq('status', 'rented')
           .maybeSingle();
         if (!alive) return;
         if (error || !data) { setNotFound(true); }

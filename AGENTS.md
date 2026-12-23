@@ -26,3 +26,5 @@
 - Collaborator ("agent" role) access is granted from staff_access once the email is confirmed; agents decide listings only through staff_review_property and their delete window is enforced by the properties DELETE policy, so the browser never holds these rules.
 - Owner contacts are read and written only in property_owner_contacts (private RLS); never store or select phone numbers on the public properties row.
 - Duplicate listings are detected only in the database (private.detect_property_duplicates via triggers) and decided only through staff_resolve_duplicate; screens read alerts via duplicateAlerts.ts and the shared DuplicateAlerts panel, so every validation screen applies the same rule.
+
+- Listing content, media, POIs and private contact changes require server-enforced review; use review_listing_version for examined decisions and private listing-review broadcasts for manager refresh, so stale or unreviewed content cannot go public.

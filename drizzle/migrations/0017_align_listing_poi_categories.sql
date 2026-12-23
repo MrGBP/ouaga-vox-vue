@@ -1,0 +1,2 @@
+ALTER TABLE public.pois DROP CONSTRAINT pois_type_check;
+ALTER TABLE public.pois ADD CONSTRAINT pois_type_check CHECK (type IN ('ecole','marche','hopital','maquis','banque','transport','restaurant','gym','parc','universite','autre','school','hospital','pharmacy','market','supermarket','bank','mosque','church','admin','park'));

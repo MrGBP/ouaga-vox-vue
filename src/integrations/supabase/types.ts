@@ -951,6 +951,48 @@ export type Database = {
           },
         ]
       }
+      property_review_history: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          next_status: string
+          note: string | null
+          previous_status: string | null
+          property_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          next_status: string
+          note?: string | null
+          previous_status?: string | null
+          property_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          next_status?: string
+          note?: string | null
+          previous_status?: string | null
+          property_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_review_history_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       public_reservations: {
         Row: {
           arrival_reminder_at: string | null
@@ -1605,6 +1647,15 @@ export type Database = {
       reservation_is_active: {
         Args: { _hold: string; _status: string }
         Returns: boolean
+      }
+      review_listing_version: {
+        Args: {
+          _decision: string
+          _expected_updated_at: string
+          _id: string
+          _note: string
+        }
+        Returns: undefined
       }
       setting_value: { Args: { _default: Json; _key: string }; Returns: Json }
       staff_resolve_duplicate: {

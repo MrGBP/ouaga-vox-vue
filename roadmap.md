@@ -49,3 +49,8 @@
 - [ ] Ville/quartier : pré-remplir des lieux proches réels, modifiables et supprimables.
 - [ ] Pré-cocher les équipements de base du meublé en permettant de les retirer.
 - [ ] Vérifier formulaires, cartes, fiches, prix et références.
+
+## Lot 1 — Validation et statuts
+- [x] Révision obligatoire des créations, modifications et médias ; cinq états et refus motivé.
+- [x] Décisions uniques, actualisation des listes et historique privé.
+- [x] Vérifier le parcours complet et les protections de publication (7 contrôles, annonce temporaire supprimée).

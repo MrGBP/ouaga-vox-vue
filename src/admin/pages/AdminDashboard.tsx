@@ -99,7 +99,9 @@ export default function AdminDashboard() {
   const decide = async (id: string, status: 'published' | 'rejected' | 'corrections') => {
     setBusyId(id);
     try {
-      await adminSetStatus(id, status);
+      const note = status === 'published' ? undefined : prompt('Motif du refus (obligatoire)')?.trim();
+      if (status !== 'published' && !note) return;
+      await adminSetStatus(id, status, note);
       toast.success(status === 'published' ? 'Bien publié' : status === 'rejected' ? 'Bien rejeté' : 'Corrections demandées');
       setPending(prev => prev.filter(p => p.id !== id));
       load();

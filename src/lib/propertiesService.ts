@@ -103,8 +103,8 @@ export async function fetchMergedProperties(countryCode?: string): Promise<Prope
 
 export async function fetchAllPropertiesAdmin(): Promise<Property[]> {
   const { data, error } = await supabase.from('properties').select('*').order('created_at', { ascending: false });
-  if (error || !data) return [];
-  return data.map(rowToProperty);
+  if (error) throw error;
+  return (data ?? []).map(rowToProperty);
 }
 
 export async function adminCreateProperty(input: Partial<Property> & { features?: Record<string, boolean> }) {
@@ -141,32 +141,15 @@ export async function adminSetStatus(
   admin_status: 'pending'|'published'|'rejected'|'rented'|'inactive'|'reviewing'|'corrections'|'paused',
   note?: string,
 ) {
-  const { data: userData } = await supabase.auth.getUser();
-  const adminId = userData.user?.id ?? null;
-  const nowIso = new Date().toISOString();
-  const patch: any = { admin_status, reviewed_at: nowIso, reviewed_by: adminId };
-  if (admin_status === 'published') patch.published_at = nowIso;
-
-  // Cycle de correction : on enregistre la note + on incrémente le round
-  if ((admin_status === 'corrections' || admin_status === 'rejected') && note?.trim()) {
-    patch.last_correction_note = note.trim();
-    patch.last_correction_at = nowIso;
-    // increment correction_round via RPC-like fallback: fetch current first
-    const { data: cur } = await supabase
-      .from('properties').select('correction_round').eq('id', id).single();
-    patch.correction_round = (cur?.correction_round ?? 0) + 1;
-  }
-
-  const { data, error } = await supabase
-    .from('properties')
-    .update(patch)
-    .eq('id', id)
-    .select('id, admin_status, reviewed_at, published_at, last_correction_note, correction_round');
+  const { error } = await supabase.rpc('staff_review_property', {
+    _id: id, _decision: admin_status, _note: note?.trim() || null,
+  });
   if (error) throw error;
-  if (!data || data.length === 0) {
-    throw new Error("Mise à jour refusée : vous n'avez pas les droits administrateur sur ce bien.");
-  }
-  return data[0];
+  const { data, error: readError } = await supabase.from('properties')
+    .select('id,admin_status,reviewed_at,published_at,last_correction_note,correction_round')
+    .eq('id', id).single();
+  if (readError) throw readError;
+  return data;
 }
 
 // ─── MEDIA ────────────────────────────────────────────────────────────────

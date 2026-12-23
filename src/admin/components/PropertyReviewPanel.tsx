@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+import { ADMIN_STATUS_LABEL } from '@/owner/lib/ownerService';
 import { nightlyPrice } from '@/lib/pricing';
 // Fiche complète d'un bien pour la modération / examen admin.
 // Affiche médias, description, caractéristiques, POIs, infos propriétaire,
@@ -17,13 +19,9 @@ type MediaRow = { id: string; url: string; kind: 'image'|'video'|'video_360' };
 type OwnerInfo = { id: string; full_name: string | null; phone: string | null; email?: string | null };
 
 const STATUS_OPTIONS = [
-  { value: 'pending',     label: 'En attente',  color: 'bg-amber-500' },
-  { value: 'reviewing',   label: 'En révision', color: 'bg-blue-500' },
-  { value: 'corrections', label: 'À corriger',  color: 'bg-orange-500' },
-  { value: 'published',   label: 'Publié',      color: 'bg-green-600' },
-  { value: 'rejected',    label: 'Refusé',      color: 'bg-red-600' },
-  { value: 'paused',      label: 'Suspendu',    color: 'bg-zinc-500' },
-  { value: 'inactive',    label: 'Archivé',     color: 'bg-zinc-400' },
+  { value: 'published', label: 'Valider et publier', color: 'bg-green-600' },
+  { value: 'rejected', label: 'Refuser', color: 'bg-red-600' },
+  { value: 'paused', label: 'Masquer', color: 'bg-zinc-500' },
 ] as const;
 
 interface Props {
@@ -39,9 +37,19 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
   const [owner, setOwner] = useState<OwnerInfo | null>(null);
   const [thread, setThread] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [status, setStatus] = useState<string>('pending');
+  const [status, setStatus] = useState<string>('published');
   const [applying, setApplying] = useState(false);
   const [note, setNote] = useState('');
+
+  const { data: history = [], error: historyError } = useQuery({
+    queryKey: ['property-review-history', propertyId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('property_review_history').select('*')
+        .eq('property_id', propertyId).order('created_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const requireNote = status === 'corrections' || status === 'rejected';
 
@@ -53,7 +61,7 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
         const { data: prop } = await supabase.from('properties').select('*').eq('id', propertyId).single();
         if (cancelled) return;
         setProperty(prop);
-        setStatus(prop?.admin_status ?? 'pending');
+        setStatus(prop?.admin_status === 'published' ? 'paused' : 'published');
 
         const [m, p, msgs] = await Promise.all([
           listPropertyMedia(propertyId).catch(() => []),
@@ -82,7 +90,10 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
     }
     setApplying(true);
     try {
-      await adminSetStatus(propertyId, status as any, note.trim() || undefined);
+      const { error } = await supabase.rpc('review_listing_version', {
+        _id: propertyId, _decision: status, _note: note.trim() || null, _expected_updated_at: property.updated_at,
+      });
+      if (error) throw error;
       if (note.trim() && property.owner_id) {
         await supabase.from('messages').insert({
           property_id: propertyId, sender_role: 'admin',
@@ -90,7 +101,7 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
           content: requireNote ? `📋 ${status === 'rejected' ? 'Refus' : 'Demande de correction'} :\n\n${note.trim()}` : note.trim(),
         });
       }
-      toast.success('Statut appliqué');
+      toast.success(status === 'published' ? 'Bien validé et publié' : status === 'rejected' ? 'Bien refusé avec motif' : 'Bien masqué');
       onChanged?.();
       onClose();
     } catch (e: any) { toast.error(e.message); }
@@ -244,7 +255,7 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
 
               {property.last_correction_note && (
                 <div className="rounded-lg border border-orange-200 bg-orange-50 p-2 text-[11px]">
-                  <p className="font-semibold text-orange-800 mb-1">Dernière demande de correction :</p>
+                  <p className="font-semibold text-orange-800 mb-1">Dernier motif de refus :</p>
                   <p className="text-orange-900 whitespace-pre-wrap">{property.last_correction_note}</p>
                   {property.last_correction_at && (
                     <p className="text-[10px] text-orange-700 mt-1">
@@ -272,6 +283,18 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
                 </details>
               )}
 
+              <details className="text-xs">
+                <summary className="cursor-pointer font-semibold">Historique des décisions ({history.length})</summary>
+                {historyError && <p role="alert">Historique indisponible.</p>}
+                <div className="mt-2 space-y-2 max-h-48 overflow-y-auto">
+                  {history.map(entry => <div key={entry.id} className="rounded-lg border p-2">
+                    <p>{new Date(entry.created_at).toLocaleString('fr-FR')} · {entry.action} · {ADMIN_STATUS_LABEL[entry.next_status]?.label ?? entry.next_status}</p>
+                    <p className="text-muted-foreground break-all">Responsable : {entry.actor_id ?? 'Système'}</p>
+                    {entry.note && <p className="whitespace-pre-wrap">{entry.note}</p>}
+                  </div>)}
+                </div>
+              </details>
+
               <div className="flex flex-wrap gap-1.5">
                 {STATUS_OPTIONS.map(s => (
                   <button key={s.value} type="button" onClick={() => setStatus(s.value)}
@@ -292,7 +315,7 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
                 <button onClick={apply} disabled={applying || (status === property.admin_status && !note.trim())}
                   className="flex-1 h-10 rounded-lg bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-60">
                   {applying ? <Loader2 className="h-3.5 w-3.5 animate-spin"/> : <Check size={14}/>}
-                  Appliquer ({STATUS_OPTIONS.find(s => s.value === status)?.label})
+                  {STATUS_OPTIONS.find(s => s.value === status)?.label}
                 </button>
               </div>
             </section>

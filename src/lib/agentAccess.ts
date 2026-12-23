@@ -9,4 +9,4 @@ export function canAgentDelete(createdAt: string | Date, now: Date = new Date())
 }
 
 /** Listings a collaborator is allowed to decide on. */
-export const REVIEWABLE_STATUSES = ['pending', 'reviewing', 'corrections'] as const;
+export const REVIEWABLE_STATUSES = ['pending'] as const;

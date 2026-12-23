@@ -66,8 +66,8 @@ export default function OwnerProperties() {
     const wantPause = p.admin_status === 'published';
     try {
       await ownerSetPause(p.id, user.id, wantPause);
-      toast.success(wantPause ? 'Bien mis en pause (masqué des recherches)' : 'Bien réactivé');
-      setItems(prev => prev.map(x => x.id === p.id ? { ...x, admin_status: wantPause ? 'paused' : 'published' } : x));
+      toast.success(wantPause ? 'Bien mis en pause (masqué des recherches)' : 'Bien soumis à validation');
+      setItems(prev => prev.map(x => x.id === p.id ? { ...x, admin_status: wantPause ? 'paused' : 'pending' } : x));
     } catch (e: any) { toast.error(e?.message ?? 'Erreur'); }
   };
 
@@ -162,7 +162,7 @@ export default function OwnerProperties() {
                       </Button>
                     </Link>
                   )}
-                  {p.admin_status === 'corrections' && (
+                  {(p.admin_status === 'rejected' || p.admin_status === 'inactive') && (
                     <Button size="sm" className="flex-1 min-w-[140px] text-xs gap-1.5 bg-orange-600 hover:bg-orange-700 text-white"
                       onClick={() => resubmit(p)}>
                       <RefreshCcw className="h-3 w-3" /> Soumettre à nouveau
@@ -172,7 +172,7 @@ export default function OwnerProperties() {
                     <Button size="sm" variant="outline" className="flex-1 min-w-[90px] text-xs gap-1.5" onClick={() => togglePause(p)}>
                       {p.admin_status === 'published'
                         ? <><Pause className="h-3 w-3" /> Pause</>
-                        : <><Play className="h-3 w-3" /> Réactiver</>}
+                        : <><Play className="h-3 w-3" /> Soumettre</>}
                     </Button>
                   )}
                   {p.admin_status === 'published' && isTypeFurnished(p.type) && (

@@ -161,7 +161,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [confirmTruthful, setConfirmTruthful] = useState(false);
 
   // ─── Admin SapSapHouse (uniquement quand adminMode) ───────────────────
-  const [adminStatus, setAdminStatus] = useState<'pending' | 'reviewing' | 'published'>('published');
+  const [adminStatus, setAdminStatus] = useState<'pending' | 'inactive'>('pending');
   const { data: allCountries } = useAllCountryConfigs();
 
   // POI cochables (key = type+label, ou osm_<id> pour les suggestions OSM)
@@ -638,18 +638,18 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       let propertyId: string;
       let willRequireReview = false;
       if (isEdit && initial) {
-        willRequireReview = ['rejected', 'corrections'].includes(initial.admin_status);
+        willRequireReview = true;
         const updatePayload: any = { ...payload, owner_updated_at: new Date().toISOString() };
-        if (willRequireReview) updatePayload.admin_status = 'pending';
+        updatePayload.admin_status = 'pending';
         const { data: updated, error } = await supabase
           .from('properties').update(updatePayload).eq('id', initial.id).select('id');
         if (error) throw error;
         if (!updated || updated.length === 0) throw new Error("Mise à jour refusée : vous n'êtes pas propriétaire de ce bien.");
         propertyId = initial.id;
       } else {
-        const initialStatus = adminMode ? adminStatus : 'pending';
+        const initialStatus = adminStatus;
         const insertPayload: any = { ...payload, admin_status: initialStatus, status: 'available', owner_updated_at: new Date().toISOString() };
-        if (adminMode && initialStatus === 'published') insertPayload.published_at = new Date().toISOString();
+
         const { data, error } = await supabase
           .from('properties')
           .insert(insertPayload)
@@ -750,8 +750,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
       toast.success(
         isEdit
-          ? (willRequireReview ? t('owner.form.ok_revalidate') : t('owner.form.ok_update'))
-          : t('owner.form.ok_create')
+          ? 'Modifications enregistrées — le bien reste masqué jusqu’à validation.'
+          : 'Bien enregistré — une validation est nécessaire avant publication.'
       );
       localStorage.removeItem(DRAFT_KEY);
       dirtyRef.current = false;
@@ -813,8 +813,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
                   onChange={e => setAdminStatus(e.target.value as any)}
                   className="form-input"
                 >
-                  <option value="published">✅ Publié immédiatement</option>
-                  <option value="reviewing">🔍 En révision</option>
+                  <option value="inactive">Brouillon</option>
                   <option value="pending">⏳ En attente</option>
                 </select>
               </div>
@@ -822,6 +821,14 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
           </div>
         )}
 
+
+        {!adminMode && !isEdit && <div className="mx-5 mt-3">
+          <label className="block text-xs font-semibold mb-1" htmlFor="submission-state">Enregistrement du bien</label>
+          <select id="submission-state" value={adminStatus} onChange={e => setAdminStatus(e.target.value as 'pending' | 'inactive')} className="form-input">
+            <option value="pending">Soumettre à validation</option>
+            <option value="inactive">Garder en brouillon</option>
+          </select>
+        </div>}
 
         {/* Bannière reprise brouillon */}
         {hasResumableDraft && !isEdit && (
