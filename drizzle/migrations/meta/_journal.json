@@ -127,6 +127,20 @@
       "when": 1797985365353,
       "tag": "0017_align_listing_poi_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797987204701,
+      "tag": "0018_occupant_site_pages_contact_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797987222467,
+      "tag": "0019_tidy_site_pages_policies",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { listingTitle, SHORT_NAME_MAX } from '@/lib/listingTitle';
 import { nightlyPrice, storedPriceUnit, monthlyToNightly } from '@/lib/pricing';
 import { withFurnishedDefaults } from '@/lib/furnishedDefaults';
 import { pickWithOfficial } from '@/lib/poiAutofill';
@@ -540,7 +541,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   };
   const AMENITY_AI_MAP: Record<string, string> = { parking: 'parking_interne' };
   const applyParsed = (p: ParsedProperty) => {
-    if (p.title_suggestion) setTitle(p.title_suggestion.slice(0, 80));
+    if (p.title_suggestion) setTitle(p.title_suggestion.slice(0, SHORT_NAME_MAX));
     if (p.description) setDescription(p.description);
     if (p.type) {
       const mapped = TYPE_AI_MAP[p.type] ?? p.type;
@@ -579,7 +580,6 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   // ──────── Navigation wizard ────────
   const validateStep = (s: 1 | 2 | 3): string | null => {
     if (s === 1) {
-      if (!title.trim()) return t('owner.form.err_titre');
       if (description.trim().length < 20) return t('owner.form.err_desc');
       if (!price || Number(price) <= 0) return t('owner.form.err_prix');
     }
@@ -610,7 +610,6 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
   const blockingErrors = useMemo(() => {
     const errs: string[] = [];
-    if (!title.trim()) errs.push(t('owner.form.err_titre'));
     if (description.trim().length < 20) errs.push(t('owner.form.err_desc'));
     if (!price || Number(price) <= 0) errs.push(t('owner.form.err_prix'));
     if (needsBedrooms && (bedrooms === '' || Number(bedrooms) < 1)) errs.push(t('owner.form.err_bedrooms', 'Le nombre de chambres est obligatoire'));
@@ -653,7 +652,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       const defaultCity = CITIES[COUNTRY_TO_CITY[selectedCountry] ?? '']?.name ?? null;
 
       const payload: any = {
-        title: title.trim(), description: description.trim(), type,
+        // Nom court facultatif : sans lui, le titre généré (type, chambres, quartier) est enregistré.
+        title: title.trim() || listingTitle({ type, bedrooms: commercial ? null : Number(bedrooms) || null, quartier }), description: description.trim(), type,
         price: Number(price), quartier, address: address.trim() || quartier,
         latitude: lat, longitude: lng,
         bedrooms: commercial ? null : (Number(bedrooms) || null),
@@ -904,7 +904,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             )}
 
             <Field label={t('owner.form.titre')}>
-              <input ref={titleRef} value={title} onChange={e => setTitle(e.target.value)} className="form-input" placeholder={t('owner.form.titre_ph')} />
+              <input ref={titleRef} value={title} maxLength={SHORT_NAME_MAX} onChange={e => setTitle(e.target.value.slice(0, SHORT_NAME_MAX))} className="form-input" placeholder={t('owner.form.titre_ph')} />
+              <p className="text-[10px] text-muted-foreground mt-1">Le titre public est créé automatiquement (type, chambres, quartier). Ce nom s'affiche en plus sur la fiche — {title.length}/{SHORT_NAME_MAX}.</p>
             </Field>
 
             <Field label={t('owner.form.description')}>

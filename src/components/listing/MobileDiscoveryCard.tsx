@@ -1,8 +1,10 @@
+import { listingTitle, listingPlace } from '@/lib/listingTitle';
+import VerifiedBadge from '@/components/VerifiedBadge';
 import { cardHighlights } from '@/lib/cardHighlights';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import { Heart, ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { getTypeLabel, type Property } from '@/lib/mockData';
+import { type Property } from '@/lib/mockData';
 import { displayPrice } from './ListingMap';
 
 interface Props {
@@ -16,13 +18,13 @@ export default function MobileDiscoveryCard({ property, favorite, onOpen, onTogg
   const { value, mode } = displayPrice(property);
   return (
     <article className="relative flex gap-3 border-b border-border py-4 bg-card">
-      <Button variant="ghost" className="h-32 w-36 shrink-0 overflow-hidden rounded-lg p-0" onClick={() => onOpen(property.id)} aria-label={`Voir ${property.title}`}>
+      <Button variant="ghost" className="h-32 w-36 shrink-0 overflow-hidden rounded-lg p-0" onClick={() => onOpen(property.id)} aria-label={`Voir ${listingTitle(property)}`}>
         <img src={property.images?.[0] || '/placeholder-property.svg'} alt={property.title} loading="lazy" className="h-full w-full object-cover" />
       </Button>
       <div className="min-w-0 flex-1 flex flex-col justify-center pr-8">
-        <p className="flex items-center gap-1 text-[11px] text-muted-foreground truncate"><PropertyTypeIcon type={property.type} size={14} />{getTypeLabel(property.type)} · {property.quartier}</p>
+        <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><PropertyTypeIcon type={property.type} size={14} /><span className="truncate">{listingPlace(property)}</span><VerifiedBadge className="bg-primary/10 text-primary" /></p>
         <Button variant="ghost" onClick={() => onOpen(property.id)} className="h-auto p-0 justify-start whitespace-normal text-left text-sm font-semibold text-foreground hover:bg-transparent">
-          <span className="line-clamp-2">{property.title}</span>
+          <span className="line-clamp-1">{listingTitle(property)}</span>
         </Button>
         {cardHighlights(property).length > 0 && (
           <ul className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">

@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { listingTitle, listingPlace, listingShortName, listingShareUrl } from '@/lib/listingTitle';
 import RefBadge from '@/components/RefBadge';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import RoomAmenitiesDisplay from '@/components/RoomAmenitiesDisplay';
@@ -262,12 +264,12 @@ const PropertyDetailPanel = ({
 
   // ── Partage ──
   const baseShareOrigin = typeof window !== 'undefined' ? window.location.origin : 'https://sapsaphouse.lovable.app';
-  const shareUrl = `${baseShareOrigin}/bien/${property.id}`;
-  const shareText = `${property.title} — ${property.quartier}, Ouagadougou\n${fmt(nightlyPrice(property))} FCFA/nuit\n${shareUrl}`;
+  const shareUrl = listingShareUrl(property, baseShareOrigin);
+  const shareText = `${listingTitle(property)} — ${listingPlace(property as any)}\n${fmt(nightlyPrice(property))} FCFA/nuit\n${shareUrl}`;
   const handleShare = async () => {
     if (typeof navigator !== 'undefined' && (navigator as any).share) {
       try {
-        await (navigator as any).share({ title: property.title, text: shareText, url: shareUrl });
+        await (navigator as any).share({ title: listingTitle(property), text: shareText, url: shareUrl });
         return;
       } catch { /* fallback to panel */ }
     }
@@ -414,8 +416,9 @@ const PropertyDetailPanel = ({
       <div className="p-5 space-y-5">
         {/* Identity */}
         <div>
-          <h3 className="text-lg font-bold text-foreground">{property.title}</h3>
-          <div className="mt-1"><RefBadge refCode={property.ref_code} withLabel className="text-[11px] text-muted-foreground" /></div>
+          <h3 className="text-lg font-bold text-foreground break-words">{listingTitle(property)}</h3>
+          {listingShortName(property) && <p className="text-sm text-muted-foreground break-words">« {listingShortName(property)} »</p>}
+          <p className="mt-0.5 text-sm text-muted-foreground">{listingPlace(property as any)}</p>
           <div className="text-2xl font-bold text-primary mt-1">
             {fmt(showNightly && nightPrice > 0 ? nightPrice : property.price)}{' '}
             {(property as any).currency || 'FCFA'}
@@ -479,19 +482,6 @@ const PropertyDetailPanel = ({
                 className="text-xs text-primary font-medium mt-2 hover:underline"
               >
                 {showAllFeatures ? 'Voir moins' : `Voir tout (${allFeatures.length})`}
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Description */}
-        {property.description && (
-          <div>
-            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Description</h4>
-            <p className={`text-sm text-muted-foreground leading-relaxed ${!descExpanded ? 'line-clamp-3' : ''}`}>{property.description}</p>
-            {property.description.length > 150 && (
-              <button onClick={() => setDescExpanded(!descExpanded)} className="text-xs text-primary font-medium mt-1 hover:underline">
-                {descExpanded ? 'Voir moins' : 'Lire plus'}
               </button>
             )}
           </div>
@@ -654,6 +644,19 @@ const PropertyDetailPanel = ({
           </div>
         )}
 
+        {/* Description */}
+        {property.description && (
+          <div>
+            <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Description</h4>
+            <p className={`text-sm text-muted-foreground leading-relaxed whitespace-pre-line break-words ${!descExpanded ? 'line-clamp-3' : ''}`}>{property.description}</p>
+            {property.description.length > 150 && (
+              <button onClick={() => setDescExpanded(!descExpanded)} className="text-xs text-primary font-medium mt-1 hover:underline">
+                {descExpanded ? 'Voir moins' : 'Lire la suite'}
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Ratings — label left, score right, no icons */}
         {ratings.length > 0 && (
           <div>
@@ -668,6 +671,11 @@ const PropertyDetailPanel = ({
             </div>
           </div>
         )}
+
+        <p className="text-xs text-muted-foreground"><Link to="/remboursement-annulation" className="underline hover:text-foreground">Remboursement et annulation</Link></p>
+
+        {/* Référence */}
+        <div><RefBadge refCode={property.ref_code} withLabel className="text-[11px] text-muted-foreground" /></div>
 
         {/* Actions — inline (non-blocking, scrolls with content) */}
         {/* NOTE: Map icon button removed (Lot A) — the "Localisation" block above already opens the map context. */}
@@ -755,12 +763,12 @@ const PropertyDetailPanel = ({
                   >
                     <img
                       src={sp.images?.[0] || 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=300'}
-                      alt={sp.title}
+                      alt={listingTitle(sp)}
                       className="w-full h-24 object-cover"
                     />
                     <div className="p-2.5">
                       <p className="text-xs font-semibold text-foreground line-clamp-2 leading-tight min-h-[2rem]">
-                        {sp.title}
+                        {listingTitle(sp)}
                       </p>
                       <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{sp.quartier}</p>
                       {spFurnished && spNight > 0 ? (

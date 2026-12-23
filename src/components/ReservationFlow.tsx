@@ -1,3 +1,6 @@
+import { listingTitle, listingPlace } from '@/lib/listingTitle';
+import OccupantFields from '@/components/payment/OccupantFields';
+import { ID_REMINDER, validateOccupant, setReservationOccupant, type Occupant } from '@/lib/occupant';
 import { nightlyPrice as listingNightlyPrice } from '@/lib/pricing';
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -211,6 +214,8 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
+  const [forOther, setForOther] = useState(false);
+  const [occupant, setOccupant] = useState<Occupant>({ name: '', phone: '', relation: '' });
 
   const [bookedNights, setBookedNights] = useState<Set<string>>(new Set());
   const [calendarLoading, setCalendarLoading] = useState(true);
@@ -370,6 +375,10 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
     if (!phone.trim() || phone.replace(/\D/g, '').length < 6) {
       toast({ title: 'Téléphone requis', variant: 'destructive' }); return;
     }
+    if (forOther) {
+      const occupantError = validateOccupant(occupant);
+      if (occupantError) { toast({ title: occupantError, variant: 'destructive' }); setStep(2); return; }
+    }
     setSubmitting(true);
 
     try {
@@ -397,6 +406,10 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
           return;
         }
         throw error || new Error('Réservation impossible');
+      }
+      if (forOther) {
+        try { await setReservationOccupant(row.id, occupant); }
+        catch (e: any) { toast({ title: 'Personne qui séjourne non enregistrée', description: `${e?.message ?? ''} Vous pourrez l’indiquer dans « Mes séjours ».`, variant: 'destructive' }); }
       }
       track('reservation_submitted', { property_id: property.id, nights, total: totalPrice });
       setSubmitted(row);
@@ -650,11 +663,12 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                 rows={3}
                 className="w-full px-3 py-2.5 rounded-lg border border-border text-sm bg-background resize-none"
               />
+              <OccupantFields forOther={forOther} occupant={occupant} onForOther={setForOther} onChange={setOccupant} />
               <div className="flex gap-2 pt-2">
                 <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-11">
                   <ChevronLeft className="h-4 w-4 mr-1" /> {t('reservation.retour')}
                 </Button>
-                <Button onClick={() => setStep(3)} className="flex-1 h-11 bg-primary text-primary-foreground">
+                <Button onClick={() => { const err = forOther ? validateOccupant(occupant) : null; if (err) { toast({ title: err, variant: 'destructive' }); return; } setStep(3); }} className="flex-1 h-11 bg-primary text-primary-foreground">
                   {t('reservation.continuer')}
                 </Button>
               </div>
@@ -670,8 +684,8 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                   className="w-24 h-20 rounded-lg object-cover" alt=""
                 />
                 <div>
-                  <h4 className="text-sm font-bold text-foreground">{property.title}</h4>
-                  <p className="text-xs text-muted-foreground">{property.quartier}, Ouagadougou</p>
+                  <h4 className="text-sm font-bold text-foreground break-words">{listingTitle(property as any)}</h4>
+                  <p className="text-xs text-muted-foreground">{listingPlace(property as any)}</p>
                 </div>
               </div>
 
@@ -679,7 +693,8 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                 <div className="flex justify-between"><span className="text-muted-foreground">{t('reservation.arrivee')}</span><span className="font-semibold">{formatDateLong(checkIn)}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">{t('reservation.depart')}</span><span className="font-semibold">{formatDateLong(checkOut)}</span></div>
                 <div className="flex justify-between"><span className="text-muted-foreground">Durée</span><span className="font-semibold">{displayUnits} {unitLabelShort}</span></div>
-                
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground shrink-0">Séjournera</span><span className="font-semibold text-right break-words">{forOther ? occupant.name.trim() : (name.trim() || 'Moi')}</span></div>
+                {forOther && <div className="flex justify-between gap-3"><span className="text-muted-foreground shrink-0">Réservé par</span><span className="font-semibold text-right break-words">{name.trim()}</span></div>}
               </div>
 
               <div className="bg-card border border-border rounded-xl p-4">
@@ -706,6 +721,10 @@ const ReservationFlow = ({ property, onClose }: ReservationFlowProps) => {
                 >
                   {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Envoi…</> : 'Réserver et passer au paiement'}
                 </Button>
+                <p className="text-xs text-center text-foreground">{ID_REMINDER}</p>
+                <p className="text-[11px] text-center text-muted-foreground">
+                  <Link to="/remboursement-annulation" target="_blank" className="underline hover:text-foreground">Remboursement et annulation</Link>
+                </p>
                 <p className="text-[11px] text-center text-muted-foreground">
                   Étape suivante : paiement Orange Money ou Moov Money (mode simulation, aucun argent réel).
                 </p>

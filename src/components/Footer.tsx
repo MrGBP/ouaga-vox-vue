@@ -1,129 +1,98 @@
 import { Link } from 'react-router-dom';
-import { Building2, MapPin, Phone, Mail, Facebook, Instagram, MessageCircle } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useCountryConfig } from '@/hooks/useCountryConfig';
-import { useGeoCity } from '@/hooks/useGeoCity';
+import { useQuery } from '@tanstack/react-query';
+import { Building2, MapPin, Phone, Mail, Facebook, Instagram, MessageCircle, Music2 } from 'lucide-react';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { FOOTER_GROUPS, footerLinks, listPublishedPages, useSiteInfo, whatsappUrl } from '@/lib/siteContent';
+import { openCookieSettings } from '@/lib/cookieConsent';
+
+const CITIES = ['Ouagadougou', 'Bobo-Dioulasso'];
+const PAYMENTS = ['Orange Money', 'Moov Money', 'Wave', 'Telecel Money'];
+const linkClass = 'text-left text-sm text-muted-foreground hover:text-foreground transition-colors';
+
+type FooterLink = { label: string; to?: string; action?: 'cookies' };
+const Links = ({ links }: { links: FooterLink[] }) => (
+  <ul className="space-y-2">
+    {links.map(l => (
+      <li key={l.label}>
+        {l.action === 'cookies'
+          ? <button type="button" onClick={openCookieSettings} className={linkClass}>{l.label}</button>
+          : <Link to={l.to!} className={linkClass}>{l.label}</Link>}
+      </li>
+    ))}
+  </ul>
+);
 
 const Footer = () => {
-  const { t } = useTranslation();
-  const country = useCountryConfig();
-  const { activeCity } = useGeoCity();
+  const { data: info } = useSiteInfo();
+  // Seules les pages publiées sont lues : aucun lien vers un brouillon.
+  const { data: pages = [] } = useQuery({ queryKey: ['site-pages-published'], queryFn: listPublishedPages, staleTime: 5 * 60_000 });
+  const groups = FOOTER_GROUPS.map(g => ({ ...g, links: footerLinks(g.key, pages) as FooterLink[] }));
+  const wa = whatsappUrl(info?.whatsapp ?? '', 'Bonjour SapSapHouse,');
+  const socials = [
+    { label: 'Facebook', href: info?.facebook, Icon: Facebook },
+    { label: 'Instagram', href: info?.instagram, Icon: Instagram },
+    { label: 'TikTok', href: info?.tiktok, Icon: Music2 },
+  ].filter(s => s.href);
 
   return (
-  <footer className="bg-card border-t border-border">
-    <div className="container mx-auto px-4 py-10">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        {/* Brand */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center">
-              <Building2 className="h-4.5 w-4.5 text-primary-foreground" />
-            </div>
-            <div className="leading-none">
-              <span className="text-lg font-bold text-foreground">SapSapHouse</span>
-              <p className="text-[10px] text-muted-foreground font-medium tracking-wide">{t('footer.tagline')}</p>
-            </div>
+    <footer className="bg-card border-t border-border">
+      <div className="container mx-auto px-4 py-10">
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center"><Building2 className="h-4 w-4 text-primary-foreground" /></div>
+          <div className="leading-tight">
+            <span className="text-lg font-bold text-foreground">SapSapHouse</span>
+            <p className="text-xs text-muted-foreground">Logements meublés vérifiés au Burkina Faso</p>
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            {t('footer.description')}
-          </p>
         </div>
 
-        {/* Liens rapides */}
-        <div>
-          <h4 className="text-sm font-semibold text-foreground mb-4">{t('footer.navigation')}</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><a href="#properties" className="hover:text-foreground transition-colors">{t('footer.biens_dispos')}</a></li>
-            <li><Link to="/resultats" className="hover:text-foreground transition-colors">{t('footer.carte_interactive')}</Link></li>
-            <li><a href="#quartiers" className="hover:text-foreground transition-colors">{t('footer.quartiers')}</a></li>
-            <li><a href="#testimonials" className="hover:text-foreground transition-colors">{t('footer.temoignages')}</a></li>
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h4 className="text-sm font-semibold text-foreground mb-4">{t('footer.contact')}</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-              {activeCity?.name}, {activeCity?.countryName}
-            </li>
-            <li className="flex items-center gap-2">
-              <Phone className="h-3.5 w-3.5 text-primary shrink-0" />
-              {country.support_whatsapp || `${activeCity?.phone_prefix} XX XX XX XX`}
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail className="h-3.5 w-3.5 text-primary shrink-0" />
-              {country.support_email || 'support@sapsaphouse.com'}
-            </li>
-          </ul>
-        </div>
-
-        {/* Réseaux sociaux */}
-        <div>
-          <h4 className="text-sm font-semibold text-foreground mb-4">{t('footer.suivez_nous')}</h4>
-          <div className="flex items-center gap-3">
-            <a href="#" className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors text-muted-foreground">
-              <Facebook className="h-4 w-4" />
-            </a>
-            <a href="#" className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors text-muted-foreground">
-              <Instagram className="h-4 w-4" />
-            </a>
-            <a href="#" className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors text-muted-foreground">
-              <MessageCircle className="h-4 w-4" />
-            </a>
-          </div>
-          <p className="text-xs text-muted-foreground mt-4">
-            {t('footer.propulse_par')} <span className="font-semibold text-primary">SapSap AI</span>
-          </p>
-        </div>
-      </div>
-
-      {/* Partenaires */}
-      <div className="mt-10 pt-8 border-t border-border">
-        <div className="flex flex-col items-center text-center mb-6">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground font-semibold">
-            {t('footer.confiance')}
-          </span>
-          <h4 className="text-base font-semibold text-foreground mt-1">{t('footer.partenaires')}</h4>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-          {[
-            { name: 'Coris Bank', tag: 'Financement' },
-            { name: 'Ecobank', tag: 'Banque' },
-            { name: 'Orange Money', tag: 'Paiement' },
-            { name: 'Chambre des Notaires', tag: 'Juridique' },
-            { name: 'Onatel', tag: 'Télécoms' },
-            { name: 'CCI-BF', tag: 'Institution' },
-          ].map((p) => (
-            <div
-              key={p.name}
-              className="group h-16 rounded-xl border border-border bg-background hover:bg-muted/50 hover:border-primary/30 transition-all flex flex-col items-center justify-center px-2"
-              title={`${p.name} — ${t('footer.tag_partenaire')} ${p.tag}`}
-            >
-              <span className="text-sm font-bold text-foreground/80 group-hover:text-primary transition-colors truncate max-w-full">
-                {p.name}
-              </span>
-              <span className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
-                {p.tag}
-              </span>
+        {/* Ordinateur et tablette : 4 colonnes */}
+        <nav aria-label="Pied de page" className="hidden md:grid grid-cols-4 gap-8">
+          {groups.map(g => (
+            <div key={g.key}>
+              <h2 className="text-sm font-semibold text-foreground mb-4">{g.title}</h2>
+              <Links links={g.links} />
             </div>
           ))}
-        </div>
-      </div>
+        </nav>
+        {/* Téléphone : blocs dépliants */}
+        <Accordion type="multiple" className="md:hidden border-t border-border">
+          {groups.map(g => (
+            <AccordionItem key={g.key} value={g.key}>
+              <AccordionTrigger className="text-sm font-semibold text-foreground">{g.title}</AccordionTrigger>
+              <AccordionContent><Links links={g.links} /></AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
 
-      {/* Bottom bar */}
-      <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-        <p>© {new Date().getFullYear()} SapSapHouse. {t('footer.tous_droits')}.</p>
-        <div className="flex items-center gap-4">
-          <a href="#" className="hover:text-foreground transition-colors">{t('footer.mentions')}</a>
-          <a href="#" className="hover:text-foreground transition-colors">{t('footer.confidentialite')}</a>
-          <a href="#" className="hover:text-foreground transition-colors">{t('footer.cgu')}</a>
+        <div className="mt-8 pt-6 border-t border-border grid gap-6 md:grid-cols-3 text-sm text-muted-foreground">
+          <ul className="space-y-2">
+            {info?.head_office && <li className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 text-primary shrink-0" />{info.head_office}</li>}
+            {info?.phone && <li className="flex items-center gap-2"><Phone className="h-4 w-4 text-primary shrink-0" /><a href={`tel:${info.phone.replace(/\s/g, '')}`} className="hover:text-foreground">{info.phone}</a></li>}
+            {wa && <li className="flex items-center gap-2"><MessageCircle className="h-4 w-4 text-primary shrink-0" /><a href={wa} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Écrire sur WhatsApp</a></li>}
+            {info?.email && <li className="flex items-center gap-2"><Mail className="h-4 w-4 text-primary shrink-0" /><a href={`mailto:${info.email}`} className="hover:text-foreground break-all">{info.email}</a></li>}
+          </ul>
+          <div className="space-y-3">
+            <p><span className="font-semibold text-foreground">Villes : </span>{CITIES.join(' · ')}</p>
+            <p><span className="font-semibold text-foreground">Moyens de paiement : </span>{PAYMENTS.join(' · ')}</p>
+          </div>
+          {socials.length > 0 && (
+            <div>
+              <p className="font-semibold text-foreground mb-2">Suivez-nous</p>
+              <div className="flex items-center gap-3">
+                {socials.map(({ label, href, Icon }) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}
+                    className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors">
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
 
-    </div>
-  </footer>
+        <p className="mt-8 pt-6 border-t border-border text-xs text-muted-foreground">© {new Date().getFullYear()} SapSapHouse. Tous droits réservés.</p>
+      </div>
+    </footer>
   );
 };
 

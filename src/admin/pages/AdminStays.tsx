@@ -123,7 +123,7 @@ function StaysTable() {
                   <tr key={r.id} className="align-top">
                     <td className="p-2.5 font-mono">{r.confirmation_number}<div className="text-[10px] text-muted-foreground font-sans">{new Date(r.created_at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div></td>
                     <td className="p-2.5 max-w-[180px]"><Link to={`/property/${r.property_id}`} target="_blank" className="font-semibold hover:underline line-clamp-2">{r.property_title}</Link><div className="text-muted-foreground">{r.property_quartier}</div></td>
-                    <td className="p-2.5">{r.user_name}<div className="text-muted-foreground">{r.user_phone}</div></td>
+                    <td className="p-2.5">{r.user_name}<div className="text-muted-foreground">{r.user_phone}</div>{r.occupant_name && <div className="mt-1 text-[11px]">Séjourne : <span className="font-semibold">{r.occupant_name}</span> · {r.occupant_phone}</div>}</td>
                     <td className="p-2.5 whitespace-nowrap">{fmtStayDate(r.check_in)}<br />→ {fmtStayDate(r.check_out)}</td>
                     <td className="p-2.5 text-right font-semibold whitespace-nowrap">{fmt(r.total_price)} F</td>
                     <td className="p-2.5"><StayStatusBadge status={r.status} />{r.owner_respond_by && r.status === 'paid_awaiting_owner' && <div className="mt-1 text-[10px] text-muted-foreground">avant {new Date(r.owner_respond_by).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>}</td>

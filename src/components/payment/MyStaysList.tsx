@@ -9,6 +9,8 @@ import { canPayStay } from '@/lib/paymentLogic';
 import { cancelMyStay, listMyStays, runBookingMaintenance, subscribeStays, RECEIPT_KIND_LABEL, type StayBundle } from '@/lib/paymentsService';
 import SimulatedPaymentPanel from './SimulatedPaymentPanel';
 import { StayStatusBadge, PaymentStatusBadge, fmtStayDate } from './StayBadges';
+import OccupantFields from './OccupantFields';
+import { canChangeOccupant, setReservationOccupant, todayKey, validateOccupant, type Occupant } from '@/lib/occupant';
 
 const fmt = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
 
@@ -16,6 +18,28 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
   const [stays, setStays] = useState<StayBundle[]>([]);
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState<StayBundle | null>(null);
+  const [editing, setEditing] = useState<StayBundle | null>(null);
+  const [forOther, setForOther] = useState(false);
+  const [occupant, setOccupant] = useState<Occupant>({ name: '', phone: '', relation: '' });
+  const [savingOccupant, setSavingOccupant] = useState(false);
+
+  const openOccupant = (s: StayBundle) => {
+    setForOther(!!s.occupant_name);
+    setOccupant({ name: s.occupant_name ?? '', phone: s.occupant_phone ?? '', relation: s.occupant_relation ?? '' });
+    setEditing(s);
+  };
+  const saveOccupant = async () => {
+    if (!editing) return;
+    const err = forOther ? validateOccupant(occupant) : null;
+    if (err) { toast.error(err); return; }
+    setSavingOccupant(true);
+    try {
+      await setReservationOccupant(editing.id, forOther ? occupant : null);
+      toast.success('Personne qui séjourne enregistrée');
+      setEditing(null); load();
+    } catch (e: any) { toast.error(e.message); }
+    finally { setSavingOccupant(false); }
+  };
 
   const load = useCallback(async () => {
     try { setStays(await listMyStays(userId)); }
@@ -56,6 +80,7 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
                 <p className="text-[11px] font-mono text-muted-foreground">{s.confirmation_number}</p>
                 <Link to={`/property/${s.property_id}`} className="font-semibold text-foreground hover:underline line-clamp-1">{s.property_title}</Link>
                 <p className="text-xs text-muted-foreground">{s.property_quartier} · {fmtStayDate(s.check_in)} → {fmtStayDate(s.check_out)} · {s.nights} nuit(s)</p>
+                <p className="text-xs text-muted-foreground break-words">Séjournera : <span className="font-semibold text-foreground">{s.occupant_name ? `${s.occupant_name} (${s.occupant_phone})` : 'Moi'}</span></p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 <StayStatusBadge status={s.status} />
@@ -82,6 +107,7 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
                   <Button size="sm" variant="outline" className="gap-1.5"><FileText className="h-3.5 w-3.5" /> {RECEIPT_KIND_LABEL[r.kind]}{r.version > 1 ? ` v${r.version}` : ''}</Button>
                 </Link>
               ))}
+              {canChangeOccupant(s, todayKey()) && <Button size="sm" variant="outline" onClick={() => openOccupant(s)}>Modifier la personne qui séjourne</Button>}
               {cancellable && <Button size="sm" variant="ghost" className="text-destructive ml-auto" onClick={() => cancel(s)}>Annuler</Button>}
             </div>
           </Card>
@@ -103,6 +129,17 @@ export default function MyStaysList({ userId, defaultPhone }: { userId: string; 
               onRestartBooking={() => { setPaying(null); load(); }}
             />
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!editing} onOpenChange={o => { if (!o) setEditing(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Personne qui séjourne</DialogTitle>
+            <DialogDescription>Modifiable jusqu’à la veille de l’arrivée.</DialogDescription>
+          </DialogHeader>
+          <OccupantFields forOther={forOther} occupant={occupant} onForOther={setForOther} onChange={setOccupant} />
+          <Button onClick={saveOccupant} disabled={savingOccupant} className="w-full">{savingOccupant ? 'Enregistrement…' : 'Enregistrer'}</Button>
         </DialogContent>
       </Dialog>
     </div>

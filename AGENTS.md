@@ -29,3 +29,9 @@
 
 - Listing content, media, POIs and private contact changes require server-enforced review; use review_listing_version for examined decisions and private listing-review broadcasts for manager refresh, so stale or unreviewed content cannot go public.
 - Official neighbourhoods live in `locations` and official nearby places in `pois` rows without a property; read and write them only through officialPlaces.ts, and merge them into form suggestions with pickWithOfficial, so the admin list and the listing form cannot diverge.
+- Public cards and detail headings render listingTitle/listingPlace from listingTitle.ts (generated from type, bedrooms, neighbourhood); the stored title is only the owner's optional short name, so every screen shows the same wording and nothing overflows.
+- Share links use listingShareUrl (/b/<ref>) resolved by ShortLink, so shared addresses stay short and survive detail-route changes.
+- The person staying is written only through set_reservation_occupant (payer only, until the day before arrival, owner notified); occupant.ts helpers are display/validation only.
+- Footer pages, company details and contact requests go through siteContent.ts: footerLinks lists fixed screens plus published site_pages only, contact requests are created only by submit_contact_request (honeypot + rate limit), and legal/contact values come from site_info, never hardcoded.
+- Optional tracking (audience, ads) runs only behind hasConsent from cookieConsent.ts; add any new tracker behind that check.
+

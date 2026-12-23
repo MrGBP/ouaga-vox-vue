@@ -36,7 +36,7 @@ function SupportGroup() {
   const [faq, setFaq] = useState<number | null>(null);
   const contact = async (kind: 'wa' | 'mail') => {
     const s = (await fetchCountrySupport(country.code).catch(() => null)) || {};
-    const wa = (s as any).support_whatsapp || country.support_whatsapp || '+22657976660';
+    const wa = (s as any).support_whatsapp || country.support_whatsapp || '+22650442595';
     const mail = (s as any).support_email || country.support_email || 'sapsaphouse@sapsaphouse.com';
     if (kind === 'wa') openWhatsApp(wa, 'Bonjour SapSapHouse, j’ai besoin d’aide.');
     else openEmail({ to: mail, subject: 'Demande d’assistance SapSapHouse' });

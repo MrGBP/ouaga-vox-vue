@@ -1,8 +1,10 @@
+import { listingTitle, listingPlace } from '@/lib/listingTitle';
+import VerifiedBadge from '@/components/VerifiedBadge';
 import { cardHighlights } from '@/lib/cardHighlights';
 import PropertyTypeIcon from '@/components/PropertyTypeIcon';
 import { forwardRef } from 'react';
 import { Heart } from 'lucide-react';
-import { getTypeLabel, type Property } from '@/lib/mockData';
+import { type Property } from '@/lib/mockData';
 import { displayPrice } from './ListingMap';
 
 interface Props {
@@ -29,7 +31,7 @@ const ListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, active, fa
       </div>
       <div className="flex-1 min-w-0 flex flex-col py-1">
         <div className="flex items-start gap-2">
-          <h3 className="flex-1 text-[15px] font-semibold text-foreground leading-snug line-clamp-2">{p.title}</h3>
+          <h3 className="flex-1 text-[15px] font-semibold text-foreground leading-snug line-clamp-1">{listingTitle(p)}</h3>
           <button
             onClick={(e) => { e.stopPropagation(); onToggleFavorite(p.id); }}
             aria-label="Coup de cœur"
@@ -38,14 +40,14 @@ const ListingCard = forwardRef<HTMLDivElement, Props>(({ property: p, active, fa
             <Heart className={`h-[18px] w-[18px] ${favorite ? 'fill-secondary text-secondary' : 'text-muted-foreground'}`} />
           </button>
         </div>
-        <p className="text-xs text-muted-foreground mt-0.5">{p.quartier}</p>
+        <p className="text-xs text-muted-foreground mt-0.5 truncate">{listingPlace(p)}</p>
         {cardHighlights(p).length > 0 && (
           <ul className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
             {cardHighlights(p).map(h => <li key={h.key} className="after:content-['·'] after:ml-2 last:after:content-none">{h.label}</li>)}
           </ul>
         )}
         <div className="mt-auto flex items-end justify-between pt-3">
-          <span className="flex items-center gap-1 text-[11px] text-muted-foreground"><PropertyTypeIcon type={p.type} size={16} />{getTypeLabel(p.type)}</span>
+          <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><PropertyTypeIcon type={p.type} size={16} /><VerifiedBadge className="bg-primary/10 text-primary" /></span>
           <span className="text-base font-bold text-secondary">
             {new Intl.NumberFormat('fr-FR').format(value)} FCFA<span className="text-xs font-medium text-muted-foreground"> / {mode}</span>
           </span>

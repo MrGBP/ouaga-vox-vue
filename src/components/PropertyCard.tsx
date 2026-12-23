@@ -1,3 +1,5 @@
+import { listingTitle, listingPlace } from '@/lib/listingTitle';
+import VerifiedBadge from '@/components/VerifiedBadge';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -114,7 +116,7 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
 
       {/* Content */}
       <div className="p-4">
-        <h3 className="font-semibold text-base text-foreground line-clamp-1 mb-2">{property.title}</h3>
+        <h3 className="font-semibold text-base text-foreground line-clamp-1 mb-2">{listingTitle(property)}</h3>
 
         {/* Pricing: simple — one line, /nuit if furnished else /mois */}
         <div className="mb-3">
@@ -130,7 +132,8 @@ const PropertyCard = ({ property, onViewDetails, isFavorite = false, onToggleFav
         {/* Vignette épurée : les caractéristiques détaillées vivent dans la fiche du bien */}
         <div className="flex items-center gap-1 text-sm text-muted-foreground">
           <PropertyTypeIcon type={property.type} size={16} />
-          <span className="truncate">{property.quartier}</span>
+          <span className="truncate">{listingPlace(property)}</span>
+          <VerifiedBadge className="ml-auto bg-primary/10 text-primary" />
         </div>
         {cardHighlights(property).length > 0 && (
           <ul className="mt-1.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">

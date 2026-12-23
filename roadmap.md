@@ -61,3 +61,27 @@
 - [x] Écran admin « Quartiers et lieux » : quartiers officiels par ville, lieux proches officiels, quartiers saisis avec « Autre ».
 - [x] Formulaire : option « Autre » pour le quartier, lieux officiels proposés avant les suggestions automatiques.
 - [x] Vérifier le parcours complet (6 contrôles, quartier et lieu temporaires supprimés).
+
+## Lot 4 — Affichage public
+- [x] Cartes : titre généré (type, chambres, quartier), quartier et ville, badge « Vérifié », même hauteur, sans description.
+- [x] Nom court facultatif (40 caractères) ; description en 3 lignes puis « Lire la suite ».
+- [x] Fiche dans l'ordre : photos, titre, lieu, prix, pièces, équipements, lieux proches, description, référence.
+- [x] Lien court /b/BN-1024 et partage (WhatsApp, copier le lien).
+- [ ] Hero de l'accueil : photos réelles de biens publiés, case admin « Mettre en avant », boutons par ville.
+- [ ] Aperçu WhatsApp/Facebook du lien partagé avec titre, prix et photo du bien (image 1200 x 630).
+
+## Lot 6 — Réserver pour quelqu'un d'autre
+- [x] « Qui va séjourner ? » (Moi / Une autre personne : nom, téléphone, lien), rappel pièce d'identité avant paiement.
+- [x] Le propriétaire et l'admin voient la personne qui séjourne et « Réservé par » ; modification jusqu'à la veille, propriétaire prévenu.
+- [ ] Envoyer les informations d'arrivée à la personne qui séjourne (bloqué : aucun service d'envoi SMS/WhatsApp branché).
+
+## Lot 8 — Footer, pages, contact, cookies
+- [x] Pied de page en 4 colonnes (blocs dépliants sur téléphone), coordonnées réelles, aucun lien vers une page non publiée.
+- [x] Admin « Pages du site » : titre, contenu, brouillon/publiée, date, historique ; pages créées en brouillon sans contenu.
+- [x] Page « Remboursement et annulation », liée depuis la fiche et avant le paiement.
+- [x] Formulaire de contact avec numéro de demande, boîte admin (nouveau, en cours, traité), alerte, bouton WhatsApp.
+- [x] Bandeau cookies à 3 boutons égaux, choix gardé 6 mois ; mentions légales remplies par l'admin.
+- [x] Vérifier les trois lots à l'écran (6 contrôles, données de test supprimées).
+- [ ] Textes des pages du pied de page (en attente des textes), RCCM, IFU, hébergeur et e-mail de contact (en attente).
+- [ ] Brancher le Pixel Meta derrière l'accord « Publicité » (en attente de l'identifiant du Pixel).
+

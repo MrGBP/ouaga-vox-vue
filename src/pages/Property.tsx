@@ -1,3 +1,4 @@
+import { listingTitle, listingPlace, listingShortName, listingShareUrl } from '@/lib/listingTitle';
 import { storedPriceUnit, nightlyPrice } from '@/lib/pricing';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -160,10 +161,10 @@ const PropertyPage = () => {
 
   const handleShare = async () => {
     if (!property) return;
-    const url = window.location.href;
-    const text = `🏠 ${property.title} — ${property.quartier}`;
+    const url = listingShareUrl(property as any, window.location.origin);
+    const text = `${listingTitle(property)} — ${listingPlace(property as any)}`;
     if (navigator.share) {
-      try { await navigator.share({ title: property.title, text, url }); return; } catch {}
+      try { await navigator.share({ title: listingTitle(property), text, url }); return; } catch {}
     }
     try { await navigator.clipboard.writeText(url); toast({ title: '🔗 Lien copié' }); } catch {}
   };
@@ -323,11 +324,12 @@ const PropertyPage = () => {
                   )}
                 </div>
                 <h1 className="font-display text-3xl lg:text-4xl font-bold text-foreground tracking-tight">
-                  {property.title}
+                  {listingTitle(property)}
                 </h1>
+                {listingShortName(property) && <p className="mt-1 text-lg text-muted-foreground break-words">« {listingShortName(property)} »</p>}
                 <p className="mt-2 text-muted-foreground flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4" /> {property.quartier}
-                  {property.address && <span className="text-sm">· {property.address}</span>}
+                  <MapPin className="h-4 w-4" /> {listingPlace(property as any)}
+                  {property.address && property.address.trim().toLowerCase() !== (property.quartier || '').trim().toLowerCase() && <span className="text-sm">· {property.address}</span>}
                 </p>
               </div>
             </div>

@@ -75,7 +75,7 @@ export default function OwnerStaysPanel() {
                   <StayStatusBadge status={s.status} />
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {s.guests_count} pers. · {s.user_name}</span>
+                  <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {s.guests_count} pers. · {s.occupant_name ? `Séjourne : ${s.occupant_name} (${s.occupant_phone}) · Réservé par ${s.user_name}` : s.user_name}</span>
                   <span className="font-semibold text-foreground">{fmt(s.total_price)} FCFA</span>
                   {s.owner_respond_by && (
                     <span className={`flex items-center gap-1 ${late ? 'text-destructive font-semibold' : ''}`}>
@@ -107,7 +107,7 @@ export default function OwnerStaysPanel() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate text-foreground">{s.property_title}</p>
-                  <p className="text-xs text-muted-foreground">{fmtStayDate(s.check_in)} → {fmtStayDate(s.check_out)} · {s.user_name} · {fmt(s.total_price)} FCFA</p>
+                  <p className="text-xs text-muted-foreground">{fmtStayDate(s.check_in)} → {fmtStayDate(s.check_out)} · {s.occupant_name ? `${s.occupant_name} (réservé par ${s.user_name})` : s.user_name} · {fmt(s.total_price)} FCFA</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <StayStatusBadge status={s.status} />

@@ -21,6 +21,8 @@ import AdminStays from '@/admin/pages/AdminStays';
 import AdminPayments from '@/admin/pages/AdminPayments';
 import AdminNotifications from '@/admin/pages/AdminNotifications';
 import AdminPlaces from '@/admin/pages/AdminPlaces';
+import AdminPages from '@/admin/pages/AdminPages';
+import AdminContactRequests from '@/admin/pages/AdminContactRequests';
 import { useAuth } from '@/hooks/useAuth';
 
 function AdminProtected() {
@@ -63,6 +65,8 @@ function AdminProtected() {
             <Route path="settings" element={<AdminSettings />} />
             <Route path="pays" element={<AdminCountries />} />
             <Route path="lieux" element={<AdminPlaces />} />
+            <Route path="pages" element={<AdminPages />} />
+            <Route path="demandes" element={<AdminContactRequests />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>

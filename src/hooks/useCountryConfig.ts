@@ -25,7 +25,7 @@ const FALLBACK: CountryConfig = {
   currency_symbol: 'FCFA',
   language: 'fr',
   support_email: 'support@sapsaphouse.com',
-  support_whatsapp: '+22657976660',
+  support_whatsapp: '+22650442595',
   commission_rate: 6,
   enabled: true,
 };

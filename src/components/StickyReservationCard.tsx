@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar } from 'lucide-react';
@@ -54,6 +55,7 @@ const StickyReservationCard = ({ property }: Props) => {
           <Calendar className="h-4 w-4 mr-2" />
           {furnished ? `Réserver · ${fmt(nightly ?? property.price)} ${currency}/${nightly !== null ? 'nuit' : 'mois'}` : 'Faire une demande'}
         </Button>
+        <p className="mt-3 text-center text-xs text-muted-foreground"><Link to="/remboursement-annulation" className="underline hover:text-foreground">Remboursement et annulation</Link></p>
 
       </motion.aside>
 

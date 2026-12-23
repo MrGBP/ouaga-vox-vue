@@ -90,6 +90,55 @@ export type Database = {
           },
         ]
       }
+      contact_requests: {
+        Row: {
+          created_at: string
+          email: string | null
+          handled_by: string | null
+          id: string
+          message: string
+          name: string
+          phone: string
+          property_ref: string | null
+          status: string
+          subject: string
+          ticket_number: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          handled_by?: string | null
+          id?: string
+          message: string
+          name: string
+          phone: string
+          property_ref?: string | null
+          status?: string
+          subject: string
+          ticket_number: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          handled_by?: string | null
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+          property_ref?: string | null
+          status?: string
+          subject?: string
+          ticket_number?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       country_configs: {
         Row: {
           code: string
@@ -1005,6 +1054,10 @@ export type Database = {
           id: string
           message: string | null
           nights: number
+          occupant_name: string | null
+          occupant_phone: string | null
+          occupant_relation: string | null
+          occupant_updated_at: string | null
           owner_decision_at: string | null
           owner_reminder_at: string | null
           owner_respond_by: string | null
@@ -1034,6 +1087,10 @@ export type Database = {
           id?: string
           message?: string | null
           nights: number
+          occupant_name?: string | null
+          occupant_phone?: string | null
+          occupant_relation?: string | null
+          occupant_updated_at?: string | null
           owner_decision_at?: string | null
           owner_reminder_at?: string | null
           owner_respond_by?: string | null
@@ -1062,6 +1119,10 @@ export type Database = {
           id?: string
           message?: string | null
           nights?: number
+          occupant_name?: string | null
+          occupant_phone?: string | null
+          occupant_relation?: string | null
+          occupant_updated_at?: string | null
           owner_decision_at?: string | null
           owner_reminder_at?: string | null
           owner_respond_by?: string | null
@@ -1323,6 +1384,98 @@ export type Database = {
         }
         Relationships: []
       }
+      site_info: {
+        Row: {
+          data: NonNullable<Json>
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_page_versions: {
+        Row: {
+          content: string
+          id: string
+          saved_at: string
+          saved_by: string | null
+          slug: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          id?: string
+          saved_at: string
+          saved_by?: string | null
+          slug: string
+          status: string
+          title: string
+        }
+        Update: {
+          content?: string
+          id?: string
+          saved_at?: string
+          saved_by?: string | null
+          slug?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_page_versions_slug_fkey"
+            columns: ["slug"]
+            isOneToOne: false
+            referencedRelation: "site_pages"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      site_pages: {
+        Row: {
+          content: string
+          footer_group: string
+          slug: string
+          sort_order: number
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          footer_group: string
+          slug: string
+          sort_order?: number
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          content?: string
+          footer_group?: string
+          slug?: string
+          sort_order?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       staff_access: {
         Row: {
           created_at: string
@@ -1415,6 +1568,10 @@ export type Database = {
           id: string
           message: string | null
           nights: number
+          occupant_name: string | null
+          occupant_phone: string | null
+          occupant_relation: string | null
+          occupant_updated_at: string | null
           owner_decision_at: string | null
           owner_reminder_at: string | null
           owner_respond_by: string | null
@@ -1607,6 +1764,10 @@ export type Database = {
           id: string
           message: string | null
           nights: number
+          occupant_name: string | null
+          occupant_phone: string | null
+          occupant_relation: string | null
+          occupant_updated_at: string | null
           owner_decision_at: string | null
           owner_reminder_at: string | null
           owner_respond_by: string | null
@@ -1657,6 +1818,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_reservation_occupant: {
+        Args: { _id: string; _name: string; _phone: string; _relation?: string }
+        Returns: undefined
+      }
       setting_value: { Args: { _default: Json; _key: string }; Returns: Json }
       staff_resolve_duplicate: {
         Args: {
@@ -1670,6 +1835,18 @@ export type Database = {
       staff_review_property: {
         Args: { _decision: string; _id: string; _note?: string }
         Returns: undefined
+      }
+      submit_contact_request: {
+        Args: {
+          _email: string
+          _message: string
+          _name: string
+          _phone: string
+          _property_ref: string
+          _subject: string
+          _website?: string
+        }
+        Returns: string
       }
       suggest_alternatives: {
         Args: {

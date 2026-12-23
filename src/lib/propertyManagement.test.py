@@ -7,7 +7,7 @@ from urllib.parse import unquote_plus
 from playwright.async_api import async_playwright,expect
 from lovable_playwright_defaults import signed_in_context
 OUT=Path('/tmp/browser/property-management')
-TITLE='Vérification gestion SapSapHouse — temporaire'
+TITLE='Test gestion SapSapHouse temporaire'
 async def main():
  OUT.mkdir(parents=True,exist_ok=True)
  async with async_playwright() as p:
@@ -30,6 +30,7 @@ async def main():
    await c.route('**/overpass-api.de/**',overpass)
    await page.goto('http://localhost:8080/proprietaire/biens',wait_until='domcontentloaded')
    await expect(page.get_by_role('button',name='Publier un bien',exact=True)).to_be_visible()
+   await page.get_by_role('dialog',name='Choix des cookies').get_by_role('button',name='Refuser',exact=True).click()
    await page.get_by_role('button',name='Publier un bien',exact=True).click()
    await page.get_by_role('textbox',name='Villa moderne à Tampouy',exact=True).fill(TITLE)
    await page.get_by_role('textbox',name='Décris ton bien (min. 20 caractères)…',exact=True).fill('Annonce temporaire pour vérifier la gestion des biens et la synchronisation du tarif à la nuitée.')
@@ -102,7 +103,9 @@ async def main():
     else: await route.continue_()
    await c.route('**/rest/v1/properties?**',detail)
    await page.goto('http://localhost:8080/bien/'+created,wait_until='domcontentloaded')
-   await expect(page.get_by_role('heading',name=TITLE,exact=True,level=1)).to_be_visible()
+   # Public heading is the generated title; the owner's short name is shown under it.
+   await expect(page.get_by_role('heading',name=re.compile(r' · Zogona$'),level=1)).to_be_visible()
+   await expect(page.get_by_text('« '+TITLE+' »',exact=True).first).to_be_visible()
    await expect(page.get_by_text('Référence du bien : #'+ref,exact=True)).to_be_visible()
    await expect(page.get_by_text(re.compile('25.300')).filter(visible=True).first).to_be_visible()
    await page.screenshot(path=str(OUT/'public.png'))

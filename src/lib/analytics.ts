@@ -5,6 +5,7 @@
 //   Failures are swallowed so analytics never breaks the UX.
 
 import { supabase } from '@/integrations/supabase/client';
+import { hasConsent } from '@/lib/cookieConsent';
 
 export type AnalyticsEvent =
   | 'property_viewed'
@@ -42,6 +43,9 @@ export function track(event: AnalyticsEvent, props: TrackOptions = {}): void {
     // eslint-disable-next-line no-console
     console.log(`[analytics] ${event}`, props);
   }
+
+  // Mesure d'audience : jamais sans l'accord donné dans le bandeau cookies.
+  if (!hasConsent('audience')) return;
 
   // Best-effort cloud insert (silently noop if table missing or no auth required)
   try {

@@ -39,6 +39,9 @@ export interface ReceiptRow {
 }
 
 export interface StayRow {
+  occupant_name?: string | null;
+  occupant_phone?: string | null;
+  occupant_relation?: string | null;
   id: string;
   confirmation_number: string;
   property_id: string;
