@@ -1,4 +1,7 @@
 # Homepage update
+## Avis clients
+- [x] Remplacer tous les témoignages fictifs par le bloc vide et vérifier ordinateur/téléphone.
+- [x] Envoyer un avis connecté dans la boîte admin existante avec l’objet « Avis » ; vérifier le refus sans connexion (5 contrôles réussis, avis temporaire supprimé).
 ## Carte depuis la fiche — ordinateur
 - [x] Isoler le bien et ses lieux proches, adapter sa vignette et montrer quelques biens similaires séparés.
 - [x] Vérifier le retour carte → fiche → liste précédente → écran d’origine, sans modifier le téléphone.

@@ -109,7 +109,7 @@ export const CANCELLATION_TIERS = [
 ];
 
 // ── Demandes de contact ──
-export const CONTACT_SUBJECTS = ['Réservation', 'Paiement', 'Remboursement ou annulation', 'Publier un bien', 'Problème technique', 'Autre'] as const;
+export const CONTACT_SUBJECTS = ['Réservation', 'Paiement', 'Remboursement ou annulation', 'Publier un bien', 'Problème technique', 'Autre', 'Avis'] as const;
 export interface ContactInput { name: string; phone: string; email: string; subject: string; propertyRef: string; message: string; website: string }
 
 export function validateContact(c: ContactInput): Partial<Record<keyof ContactInput, string>> {
@@ -123,6 +123,10 @@ export function validateContact(c: ContactInput): Partial<Record<keyof ContactIn
 }
 /** Renvoie le numéro de demande. */
 export async function submitContactRequest(c: ContactInput): Promise<string> {
+  if (c.subject === 'Avis') {
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) throw new Error('Connectez-vous pour laisser un avis.');
+  }
   const { data, error } = await db.rpc('submit_contact_request', {
     _name: c.name, _phone: c.phone, _email: c.email || null, _subject: c.subject,
     _property_ref: c.propertyRef || null, _message: c.message, _website: c.website || null,

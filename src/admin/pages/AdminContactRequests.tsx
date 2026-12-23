@@ -28,7 +28,7 @@ export default function AdminContactRequests() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-bold text-foreground flex items-center gap-2"><Inbox className="h-5 w-5" /> Demandes de contact</h1>
-        <p className="text-sm text-muted-foreground">Messages envoyés depuis la page Contact.</p>
+        <p className="text-sm text-muted-foreground">Demandes de contact et avis envoyés à SapSapHouse.</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => setParam('etat', '')} className={`h-9 rounded-lg px-3 text-xs font-semibold ${!filter ? 'bg-primary text-primary-foreground' : 'bg-card border border-border'}`}>Toutes ({all.length})</button>
