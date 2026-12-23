@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test';
 import { withFurnishedDefaults } from './furnishedDefaults.ts';
-import { pickNearbyPois } from './poiAutofill.ts';
+import { pickNearbyPois, pickWithOfficial } from './poiAutofill.ts';
 
 describe('équipements de base du meublé', () => {
   it('coche climatisation, ventilateur, cuisine équipée et frigo sans retirer les autres', () => {
@@ -18,5 +18,11 @@ describe('lieux proches pré-remplis', () => {
       at('gare', 'transport', 0.004), at('marche', 'market', 0.003), at('hors-zone', 'bank', 0.05),
     ], 12.37, -1.52);
     expect(picked.map(p => p.id)).toEqual(['gare', 'marche', 'pharma', 'resto']);
+  });
+  it('préfère le lieu officiel, même plus éloigné, et complète avec les autres catégories', () => {
+    const picked = pickWithOfficial(
+      [at('gare-officielle', 'transport', 0.005)],
+      [at('arret-proche', 'transport', 0.001), at('pharma', 'pharmacy', 0.002)], 12.37, -1.52);
+    expect(picked.map(p => p.id)).toEqual(['gare-officielle', 'pharma']);
   });
 });

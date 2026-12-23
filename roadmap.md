@@ -44,13 +44,20 @@
 - [x] Alerte doublons : même bien posté par des propriétaires différents, décision admin/collaborateur, publication bloquée tant que l'alerte est ouverte.
 
 ## Gestion des biens
-- [ ] Synchroniser le prix à la nuitée du formulaire au séjour, conserver les anciens prix mensuels sans les réinterpréter.
-- [ ] Référence courte unique, visible propriétaire/admin et discrète sur la fiche publique.
-- [ ] Ville/quartier : pré-remplir des lieux proches réels, modifiables et supprimables.
-- [ ] Pré-cocher les équipements de base du meublé en permettant de les retirer.
-- [ ] Vérifier formulaires, cartes, fiches, prix et références.
+- [x] Synchroniser le prix à la nuitée du formulaire au séjour, conserver les anciens prix mensuels sans les réinterpréter.
+- [x] Référence courte unique, visible propriétaire/admin et discrète sur la fiche publique.
+- [x] Ville/quartier : pré-remplir des lieux proches réels, modifiables et supprimables.
+- [x] Pré-cocher les équipements de base du meublé en permettant de les retirer.
+- [x] Vérifier formulaires, cartes, fiches, prix et références (6 contrôles, annonce temporaire supprimée).
 
 ## Lot 1 — Validation et statuts
 - [x] Révision obligatoire des créations, modifications et médias ; cinq états et refus motivé.
 - [x] Décisions uniques, actualisation des listes et historique privé.
 - [x] Vérifier le parcours complet et les protections de publication (7 contrôles, annonce temporaire supprimée).
+
+## Lot 2 — Fiche et identification du bien
+- [x] Copier la référence en un clic (propriétaire, validation, admin, fiche publique).
+- [x] Rechercher un bien par référence, titre ou quartier dans Biens, Modération et Validation.
+- [x] Écran admin « Quartiers et lieux » : quartiers officiels par ville, lieux proches officiels, quartiers saisis avec « Autre ».
+- [x] Formulaire : option « Autre » pour le quartier, lieux officiels proposés avant les suggestions automatiques.
+- [x] Vérifier le parcours complet (6 contrôles, quartier et lieu temporaires supprimés).

@@ -11,6 +11,9 @@ import PropertyImage from '@/components/PropertyImage';
 import { ADMIN_STATUS_LABEL } from '../lib/ownerService';
 import { REVIEWABLE_STATUSES } from '@/lib/agentAccess';
 import DuplicateAlerts from '@/components/staff/DuplicateAlerts';
+import RefBadge from '@/components/RefBadge';
+import ListingSearchInput, { useListingSearch } from '@/components/staff/ListingSearchInput';
+import { matchesListingSearch } from '@/lib/listingSearch';
 
 type Row = {
   id: string;
@@ -32,6 +35,7 @@ export default function StaffValidation() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [search, setSearch] = useListingSearch();
 
   const reload = async () => {
     setLoading(true);
@@ -63,6 +67,8 @@ export default function StaffValidation() {
     void reload();
   };
 
+  const shown = items.filter(i => matchesListingSearch(i, search));
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -77,13 +83,15 @@ export default function StaffValidation() {
 
       <DuplicateAlerts onChanged={() => void reload()} />
 
+      <ListingSearchInput value={search} onChange={setSearch} />
+
       {loading ? (
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
-      ) : items.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">Aucune annonce en attente de validation.</Card>
+      ) : shown.length === 0 ? (
+        <Card className="p-10 text-center text-sm text-muted-foreground">{search.trim() ? 'Aucune annonce en attente ne correspond à cette recherche.' : 'Aucune annonce en attente de validation.'}</Card>
       ) : (
         <div className="grid gap-3">
-          {items.map(row => {
+          {shown.map(row => {
             const open = openId === row.id;
             const c = contacts[row.id];
             return (
@@ -97,7 +105,7 @@ export default function StaffValidation() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-sm truncate">{row.title}</h3>
-                      {row.ref_code && <span className="text-[11px] font-semibold text-primary select-all">#{row.ref_code}</span>}
+                      <RefBadge refCode={row.ref_code} />
                       <Badge variant="outline" className={ADMIN_STATUS_LABEL[row.admin_status].color}>{ADMIN_STATUS_LABEL[row.admin_status].label}</Badge>
                     </div>
                     <p className="text-xs text-muted-foreground truncate">{row.type} · {row.quartier}</p>

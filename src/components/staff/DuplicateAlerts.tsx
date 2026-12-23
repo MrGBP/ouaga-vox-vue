@@ -1,3 +1,4 @@
+import RefBadge from '@/components/RefBadge';
 import { nightlyPrice } from '@/lib/pricing';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -55,7 +56,7 @@ export default function DuplicateAlerts({ onChanged }: { onChanged?: () => void 
           </div>
           <div className="min-w-0">
             <p className="text-sm font-semibold truncate">{p.title}</p>
-            {p.ref_code && <p className="text-[11px] text-primary select-all">#{p.ref_code}</p>}
+            <div><RefBadge refCode={p.ref_code} className="text-[11px] text-primary" /></div>
             <p className="text-xs text-muted-foreground truncate">{p.type} · {p.quartier} · {p.address}</p>
             <p className="text-xs">
               <span className="font-bold text-primary">{nightlyPrice(p).toLocaleString('fr-FR')} FCFA / nuit</span>

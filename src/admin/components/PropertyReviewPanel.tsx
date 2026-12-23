@@ -1,3 +1,4 @@
+import RefBadge from '@/components/RefBadge';
 import { useQuery } from '@tanstack/react-query';
 import { ADMIN_STATUS_LABEL } from '@/owner/lib/ownerService';
 import { nightlyPrice } from '@/lib/pricing';
@@ -171,7 +172,7 @@ export default function PropertyReviewPanel({ propertyId, onClose, onChanged }: 
               <h4 className="text-xs font-bold uppercase text-muted-foreground mb-1.5">Caractéristiques</h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                 <Stat label="Prix / nuit" value={`${nightlyPrice(property).toLocaleString('fr-FR')} F`} />
-                {property.ref_code && <Stat label="Référence du bien" value={`#${property.ref_code}`} />}
+                {property.ref_code && <Stat label="Référence du bien" value={<RefBadge refCode={property.ref_code} className="text-xs font-semibold text-foreground" />} />}
                 <Stat label="Surface" value={property.surface_area ? `${property.surface_area} m²` : '—'} />
                 <Stat label="Étage" value={floor !== null ? String(floor) : '—'} />
                 {commercial ? (

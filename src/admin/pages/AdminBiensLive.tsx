@@ -14,11 +14,16 @@ import PropertyReviewPanel from '@/admin/components/PropertyReviewPanel';
 import OwnerPropertyFormModal from '@/owner/components/OwnerPropertyFormModal';
 import type { OwnerPropertyRow } from '@/owner/lib/ownerService';
 import { useAuth } from '@/hooks/useAuth';
+import RefBadge from '@/components/RefBadge';
+import ListingSearchInput, { useListingSearch } from '@/components/staff/ListingSearchInput';
+import { matchesListingSearch } from '@/lib/listingSearch';
 
 export default function AdminBiensLive() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { data: items = [], isLoading: loading, error } = useQuery({ queryKey: ['admin-production-properties'], queryFn: fetchAllPropertiesAdmin });
+  const { data: allItems = [], isLoading: loading, error } = useQuery({ queryKey: ['admin-production-properties'], queryFn: fetchAllPropertiesAdmin });
+  const [search, setSearch] = useListingSearch();
+  const items = allItems.filter(p => matchesListingSearch(p, search));
   const [editing, setEditing] = useState<OwnerPropertyRow | null>(null);
   const [creating, setCreating] = useState(false);
   const [reviewId, setReviewId] = useState<string | null>(null);
@@ -77,6 +82,8 @@ export default function AdminBiensLive() {
         </button>
       </div>
 
+      <ListingSearchInput value={search} onChange={setSearch} />
+
       {error ? <div role="alert">Impossible de charger les biens. <button onClick={() => void reload()}>Réessayer</button></div> : loading ? <p className="text-xs text-muted-foreground">Chargement…</p> : (
         <div className="rounded-xl border border-border bg-card overflow-hidden">
           <table className="w-full text-xs">
@@ -92,14 +99,14 @@ export default function AdminBiensLive() {
             </thead>
             <tbody>
               {items.length === 0 && (
-                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">Aucun bien en base. Crée le premier !</td></tr>
+                <tr><td colSpan={6} className="p-6 text-center text-muted-foreground">{search ? 'Aucun bien ne correspond à cette recherche.' : 'Aucun bien en base. Crée le premier !'}</td></tr>
               )}
               {items.map(p => {
                 const current = (p as any).admin_status ?? 'pending';
                 const cc = ((p as any).country_code || (p as any).country || '—').toString().toUpperCase();
                 return (
                   <tr key={p.id} className="border-t border-border hover:bg-muted/40">
-                    <td className="p-2.5 font-medium">{p.title}{p.ref_code && <p className="text-[11px] text-primary select-all">#{p.ref_code}</p>}</td>
+                    <td className="p-2.5 font-medium">{p.title}<div><RefBadge refCode={p.ref_code} className="text-[11px] text-primary" /></div></td>
                     <td className="p-2.5 text-muted-foreground">{cc}</td>
                     <td className="p-2.5 text-muted-foreground">{p.quartier}</td>
                     <td className="p-2.5 text-right">{nightlyPrice(p).toLocaleString('fr-FR')} / nuit</td>

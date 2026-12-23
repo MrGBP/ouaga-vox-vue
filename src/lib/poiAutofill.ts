@@ -26,3 +26,10 @@ export function pickNearbyPois<T extends PoiCandidate>(candidates: T[], lat: num
     .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1].d - b[1].d)
     .slice(0, max).map(e => e[1].c);
 }
+
+/** Official places come first: an automatic suggestion is kept only for a kind of place the official list lacks nearby. */
+export function pickWithOfficial<T extends PoiCandidate>(official: T[], others: T[], lat: number, lng: number, max = AUTO_POI_MAX): T[] {
+  const kept = pickNearbyPois(official, lat, lng, max);
+  const covered = new Set(kept.map(p => p.type));
+  return pickNearbyPois([...kept, ...others.filter(o => !covered.has(o.type))], lat, lng, max);
+}

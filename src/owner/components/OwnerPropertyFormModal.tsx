@@ -1,6 +1,10 @@
 import { nightlyPrice, storedPriceUnit, monthlyToNightly } from '@/lib/pricing';
 import { withFurnishedDefaults } from '@/lib/furnishedDefaults';
-import { pickNearbyPois } from '@/lib/poiAutofill';
+import { pickWithOfficial } from '@/lib/poiAutofill';
+import { useQuery } from '@tanstack/react-query';
+import { fetchOfficialPoisNear, formPoiType } from '@/lib/officialPlaces';
+import { fetchLocations } from '@/lib/locationsService';
+import RefBadge from '@/components/RefBadge';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { X, Plus, Upload, Link2, Trash2, Image as ImageIcon, Video, Globe, MapPin, Sparkles, Info, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -127,6 +131,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [refCode, setRefCode] = useState<string | null>(null);
   const [city, setCity] = useState('');
   const autoPoiSeen = useRef(new Set<string>());
+  // A saved listing keeps the places its author chose: suggestions are added again only after the location changes.
+  const autoFillArmed = useRef(true);
   const [locationReady, setLocationReady] = useState(false);
   const [poiRevision, setPoiRevision] = useState(0);
   const [monthlyDiscount, setMonthlyDiscount] = useState(0);
@@ -186,9 +192,27 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       .filter(Boolean) as Array<{ id: string; name: string; latitude: number; longitude: number; type: string; emoji: string; label: string; labelEn: string }>;
   }, [osmPois]);
 
+  // Official places kept by SapSapHouse are proposed before the automatic map suggestions.
+  const { data: officialNear, isFetching: officialLoading } = useQuery({
+    queryKey: ['official-pois-near', overpassEnabled ? lat.toFixed(4) : null, overpassEnabled ? lng.toFixed(4) : null],
+    queryFn: () => fetchOfficialPoisNear(lat, lng),
+    enabled: overpassEnabled, staleTime: 60_000,
+  });
+  const officialSuggestions = useMemo(() => (overpassEnabled ? officialNear ?? [] : []).flatMap(p => {
+    const preset = POI_TYPES.find(t => t.value === formPoiType(p.type));
+    return preset ? [{ id: `off_${p.id}`, name: p.name, latitude: p.latitude, longitude: p.longitude, type: preset.value as string, emoji: preset.emoji, label: preset.label, labelEn: preset.labelEn, official: true }] : [];
+  }), [officialNear, overpassEnabled]);
+  const realOsmSuggestions = useMemo(() => osmSuggestions.filter(p => p.id.startsWith('op_')).map(p => ({ ...p, official: false })), [osmSuggestions]);
+  const placeSuggestions = useMemo(() => [...officialSuggestions, ...realOsmSuggestions], [officialSuggestions, realOsmSuggestions]);
+
+  // Official neighbourhoods of the chosen country; any other name is kept as « Autre ».
+  const { data: officialLocations } = useQuery({ queryKey: ['form-locations', selectedCountry], queryFn: () => fetchLocations(selectedCountry), enabled: open });
+  const otherQuartier = !!quartier.trim() && !!officialLocations
+    && !officialLocations.some(l => l.quartier.toLowerCase() === quartier.trim().toLowerCase() && (!city || l.city.toLowerCase() === city.toLowerCase()));
+
   useEffect(() => {
-    if (!overpassEnabled || osmLoading || osmError) return;
-    const picked = pickNearbyPois(osmSuggestions.filter(p => p.id.startsWith('op_')), lat, lng)
+    if (!overpassEnabled || osmLoading || officialLoading || !autoFillArmed.current) return;
+    const picked = pickWithOfficial(officialSuggestions, realOsmSuggestions, lat, lng)
       .filter(p => !autoPoiSeen.current.has(`osm_${p.id}`));
     if (!picked.length) return;
     // Mark candidates outside the state updater: React may evaluate an updater twice.
@@ -202,7 +226,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       }
       return next.length === prev.length ? prev : next;
     });
-  }, [overpassEnabled, osmLoading, osmError, osmSuggestions, lat, lng, poiRevision]);
+  }, [overpassEnabled, osmLoading, officialLoading, officialSuggestions, realOsmSuggestions, lat, lng, poiRevision]);
 
   const changeType = (next: string) => {
     if (isTypeFurnished(next) && !isTypeFurnished(type)) setFeatures(withFurnishedDefaults);
@@ -210,6 +234,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   };
 
   const resetAutoPois = () => {
+    autoFillArmed.current = true;
     autoPoiSeen.current.clear();
     setPoiRevision(r => r + 1);
     setPoiChoices(prev => prev.filter(p => !p.auto));
@@ -220,6 +245,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
   const [pendingUrl, setPendingUrl] = useState('');
   const [pendingKind, setPendingKind] = useState<'image' | 'video' | 'video_360'>('image');
   const [existingMediaCount, setExistingMediaCount] = useState(0);
+  // True while a saved listing's content, photos and places are still loading: steps wait for it.
+  const [hydrating, setHydrating] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const pendingFileRef = useRef<HTMLInputElement>(null);
@@ -254,10 +281,12 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       const p = (data?.phone || '').trim();
       if (!p) return;
       setProfilePhone(p);
-      const digits = p.replace(/^\+\d+/, '').replace(/\D/g, '');
+      // The profile number may be saved with or without spaces after the country code.
+      const compact = p.replace(/[\s\-()]/g, '');
+      const digits = (compact.startsWith(phonePrefix) ? compact.slice(phonePrefix.length) : p.replace(/^\+\d+\s/, '')).replace(/\D/g, '');
       setWaLocal(prev => prev || digits);
     });
-  }, [user?.id, open, isEdit, isAgent]);
+  }, [user?.id, open, isEdit, isAgent, phonePrefix]);
 
   // Détection du brouillon (création seulement)
   useEffect(() => {
@@ -348,7 +377,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
     if (!open) return;
     setPendingMedia(prev => { prev.forEach(p => p.source === 'file' && URL.revokeObjectURL(p.previewUrl)); return []; });
     setPendingUrl(''); setPendingKind('image'); setExistingMediaCount(0);
-    setPoiChoices([]); setExistingPois([]); autoPoiSeen.current.clear();
+    setPoiChoices([]); setExistingPois([]); autoPoiSeen.current.clear(); autoFillArmed.current = !initial; setHydrating(!!initial);
     setRefCode(initial?.ref_code ?? null); setLocationReady(false);
     setConfirmCoherence(false); setConfirmTruthful(false);
     setOwnerNameLocal('');
@@ -400,7 +429,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
           ...pois.map(p => ({ key: `saved_${p.id}`, storedId: p.id, type: p.type, emoji: POI_TYPES.find(t => t.value === p.type)?.emoji ?? '📍', label: poiLabel(POI_TYPES.find(t => t.value === p.type) ?? { label: p.type }, lang), name: p.name, latitude: Number(p.latitude) || undefined, longitude: Number(p.longitude) || undefined })),
           ...prev.filter(c => !pois.some(p => p.name.toLowerCase() === c.name.toLowerCase() && p.type === c.type)),
         ]);
-      })();
+      })().finally(() => setHydrating(false));
     } else {
       const defaultCity = CITIES[COUNTRY_TO_CITY[country.code] ?? 'ouagadougou'] ?? CITIES.ouagadougou;
       setTitle(''); setDescription(''); setType(PROPERTY_TYPES[0].value);
@@ -422,7 +451,8 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
 
   // Resolve only a changed city/neighbourhood, preserving the saved exact pin on edit.
   useEffect(() => {
-    if (!open || !quartier || locationReady) return;
+    // Wait for a saved listing to load: its exact pin and chosen places must not be replaced.
+    if (!open || !quartier || locationReady || hydrating) return;
     let aborted = false;
     (async () => {
       const { data } = await supabase.from('locations').select('lat,lng,city')
@@ -434,7 +464,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
       }
     })();
     return () => { aborted = true; };
-  }, [quartier, selectedCountry, city, open, locationReady]);
+  }, [quartier, selectedCountry, city, open, locationReady, hydrating]);
 
   // ──────── Helpers POI / médias / features ────────
   const togglePoi = (preset: typeof POI_PRESETS[number]) => {
@@ -781,7 +811,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
                 </span>
               )}
             </h2>
-            {refCode && <p className="text-sm font-bold text-primary mt-1 select-all">Référence du bien : #{refCode}</p>}
+            {refCode && <div className="mt-1"><RefBadge refCode={refCode} withLabel className="text-sm font-bold text-primary" /></div>}
             {!isEdit && !adminMode && <p className="text-[11px] text-muted-foreground mt-0.5">{t('owner.form.soumis')}</p>}
             {adminMode && <p className="text-[11px] text-muted-foreground mt-0.5">Publication directe possible dans n'importe quel pays.</p>}
           </div>
@@ -1123,12 +1153,16 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             </Field>
             <div className="relative z-[1100]">
               <label className="block text-xs font-semibold mb-1">{t('owner.form.quartier')} *</label>
-              <QuartierAutocomplete countryCode={selectedCountry} cityName={city} value={quartier} onChange={(q, loc) => {
+              <QuartierAutocomplete allowOther countryCode={selectedCountry} cityName={city} value={quartier} onChange={(q, loc) => {
                 setQuartier(q); setLocationReady(false); resetAutoPois();
                 if (loc?.city) setCity(loc.city);
                 if (loc?.lat != null && loc?.lng != null) { setLat(loc.lat); setLng(loc.lng); setLocationReady(true); }
               }} />
-              <p className="text-[10px] text-muted-foreground mt-1">Sélectionnez d'abord le quartier — la carte se centrera automatiquement dessus.</p>
+              {otherQuartier ? (
+                <p role="status" className="text-[11px] text-amber-700 mt-1">Quartier hors de la liste officielle (« Autre »). Placez vous-même le repère sur la carte : les lieux proches seront proposés ensuite.</p>
+              ) : (
+                <p className="text-[10px] text-muted-foreground mt-1">Sélectionnez d'abord le quartier — la carte se centrera automatiquement dessus. Quartier absent de la liste ? Saisissez son nom puis choisissez « Autre ».</p>
+              )}
             </div>
 
             <Field label={t('owner.form.adresse')}>
@@ -1136,7 +1170,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
             </Field>
 
             <Field label={t('owner.form.carte')}>
-              <MapPicker lat={lat} lng={lng} onChange={(la, ln) => { resetAutoPois(); setLat(la); setLng(ln); setLocationReady(true); }} height={260} satellite locked lockRadiusKm={0.8} />
+              <MapPicker key={otherQuartier ? 'free' : 'locked'} lat={lat} lng={lng} onChange={(la, ln) => { resetAutoPois(); setLat(la); setLng(ln); setLocationReady(true); }} height={260} satellite locked={!otherQuartier} lockRadiusKm={0.8} />
               <p className="text-[10px] text-muted-foreground mt-1">
                 🛰️ Vue satellite centrée sur le quartier sélectionné. Déplacez le marqueur pour indiquer l'emplacement exact du bien.
               </p>
@@ -1157,12 +1191,12 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
                 <div className="rounded-md border border-primary/30 bg-primary/5 p-2 space-y-1.5">
                   <div className="text-[10px] font-semibold text-primary flex items-center gap-1">
                     <Sparkles size={11} />
-                    {lang === 'en' ? 'Auto-detected nearby (OpenStreetMap)' : 'Détectés automatiquement autour (OpenStreetMap)'}
-                    {osmLoading && <Loader2 size={10} className="animate-spin" />}
+                    {lang === 'en' ? 'Suggested nearby (SapSapHouse list and OpenStreetMap)' : 'Proposés autour du bien (liste SapSapHouse et OpenStreetMap)'}
+                    {(osmLoading || officialLoading) && <Loader2 size={10} className="animate-spin" />}
                   </div>
-                  {osmSuggestions.length > 0 && (
+                  {placeSuggestions.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
-                      {osmSuggestions.filter(s => s.id.startsWith('op_')).slice(0, 20).map(s => {
+                      {placeSuggestions.slice(0, 24).map(s => {
                         const key = `osm_${s.id}`;
                         const checked = !!poiChoices.find(c => c.key === key);
                         return (
@@ -1180,12 +1214,13 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
                             />
                             <span aria-hidden>{s.emoji}</span>
                             <span className="truncate max-w-[150px]">{s.name}</span>
+                            {s.official && <span className="text-[9px] font-bold uppercase text-primary">Officiel</span>}
                           </label>
                         );
                       })}
                     </div>
                   )}
-                  {!osmLoading && osmSuggestions.length === 0 && (
+                  {!osmLoading && !officialLoading && placeSuggestions.length === 0 && (
                     <div className="text-[10px] text-muted-foreground">{osmError ? 'Recherche indisponible pour le moment. Ajoutez les lieux manuellement.' : 'Aucun lieu trouvé ici. Vous pouvez les ajouter manuellement.'}</div>
                   )}
                 </div>
@@ -1272,7 +1307,7 @@ export default function OwnerPropertyFormModal({ open, initial, ownerId, onClose
               <button type="button" onClick={requestClose} className="flex-1 h-10 rounded-lg border text-xs font-semibold hover:bg-muted">{savedId ? t('owner.form.fermer') : t('owner.form.annuler')}</button>
             )}
             {step < 4 ? (
-              <button type="button" onClick={goNext} className="flex-[1.4] h-10 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90">{t('owner.form.suivant', 'Suivant')} →</button>
+              <button type="button" onClick={goNext} disabled={hydrating} className="flex-[1.4] h-10 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50">{t('owner.form.suivant', 'Suivant')} →</button>
             ) : (
               <button type="submit" disabled={busy || (!adminMode && !confirmTruthful) || blockingErrors.length > 0} className="flex-[1.4] h-10 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
                 {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

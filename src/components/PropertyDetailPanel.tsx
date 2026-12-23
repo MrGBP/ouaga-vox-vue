@@ -1,3 +1,4 @@
+import RefBadge from '@/components/RefBadge';
 import { nightlyPrice, monthlyEquivalent } from '@/lib/pricing';
 import RoomAmenitiesDisplay from '@/components/RoomAmenitiesDisplay';
 import MediaLightbox from '@/components/media/MediaLightbox';
@@ -414,7 +415,7 @@ const PropertyDetailPanel = ({
         {/* Identity */}
         <div>
           <h3 className="text-lg font-bold text-foreground">{property.title}</h3>
-          {property.ref_code && <p className="text-[11px] text-muted-foreground mt-1 select-all">Référence du bien : #{property.ref_code}</p>}
+          <div className="mt-1"><RefBadge refCode={property.ref_code} withLabel className="text-[11px] text-muted-foreground" /></div>
           <div className="text-2xl font-bold text-primary mt-1">
             {fmt(showNightly && nightPrice > 0 ? nightPrice : property.price)}{' '}
             {(property as any).currency || 'FCFA'}

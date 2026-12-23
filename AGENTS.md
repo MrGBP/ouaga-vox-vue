@@ -28,3 +28,4 @@
 - Duplicate listings are detected only in the database (private.detect_property_duplicates via triggers) and decided only through staff_resolve_duplicate; screens read alerts via duplicateAlerts.ts and the shared DuplicateAlerts panel, so every validation screen applies the same rule.
 
 - Listing content, media, POIs and private contact changes require server-enforced review; use review_listing_version for examined decisions and private listing-review broadcasts for manager refresh, so stale or unreviewed content cannot go public.
+- Official neighbourhoods live in `locations` and official nearby places in `pois` rows without a property; read and write them only through officialPlaces.ts, and merge them into form suggestions with pickWithOfficial, so the admin list and the listing form cannot diverge.

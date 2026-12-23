@@ -10,6 +10,8 @@ interface Props {
   countryCode?: string;
   /** Limit form suggestions to the selected city; other uses stay unchanged. */
   cityName?: string;
+  /** Offer « Autre » to keep a neighbourhood name absent from the official list. */
+  allowOther?: boolean;
   placeholder?: string;
   className?: string;
 }
@@ -19,7 +21,7 @@ interface Props {
  * du pays actif (sélectionnable parmi des centaines), avec recherche
  * sous-chaîne sur quartier/ville/commune. Liste défilante.
  */
-export default function QuartierAutocomplete({ value, onChange, countryCode, cityName, placeholder = 'Quartier, ville, commune…', className }: Props) {
+export default function QuartierAutocomplete({ value, onChange, countryCode, cityName, allowOther, placeholder = 'Quartier, ville, commune…', className }: Props) {
   const { activeCity } = useGeoCity();
   const cc = (countryCode || activeCity?.country || 'BF').toUpperCase();
   const [items, setItems] = useState<LocationRow[]>([]);
@@ -51,6 +53,9 @@ export default function QuartierAutocomplete({ value, onChange, countryCode, cit
     return Array.from(map.entries());
   }, [suggestions]);
 
+  const typed = value.trim();
+  const offerOther = !!allowOther && !!typed && !suggestions.some(s => s.quartier.toLowerCase() === typed.toLowerCase());
+
   return (
     <div ref={wrapRef} className={`relative ${className ?? ''}`}>
       <div className="relative">
@@ -64,7 +69,7 @@ export default function QuartierAutocomplete({ value, onChange, countryCode, cit
           autoComplete="off"
         />
       </div>
-      {open && suggestions.length > 0 && (
+      {open && (suggestions.length > 0 || offerOther) && (
         <div className="absolute z-[1100] mt-1 w-full max-h-72 overflow-y-auto rounded-lg border border-border bg-popover shadow-lg">
           <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-muted-foreground border-b border-border bg-muted/40 sticky top-0">
             {items.length} quartiers · {grouped.length} villes
@@ -91,6 +96,14 @@ export default function QuartierAutocomplete({ value, onChange, countryCode, cit
               })}
             </div>
           ))}
+          {offerOther && (
+            <button type="button" onClick={() => { onChange(typed); setOpen(false); }}
+              className="w-full text-left px-3 py-2 text-xs hover:bg-muted flex items-center gap-2 border-t border-border">
+              <MapPin size={12} className="text-muted-foreground shrink-0" />
+              <span className="font-medium">Autre : « {typed} »</span>
+              <span className="text-muted-foreground truncate">· quartier hors liste</span>
+            </button>
+          )}
         </div>
       )}
     </div>

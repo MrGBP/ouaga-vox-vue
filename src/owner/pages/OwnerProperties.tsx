@@ -1,3 +1,4 @@
+import RefBadge from '@/components/RefBadge';
 import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
@@ -117,7 +118,7 @@ export default function OwnerProperties() {
               </div>
               <div className="p-3 flex-1 flex flex-col">
                 <h3 className="font-semibold text-sm truncate">{p.title}</h3>
-                {p.ref_code && <p className="text-[11px] font-semibold text-primary select-all">#{p.ref_code}</p>}
+                <div><RefBadge refCode={p.ref_code} /></div>
                 <p className="text-xs text-muted-foreground truncate">{p.quartier} · {p.type}</p>
                 <p className="text-sm font-bold text-primary mt-1">{nightlyPrice(p).toLocaleString('fr-FR')} FCFA / nuit</p>
                 <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">

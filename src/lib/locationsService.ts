@@ -15,6 +15,9 @@ export type LocationRow = {
 const _cache = new Map<string, LocationRow[]>();
 const _pending = new Map<string, Promise<LocationRow[]>>();
 
+/** Forget loaded neighbourhoods after an administrator changes the official list. */
+export function clearLocationsCache() { _cache.clear(); _pending.clear(); }
+
 export async function fetchLocations(countryCode = 'BF'): Promise<LocationRow[]> {
   const cc = countryCode.toUpperCase();
   if (_cache.has(cc)) return _cache.get(cc)!;
@@ -33,6 +36,7 @@ export async function fetchLocations(countryCode = 'BF'): Promise<LocationRow[]>
     _cache.set(cc, rows);
     return rows;
   })();
+  p.catch(() => _pending.delete(cc));
   _pending.set(cc, p);
   return p;
 }

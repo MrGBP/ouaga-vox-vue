@@ -1,4 +1,7 @@
 import { useListingReviewRefresh } from '@/hooks/useListingReviewRefresh';
+import RefBadge from '@/components/RefBadge';
+import ListingSearchInput, { useListingSearch } from '@/components/staff/ListingSearchInput';
+import { matchesListingSearch } from '@/lib/listingSearch';
 import { nightlyPrice } from '@/lib/pricing';
 import { useEffect, useState } from 'react';
 import { Loader2, Check, AlertTriangle, Eye, Image as ImageIcon } from 'lucide-react';
@@ -62,8 +65,10 @@ export default function AdminModeration() {
   const STATUS_PRIORITY: Record<string, number> = {
     pending: 0, corrections: 1, reviewing: 2, rejected: 3, published: 4, inactive: 5, rented: 6,
   };
+  const [search, setSearch] = useListingSearch();
+  // A searched reference is looked up across every status.
   const filtered = items
-    .filter(i => filter === 'all' ? true : i.admin_status === filter)
+    .filter(i => search.trim() ? matchesListingSearch(i, search) : filter === 'all' ? true : i.admin_status === filter)
     .slice()
     .sort((a, b) => {
       const pa = STATUS_PRIORITY[a.admin_status] ?? 99;
@@ -105,6 +110,8 @@ export default function AdminModeration() {
 
       <DuplicateAlerts onChanged={reload} />
 
+      <ListingSearchInput value={search} onChange={setSearch} />
+
       <div className="flex gap-1.5 flex-wrap">
         {(['inactive', 'pending', 'published', 'paused', 'rejected', 'all'] as const).map(f => (
           <button key={f} onClick={() => setFilter(f)}
@@ -121,7 +128,7 @@ export default function AdminModeration() {
         <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
       ) : filtered.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-          Aucun bien dans cette catégorie.
+          {search.trim() ? 'Aucun bien ne correspond à cette recherche.' : 'Aucun bien dans cette catégorie.'}
         </div>
       ) : (
         <div className="grid gap-2">
@@ -135,7 +142,7 @@ export default function AdminModeration() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-sm font-semibold truncate">{row.title}</h3>
-                      {row.ref_code && <span className="text-[11px] font-semibold text-primary select-all">#{row.ref_code}</span>}
+                      <RefBadge refCode={row.ref_code} />
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_BADGE[row.admin_status] ?? 'bg-muted'}`}>
                     {STATUS_LABEL[row.admin_status] ?? row.admin_status}
                   </span>

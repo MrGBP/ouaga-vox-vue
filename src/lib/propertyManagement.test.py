@@ -102,7 +102,7 @@ async def main():
     else: await route.continue_()
    await c.route('**/rest/v1/properties?**',detail)
    await page.goto('http://localhost:8080/bien/'+created,wait_until='domcontentloaded')
-   await expect(page.get_by_role('heading',name=TITLE,exact=True)).to_be_visible()
+   await expect(page.get_by_role('heading',name=TITLE,exact=True,level=1)).to_be_visible()
    await expect(page.get_by_text('Référence du bien : #'+ref,exact=True)).to_be_visible()
    await expect(page.get_by_text(re.compile('25.300')).filter(visible=True).first).to_be_visible()
    await page.screenshot(path=str(OUT/'public.png'))
